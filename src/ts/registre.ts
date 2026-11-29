@@ -8,7 +8,7 @@
 // « Seulement ceux que j'ai ». Le rond plein indique un cultivar présent dans la collection.
 async function vueRegistre() {
   const v = $('#view');
-  v.innerHTML = '<p class="vide">Chargement du registre…</p>';
+  v.innerHTML = rendre('registre-chargement');
   let reg;
   try { reg = await chargerRegistre(); } catch (err) { v.innerHTML = messageDonnees('le registre ICPS (data/registre.json)', err); return; }
   const idx = indexPossession();
@@ -19,20 +19,13 @@ async function vueRegistre() {
   const comptes = { Tous: reg.length };
   reg.forEach(e => { comptes[e.genre] = (comptes[e.genre] || 0) + 1; });
   const nbPossedes = reg.filter(e => plantesDuCultivar(e, idx).length).length;
-  const opt = (val, label, cur) => `<option value="${esc(val)}"${val === cur ? ' selected' : ''}>${esc(label)}</option>`;
 
-  v.innerHTML = `
-    <div class="fiche-tete"><h1>Registre ICPS</h1><p class="capitales">cultivars enregistrés</p></div>
-    ${separateur}
-    <p class="compteur capitales" id="compteur"></p>
-    <div class="outils">
-      <div class="recherche">${loupe}<input type="search" id="q" placeholder="Rechercher un cultivar ou un synonyme" value="${esc(r.q)}" autocomplete="off" enterkeyhint="search"></div>
-      <div class="puces" role="group" aria-label="Filtrer par genre">
-        ${['Tous', ...GENRES_PRINCIPAUX].map(f => `<button class="puce" data-g="${f}" aria-pressed="${r.genre === f}">${f}<small>${comptes[f] || 0}</small></button>`).join('')}
-      </div>
-    </div>
-    <label class="case"><input type="checkbox" id="possede"${r.possede === 'oui' ? ' checked' : ''}><span>Seulement ceux que j’ai <span class="petit">(${nbPossedes})</span></span></label>
-    <ul class="liste" id="liste"></ul>`;
+  v.innerHTML = rendre('registre', {
+    q: r.q,
+    filtres: ['Tous', ...GENRES_PRINCIPAUX].map(f => ({ nom: f, actif: String(r.genre === f), compte: comptes[f] || 0 })),
+    possede: r.possede === 'oui',
+    nbPossedes,
+  });
 
   const maj = () => {
     const q = normTexte(r.q).trim();
@@ -53,12 +46,11 @@ async function vueRegistre() {
     };
     l.sort(tris[r.tri] || parNom);
     $('#compteur').textContent = `${l.length} cultivar${l.length > 1 ? 's' : ''} sur ${reg.length} · ${nbPossedes} dans ma collection`;
-    $('#liste').innerHTML = l.length ? l.map(e => {
-      const miennes = plantesDuCultivar(e, idx);
-      return `<li><a class="ligne" href="#/registre/${e.i}"><div class="corps"><div class="nom">${cultivarHTML(e)}</div>
-        <div class="sous">${[e.auteur, e.annee].filter(Boolean).map(esc).join(' · ')}</div></div>
-        ${miennes.length ? '<span class="pastille oui muette" role="img" aria-label="dans ma collection" title="Dans ma collection"></span>' : ''}${chevron}</a></li>`;
-    }).join('') : '<li class="vide">Aucun cultivar ne correspond.</li>';
+    $('#liste').innerHTML = rendre('registre-liste', { cultivars: l.map(e => ({
+      i: e.i, genre: e.genre, cultivar: e.cultivar,
+      sous: [e.auteur, e.annee].filter(Boolean).join(' · '),
+      possede: plantesDuCultivar(e, idx).length > 0,
+    })) });
   };
   maj();
   initPuces(v);
@@ -75,27 +67,21 @@ async function vueRegistre() {
 async function vueCultivar(i) {
   const v = $('#view');
   let reg;
-  try { reg = await chargerRegistre(); } catch (err) { v.innerHTML = entete('Registre ICPS') + messageDonnees('le registre ICPS (data/registre.json)', err); return; }
+  try { reg = await chargerRegistre(); } catch (err) { v.innerHTML = rendre('entete', { titre: 'Registre ICPS' }) + messageDonnees('le registre ICPS (data/registre.json)', err); return; }
   const e = reg[i];
-  if (!e) { v.innerHTML = `${entete('Introuvable')}<p class="vide">Ce cultivar n’existe pas.</p>`; return; }
+  if (!e) { v.innerHTML = rendre('introuvable', { titre: 'Introuvable', message: 'Ce cultivar n’existe pas.' }); return; }
   const miennes = plantesDuCultivar(e, indexPossession());
   const champs = [
     ['annee', 'Année'], ['obtenteur', 'Obtenteur'], ['deposant', 'Déposant'], ['date_enregistrement', 'Enregistré le'],
     ['parentage', 'Parentage'], ['commentaire', 'Synonymes et remarques'], ['multiplication', 'Multiplication'],
     ['etymologie', 'Étymologie'], ['distinctions', 'Distinctions'], ['publication', 'Publication'], ['description', 'Description'],
   ].filter(([k]) => e[k]);
-  v.innerHTML = `
-    ${entete('Registre ICPS')}
-    <div class="fiche-tete"><h1>${cultivarHTML(e)}</h1><p class="capitales">${esc(e.auteur || '')}</p></div>
-    ${separateur}
-    ${miennes.length ? '<p style="text-align:center"><span class="pastille oui">je l’ai</span></p>' : ''}
-    ${miennes.length ? `<ul class="liste">${miennes.map(p => `<li><a class="ligne" href="#/plante/${encodeURIComponent(p.id)}"><div class="corps">
-      <div class="nom">${nomHTML(p.genre, p.nom)}</div><div class="sous">Ma plante · ${esc([p.fournisseur, p.id].filter(Boolean).join(' · '))}</div></div>${chevron}</a></li>`).join('')}</ul>` : ''}
-    <section class="section"><dl class="champs">
-      ${champs.map(([k, l]) => `<div class="champ"><dt>${l}</dt><dd>${esc(e[k])}</dd></div>`).join('')}</dl></section>
-    <p class="note-legende">Textes d’origine du registre de l’ICPS (en anglais).</p>
-    <div class="actions">
-      ${miennes.length ? '' : `<a class="bouton" href="#/nouvelle/${e.i}">Ajouter à ma collection</a>`}
-      <a class="bouton secondaire" href="https://cpnames.carnivorousplants.org/Cultivars.php?name=${encodeURIComponent(e.genre)}" target="_blank" rel="noopener">Ouvrir le registre en ligne</a>
-    </div>`;
+  v.innerHTML = rendre('fiche-cultivar', {
+    titre: 'Registre ICPS',
+    i: e.i, genre: e.genre, cultivar: e.cultivar, auteur: e.auteur || '',
+    aMiennes: miennes.length > 0,
+    miennes: miennes.map(p => ({ lien: encodeURIComponent(p.id), nomPlante: nomHTML(p.genre, p.nom), sous: [p.fournisseur, p.id].filter(Boolean).join(' · ') })),
+    champs: champs.map(([k, l]) => ({ label: l, valeur: esc(e[k]) })),
+    genreUrl: encodeURIComponent(e.genre),
+  });
 }

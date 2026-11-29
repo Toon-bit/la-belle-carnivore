@@ -57,33 +57,28 @@ function integrerGraines(listePlantes, listeSemis) {
   return { plantes: restent, semis: sem, n };
 }
 
-const icoSemis = '<svg viewBox="0 0 24 24"><path d="M4 14h16l-1.6 6.5H5.6z"/><path d="M12 14V9.5M12 9.5c0-2.6 1.6-4.3 4.5-4.5-.1 2.8-1.7 4.4-4.5 4.5ZM12 11.5C11.6 9.4 10 8 7.5 8c.2 2.3 1.8 3.6 4.5 3.5Z"/></svg>';
-
 // Écran « Semis » : liste des semis, la plus récente date de semis en premier.
 function vueSemis() {
   const v = $('#view');
-  v.innerHTML = `
-    <div class="fiche-tete"><h1>Semis</h1><p class="capitales">${semis.length} semis</p></div>
-    ${separateur}
-    <div class="outils"><div class="recherche">${loupe}<input type="search" id="q" placeholder="Rechercher un semis ou un code" value="${esc(ui.qs)}" autocomplete="off" enterkeyhint="search"></div></div>
-    <div id="liste"></div>
-    <a class="flottant" href="#/semis/nouveau" aria-label="Ajouter un semis"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></a>`;
+  v.innerHTML = rendre('semis', { nombre: semis.length, q: ui.qs });
   const maj = () => {
     const q = normTexte(ui.qs).trim();
     const l = semis.filter(s => !q || normTexte([nomComplet(s), s.code, s.fournisseur, s.notes].join(' ')).includes(q))
       .sort((a, b) => derniereDate(b).localeCompare(derniereDate(a)) || coll.compare(nomComplet(a), nomComplet(b)));
     if (!l.length) {
-      $('#liste').innerHTML = `<p class="vide">${semis.length ? 'Aucun semis ne correspond.' : 'Aucun semis pour l’instant. Touchez + pour en ajouter un.'}</p>`;
+      $('#liste').innerHTML = rendre('message-vide', { message: semis.length ? 'Aucun semis ne correspond.' : 'Aucun semis pour l’instant. Touchez + pour en ajouter un.' });
       return;
     }
-    $('#liste').innerHTML = `<ul class="liste">${l.map(s => {
+    $('#liste').innerHTML = rendre('semis-liste', { semis: l.map(s => {
       const d = datesDe(s), ph = photosDe(s);
-      const quand = d.length > 1 ? `${d.length} semis · dernier le ${dateCourte(d[d.length - 1])}` : d.length ? `semé le ${dateCourte(d[0])}` : 'pas encore semé';
-      return `<li><a class="ligne" href="#/semis/${encodeURIComponent(s.id)}">
-        <span class="mini"${ph.length ? ` data-photo="${esc(ph[ph.length - 1])}"` : ''} aria-hidden="true">${icoSemis}</span>
-        <div class="corps"><div class="nom">${nomHTML(s.genre, s.nom)}${s.code ? ` <span class="etiquette code">${esc(s.code)}</span>` : ''}</div>
-        <div class="sous">${quand}</div></div>${chevron}</a></li>`;
-    }).join('')}</ul>`;
+      return {
+        lien: encodeURIComponent(s.id),
+        photo: ph.length ? ph[ph.length - 1] : false,
+        nom: nomHTML(s.genre, s.nom),
+        code: s.code || false,
+        quand: d.length > 1 ? `${d.length} semis · dernier le ${dateCourte(d[d.length - 1])}` : d.length ? `semé le ${dateCourte(d[0])}` : 'pas encore semé',
+      };
+    }) });
     remplirMinis($('#liste'));
   };
   maj();
@@ -94,32 +89,24 @@ function vueSemis() {
 function vueFicheSemis(id) {
   const s = semis.find(x => x.id === id);
   const v = $('#view');
-  if (!s) { v.innerHTML = `${entete('Semis introuvable')}<p class="vide">Ce semis n’existe plus.</p>`; return; }
+  if (!s) { v.innerHTML = rendre('introuvable', { titre: 'Semis introuvable', message: 'Ce semis n’existe plus.' }); return; }
   const d = datesDe(s);
   const AUTRES = [['groupe', 'Espèce ou groupe'], ['fournisseur', 'Fournisseur'], ['canal', 'Canal d’achat'], ['date_acquisition', 'Date d’achat'],
     ['url', 'Lien vendeur'], ['notes', 'Notes']];
   const autres = AUTRES.filter(([k]) => s[k] && String(s[k]).trim())
-    .map(([k, l]) => `<div class="champ"><dt>${l}</dt><dd>${formatValeur(k, String(s[k]))}</dd></div>`).join('');
-  v.innerHTML = `
-    ${entete('', `<a class="lien-btn fort" href="#/semis/${encodeURIComponent(s.id)}/modifier">Modifier</a>`)}
-    <div class="fiche-tete">
-      <h1>${nomHTML(s.genre, s.nom)}</h1>
-      <p class="capitales">${s.code ? esc(s.code) : 'semis'}</p>
-    </div>
-    ${separateur}
-    ${s.a_verifier ? `<p class="alerte"><strong>À vérifier :</strong> ${esc(s.a_verifier)}</p>` : ''}
-    <section class="section"><h2>Dates de semis</h2>
-      ${d.length ? `<ul class="dates-semis">${d.map((x, i) => `<li><span>${formatValeur('date_semis', x)}</span><span class="petit">${d.length > 1 ? `${i + 1}<sup>${i ? 'e' : 'er'}</sup> semis` : ''}</span></li>`).join('')}</ul>`
-        : '<p class="petit">Pas encore de date.</p>'}
-      <form class="ajout-date" id="ajout-date">
-        <label class="cache-visuel" for="nouvelle-date">Nouvelle date de semis</label>
-        <input type="date" id="nouvelle-date" value="${auj()}" required>
-        <button class="bouton secondaire" type="submit">Ajouter cette date</button>
-      </form>
-    </section>
-    <section class="section"><h2>Photos</h2><div id="photos" class="photos"></div></section>
-    ${autres ? `<section class="section"><h2>Origine des graines</h2><dl class="champs">${autres}</dl></section>` : ''}
-    <p class="petit" style="text-align:center;margin-top:18px">Semis ${esc(s.id)}</p>`;
+    .map(([k, l]) => ({ label: l, valeur: formatValeur(k, String(s[k])) }));
+  v.innerHTML = rendre('fiche-semis', {
+    titre: '', modifier: `#/semis/${encodeURIComponent(s.id)}/modifier`, droite: true,
+    nom: nomHTML(s.genre, s.nom),
+    sousTitre: s.code || 'semis',
+    aVerifier: s.a_verifier || false,
+    aDates: d.length > 0,
+    dates: d.map((x, i) => ({ date: formatValeur('date_semis', x), rang: d.length > 1 ? i + 1 : false, suffixe: i ? 'e' : 'er' })),
+    aujourdhui: auj(),
+    aAutres: autres.length > 0,
+    autres,
+    id: s.id,
+  });
   $('#ajout-date').addEventListener('submit', e => {
     e.preventDefault();
     const val = $('#nouvelle-date').value;
@@ -130,7 +117,7 @@ function vueFicheSemis(id) {
     toast(`Semis du ${dateCourte(val)} ajouté`);
     vueFicheSemis(id);
   });
-  rendrePhotos(s, { sauver: sauverSemis, dates: true }).catch(() => { $('#photos').innerHTML = '<p class="petit">Les photos ne sont pas disponibles sur cet appareil.</p>'; });
+  rendrePhotos(s, { sauver: sauverSemis, dates: true }).catch(() => { $('#photos').innerHTML = rendre('photos-indisponibles'); });
 }
 
 // Formulaire « Nouveau semis » / « Modifier » : genre, nom, code, plusieurs dates,
@@ -138,41 +125,19 @@ function vueFicheSemis(id) {
 function vueEditionSemis(id) {
   const existant = id ? semis.find(x => x.id === id) : null;
   const v = $('#view');
-  if (id && !existant) { v.innerHTML = `${entete('Semis introuvable')}<p class="vide">Ce semis n’existe plus.</p>`; return; }
+  if (id && !existant) { v.innerHTML = rendre('introuvable', { titre: 'Semis introuvable', message: 'Ce semis n’existe plus.' }); return; }
   const s: Fiche = existant ? { ...existant } : { dates: [auj()] };
   const genres = [...new Set([...GENRES_PRINCIPAUX, ...plantes.map(p => p.genre), ...semis.map(x => x.genre)].filter(Boolean))].sort(coll.compare);
   const fournisseurs = [...new Set([...plantes, ...semis].map(x => x.fournisseur).filter(Boolean))].sort(coll.compare);
-  const ligneDate = val => `<div class="ligne-date"><input type="date" name="date" value="${esc(val)}" aria-label="Date de semis">
-    <button type="button" class="retirer" aria-label="Retirer cette date"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`;
-  v.innerHTML = `
-    ${entete(existant ? 'Modifier' : 'Nouveau semis', '<button class="lien-btn fort" type="submit" form="form-semis">Enregistrer</button>',
-      '<button class="lien-btn" type="button" id="annuler">Annuler</button>')}
-    <form class="edition" id="form-semis" novalidate>
-      <fieldset><legend>Graines</legend>
-        <label class="f" for="s-genre"><span>Genre</span><input id="s-genre" name="genre" value="${esc(s.genre || '')}" list="l-s-genre" autocomplete="off" autocapitalize="off">
-          <datalist id="l-s-genre">${genres.map(g => `<option value="${esc(g)}">`).join('')}</datalist></label>
-        <label class="f" for="s-nom"><span>Nom <b>*</b></span><input id="s-nom" name="nom" value="${esc(s.nom || '')}" required autocomplete="off" autocapitalize="off">
-          <div class="aide">Sans le genre, par exemple : filiformis ‘Red’</div><div class="erreur cache" id="err-s-nom">Le nom est obligatoire.</div></label>
-        <label class="f" for="s-code"><span>Code</span><input id="s-code" name="code" value="${esc(s.code || '')}" autocomplete="off" autocapitalize="characters">
-          <div class="aide">Votre repère : étiquette du pot, numéro de lot…</div></label>
-      </fieldset>
-      <fieldset><legend>Dates de semis</legend>
-        <div id="dates">${(datesDe(s).length ? datesDe(s) : ['']).map(ligneDate).join('')}</div>
-        <button type="button" class="lien-btn" id="plus-date">+ Ajouter une date</button>
-      </fieldset>
-      <fieldset><legend>Origine</legend>
-        <label class="f" for="s-fournisseur"><span>Fournisseur</span><input id="s-fournisseur" name="fournisseur" value="${esc(s.fournisseur || '')}" list="l-s-fourn" autocomplete="off">
-          <datalist id="l-s-fourn">${fournisseurs.map(g => `<option value="${esc(g)}">`).join('')}</datalist></label>
-        <label class="f" for="s-canal"><span>Canal d’achat</span><input id="s-canal" name="canal" value="${esc(s.canal || '')}" list="l-s-canal" autocomplete="off" autocapitalize="off">
-          <datalist id="l-s-canal">${valeursConnues('canal').map(g => `<option value="${esc(g)}">`).join('')}</datalist></label>
-        <label class="f" for="s-date_acquisition"><span>Date d’achat</span><input id="s-date_acquisition" name="date_acquisition" type="month" value="${esc(s.date_acquisition || '')}"></label>
-        <label class="f" for="s-notes"><span>Notes</span><textarea id="s-notes" name="notes" rows="3">${esc(s.notes || '')}</textarea></label>
-      </fieldset>
-      <div class="actions">
-        <button class="bouton" type="submit">Enregistrer</button>
-        ${existant ? '<button class="bouton danger" type="button" id="supprimer">Supprimer ce semis</button>' : ''}
-      </div>
-    </form>`;
+  const ligneDate = val => rendre('ligne-date', { valeur: val });
+  v.innerHTML = rendre('edition-semis', {
+    titre: existant ? 'Modifier' : 'Nouveau semis', annuler: true, enregistrer: 'form-semis', droite: true,
+    genre: s.genre || '', nom: s.nom || '', code: s.code || '', fournisseur: s.fournisseur || '', canal: s.canal || '',
+    dateAchat: s.date_acquisition || '', notes: s.notes || '',
+    genres, fournisseurs, canaux: valeursConnues('canal'),
+    dates: (datesDe(s).length ? datesDe(s) : ['']).map(x => ({ valeur: x })),
+    existant: !!existant,
+  });
   const form = $('#form-semis');
   formModifie = false;
   form.addEventListener('input', () => { formModifie = true; });

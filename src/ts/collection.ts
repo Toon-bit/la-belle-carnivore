@@ -14,19 +14,11 @@ function vueCollection() {
   const filtres = ['Tous', ...GENRES_PRINCIPAUX, 'Divers', 'Accompagnement'];
   const rappel = rappelSauvegarde();
 
-  v.innerHTML = `
-    <img class="logo" src="icons/logo.jpg" alt="La Belle Carnivore, collectionneur de plantes carnivores">
-    ${separateur}
-    <p class="compteur capitales" id="compteur"></p>
-    ${rappel ? `<p class="alerte">${rappel} <a href="#/reglages">Faire une sauvegarde</a></p>` : ''}
-    <div class="outils">
-      <div class="recherche">${loupe}<input type="search" id="q" placeholder="Rechercher une plante" value="${esc(ui.q)}" autocomplete="off" enterkeyhint="search"></div>
-      <div class="puces" role="group" aria-label="Filtrer par genre">
-        ${filtres.map(f => `<button class="puce" data-g="${f}" aria-pressed="${ui.genre === f}">${f}<small>${comptes[f] || 0}</small></button>`).join('')}
-      </div>
-    </div>
-    <div id="liste"></div>
-    <a class="flottant" href="#/nouvelle" aria-label="Ajouter une plante"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></a>`;
+  v.innerHTML = rendre('collection', {
+    q: ui.q,
+    rappel,
+    filtres: filtres.map(f => ({ nom: f, actif: String(ui.genre === f), compte: comptes[f] || 0 })),
+  });
 
   const majListe = () => {
     const q = normTexte(ui.q).trim();
@@ -34,25 +26,23 @@ function vueCollection() {
     if (q) l = l.filter(p => normTexte([nomComplet(p), p.groupe, p.fournisseur, p.icps_nom, p.notes, p.origine_geo].join(' ')).includes(q));
     l.sort((a, b) => coll.compare(nomComplet(a), nomComplet(b)));
     $('#compteur').textContent = `${plantes.length} plante${plantes.length > 1 ? 's' : ''} dans la collection`;
-    if (!l.length) { $('#liste').innerHTML = `<p class="vide">${plantes.length ? 'Aucune plante ne correspond.' : 'La collection est vide. Touchez + pour ajouter une plante.'}</p>`; return; }
-    let html = '', genreCourant = null;
+    if (!l.length) { $('#liste').innerHTML = rendre('message-vide', { message: plantes.length ? 'Aucune plante ne correspond.' : 'La collection est vide. Touchez + pour ajouter une plante.' }); return; }
+    // Regroupe les plantes (déjà triées) par genre
+    const groupes = [];
     for (const p of l) {
       const g = p.genre || 'Sans genre';
-      if (g !== genreCourant) {
-        if (genreCourant !== null) html += '</ul>';
-        const n = l.filter(x => (x.genre || 'Sans genre') === g).length;
-        html += `<h3 class="groupe-titre">${esc(g)} <span class="compte" aria-label="${n} plante${n > 1 ? 's' : ''}">${n}</span></h3><ul class="liste">`;
-        genreCourant = g;
-      }
-      const sous = [p.groupe && p.groupe !== p.nom ? p.groupe : '']
-        .filter(Boolean).map(esc).join(' · ');
-      const principale = photosDe(p)[0];
-      html += `<li><a class="ligne" href="#/plante/${encodeURIComponent(p.id)}">
-        <span class="mini"${principale ? ` data-photo="${esc(principale)}"` : ''} aria-hidden="true">${icoFeuille}</span>
-        <div class="corps"><div class="nom">${nomHTML('', p.nom)}${p.forme === 'graines' ? ' <span class="etiquette">graines</span>' : ''}${p.icps_statut === 'enregistré' ? ' <span class="etiquette icps">ICPS</span>' : ''}</div>
-        ${sous ? `<div class="sous">${sous}</div>` : ''}</div>${chevron}</a></li>`;
+      if (!groupes.length || groupes[groupes.length - 1].genre !== g) groupes.push({ genre: g, plantes: [] });
+      groupes[groupes.length - 1].plantes.push({
+        lien: encodeURIComponent(p.id),
+        photo: photosDe(p)[0] || false,
+        nom: nomHTML('', p.nom),
+        graines: p.forme === 'graines',
+        icps: p.icps_statut === 'enregistré',
+        sous: p.groupe && p.groupe !== p.nom ? p.groupe : false,
+      });
     }
-    $('#liste').innerHTML = html + '</ul>';
+    groupes.forEach(g => { g.n = g.plantes.length; g.pluriel = g.n > 1; });
+    $('#liste').innerHTML = rendre('collection-liste', { groupes });
     remplirMinis($('#liste'));
   };
   majListe();
@@ -86,7 +76,7 @@ function champsFournisseur(p) {
 async function vueFiche(id) {
   const p = plantes.find(x => x.id === id);
   const v = $('#view');
-  if (!p) { v.innerHTML = `${entete('Plante introuvable')}<p class="vide">Cette plante n’existe plus.</p>`; return; }
+  if (!p) { v.innerHTML = rendre('introuvable', { titre: 'Plante introuvable', message: 'Cette plante n’existe plus.' }); return; }
   await chargerRegistre().catch(() => {});
   const fourn = champsFournisseur(p);
   let aMarque = false;
@@ -94,13 +84,17 @@ async function vueFiche(id) {
   // genre, catégorie et forme sont déjà dans le titre et le sous-titre ; le groupe aussi quand le nom commence par lui
   const redit = c => c.k === 'genre' || c.k === 'categorie' || c.k === 'forme' ||
     (c.k === 'groupe' && normTexte(p.nom || '').startsWith(normTexte(p.groupe || '')));
-  const sections = ORDRE_FICHE.map(t => SECTIONS.find(s => s.titre === t)).map(s => {
-    const lignes = s.champs.filter(c => c.k !== 'nom' && c.k !== 'a_verifier' && !redit(c) && !(c.k === 'icps_statut' && p[c.k] === 'sans objet') && p[c.k] !== undefined && String(p[c.k]).trim() !== '').map(c => {
-      const marque = fourn.has(c.k) ? (aMarque = true, '<span class="f-marque" title="Repris de la fiche du fournisseur">❦ fournisseur</span>') : '';
-      return `<div class="champ"><dt>${esc(c.label)}</dt><dd>${formatValeur(c.k, String(p[c.k]))}${marque}</dd></div>`;
-    }).join('');
-    return lignes ? `<section class="section"><h2>${s.titre}</h2><dl class="champs">${lignes}</dl></section>` : '';
-  }).join('');
+  // Une ligne de la fiche, avec la mention « ❦ fournisseur » si la valeur vient du site du fournisseur
+  const ligne = (label, k, repere = '') => {
+    const marque = fourn.has(k);
+    if (marque) aMarque = true;
+    return { label, valeur: formatValeur(k, String(p[k])), marque, repere };
+  };
+  const sections = ORDRE_FICHE.map(t => SECTIONS.find(s => s.titre === t)).map(s => ({
+    titre: s.titre,
+    lignes: s.champs.filter(c => c.k !== 'nom' && c.k !== 'a_verifier' && !redit(c) && !(c.k === 'icps_statut' && p[c.k] === 'sans objet') && p[c.k] !== undefined && String(p[c.k]).trim() !== '')
+      .map(c => ligne(c.label, c.k)),
+  })).filter(s => s.lignes.length);
   const cultivar = cultivarDePlante(p);
   const conseil = conseils.find(c => c.genre && c.genre === p.genre);
   /* Culture : une seule section en bas. Une valeur saisie sur la fiche remplace le conseil général du genre. */
@@ -125,42 +119,40 @@ async function vueFiche(id) {
     }
     return (conseil[c] || '').replace(/^[^:]{3,12}:\s*/, '').replace(/(^|\s)-(\d)/g, '$1−$2');
   };
-  const culture = LIGNES_CULTURE.map(l => {
+  const lignesCulture = LIGNES_CULTURE.map(l => {
     const propre = l.k && p[l.k] !== undefined && String(p[l.k]).trim() !== '';
     if (propre) {
-      const marque = fourn.has(l.k) ? (aMarque = true, '<span class="f-marque" title="Repris de la fiche du fournisseur">❦ fournisseur</span>') : '';
       // Températures et rusticité : on garde aussi la valeur du genre en repère quand elle diffère
       const genre = (l.c === 'temperature' || l.c === 'rusticite') ? valeurConseil(l.c) : '';
-      const repere = genre && norm(genre) !== norm(p[l.k]) ? (ligneGenre = true, `<span class="repere-genre">genre : ${esc(genre)}</span>`) : '';
-      return `<div class="champ"><dt>${l.label}</dt><dd>${formatValeur(l.k, String(p[l.k]))}${marque}${repere}</dd></div>`;
+      const repere = genre && norm(genre) !== norm(p[l.k]) ? genre : '';
+      if (repere) ligneGenre = true;
+      return ligne(l.label, l.k, repere);
     }
     const v = l.c ? valeurConseil(l.c) : '';
     if (v) {
       ligneGenre = true;
-      return `<div class="champ"><dt>${l.label}</dt><dd>${esc(v)}</dd></div>`;
+      return { label: l.label, valeur: esc(v), marque: false, repere: '' };
     }
-    return '';
-  }).join('');
+    return null;
+  }).filter(Boolean);
   const sousTitre = [p.categorie === 'accompagnement' ? 'plante d’accompagnement' : 'plante carnivore', p.forme === 'graines' ? 'graines' : ''].filter(Boolean).join(' · ');
 
-  v.innerHTML = `
-    ${entete('', `<a class="lien-btn fort" href="#/plante/${encodeURIComponent(p.id)}/modifier">Modifier</a>`)}
-    <div class="fiche-tete">
-      <h1>${nomHTML(p.genre, p.nom)}</h1>
-      <p class="capitales">${esc(sousTitre)}</p>
-    </div>
-    ${separateur}
-    <div id="photos" class="photos"></div>
-    ${p.a_verifier ? `<p class="alerte"><strong>À vérifier :</strong> ${esc(p.a_verifier)}</p>` : ''}
-    ${sections || (culture ? '' : '<p class="vide">Seul le nom est renseigné. Touchez Modifier pour compléter la fiche.</p>')}
-    ${cultivar ? `<p><a class="bouton secondaire" href="#/registre/${cultivar.i}">Voir le détail ICPS de ${esc(cultivar.cultivar)}</a></p>` : ''}
-    ${culture ? `<section class="encart culture"><h2>Culture${conseil ? ` <span class="petit">des ${esc(conseil.genre)}</span>` : ''}</h2>
-      <dl class="champs">${culture}</dl>
-      ${ligneGenre ? `<p class="petit">Conseils généraux pour le genre : <a href="${esc(conseil.source)}" target="_blank" rel="noopener">Les Dents de la Terre</a>. Une valeur saisie sur cette fiche les remplace.</p>` : ''}</section>` : ''}
-    ${aMarque ? '<p class="note-legende"><span class="f-marque">❦ fournisseur</span> : information reprise de la fiche du fournisseur le 29/11/2026, pas saisie par vous.</p>' : ''}
-    ${p.infos_completees && !fourn.size ? `<p class="note-legende">${esc(p.infos_completees)}</p>` : ''}
-    <p class="petit" style="text-align:center;margin-top:18px">Fiche ${esc(p.id)}</p>`;
-  rendrePhotos(p).catch(() => { $('#photos').innerHTML = '<p class="petit">Les photos ne sont pas disponibles sur cet appareil.</p>'; });
+  v.innerHTML = rendre('fiche-plante', {
+    titre: '', modifier: `#/plante/${encodeURIComponent(p.id)}/modifier`, droite: true,
+    nom: nomHTML(p.genre, p.nom),
+    sousTitre,
+    aVerifier: p.a_verifier || false,
+    sections,
+    cultivar: cultivar ? { i: cultivar.i, nomCultivar: cultivar.cultivar } : false,
+    culture: lignesCulture.length > 0,
+    lignesCulture,
+    conseil: conseil || false,
+    ligneGenre,
+    aMarque,
+    infos: p.infos_completees && !fourn.size ? p.infos_completees : false,
+    id: p.id,
+  });
+  rendrePhotos(p).catch(() => { $('#photos').innerHTML = rendre('photos-indisponibles'); });
 }
 
 
@@ -179,7 +171,7 @@ async function vueEdition(id: string | null, depuisCultivar?: string) {
   if (depuisCultivar !== undefined) await chargerRegistre().catch(() => {});
   const existante = id ? plantes.find(x => x.id === id) : null;
   const v = $('#view');
-  if (id && !existante) { v.innerHTML = `${entete('Plante introuvable')}<p class="vide">Cette plante n’existe plus.</p>`; return; }
+  if (id && !existante) { v.innerHTML = rendre('introuvable', { titre: 'Plante introuvable', message: 'Cette plante n’existe plus.' }); return; }
   let p: Fiche = existante ? { ...existante } : { categorie: 'carnivore', forme: 'plant' };
   if (!existante && depuisCultivar !== undefined && registre && registre[+depuisCultivar]) {
     const e = registre[+depuisCultivar];
@@ -188,42 +180,37 @@ async function vueEdition(id: string | null, depuisCultivar?: string) {
     if (e.genre === 'Dionaea') p.groupe = 'muscipula';
   }
 
+  // Données d'un champ pour le modèle « champ-formulaire » (toutes les clés sont présentes).
   const champ = c => {
     const val = p[c.k] ?? '';
-    const id = `f-${c.k}`;
-    let input;
-    if (c.type === 'select') {
-      input = `<select id="${id}" name="${c.k}"><option value="">—</option>${c.options.map(o => `<option${o === val ? ' selected' : ''}>${esc(o)}</option>`).join('')}
-        ${val && !c.options.includes(val) ? `<option selected>${esc(val)}</option>` : ''}</select>`;
-    } else if (c.type === 'textarea') {
-      input = `<textarea id="${id}" name="${c.k}" rows="3">${esc(val)}</textarea>`;
-    } else {
-      const t = c.type || 'text';
-      const extra = t === 'number' ? ` inputmode="decimal" step="${c.step}"` : '';
-      input = `<input id="${id}" name="${c.k}" type="${t}" value="${esc(val)}"${extra}${c.liste ? ` list="l-${c.k}"` : ''}${c.requis ? ' required' : ''} autocomplete="off"${t === 'text' ? ' autocapitalize="off"' : ''}>`;
-      if (c.liste) input += `<datalist id="l-${c.k}">${valeursConnues(c.k).map(o => `<option value="${esc(o)}">`).join('')}</datalist>`;
-    }
-    return `<label class="f" for="${id}"><span>${esc(c.label)}${c.requis ? ' <b>*</b>' : ''}</span>${input}${c.aide ? `<div class="aide">${esc(c.aide)}</div>` : ''}${c.requis ? '<div class="erreur cache" id="err-nom">Le nom est obligatoire.</div>' : ''}</label>`;
+    const t = c.type || 'text';
+    return {
+      id: `f-${c.k}`, k: c.k, label: c.label, requis: !!c.requis, aide: c.aide || false, valeur: val,
+      select: c.type === 'select',
+      options: (c.options || []).map(o => ({ libelle: o, choisie: o === val })),
+      autre: c.type === 'select' && val && !c.options.includes(val) ? val : false,
+      zone: c.type === 'textarea',
+      saisie: c.type !== 'select' && c.type !== 'textarea',
+      type: t, nombre: t === 'number', step: c.step || '', texte: t === 'text',
+      liste: !!c.liste, suggestions: c.liste ? valeursConnues(c.k) : [],
+    };
   };
-  const rendreChamps = champs => {
-    let html = '', i = 0;
+  // Deux champs « demi » qui se suivent partagent une ligne.
+  const rangees = champs => {
+    const r = [];
+    let i = 0;
     while (i < champs.length) {
-      if (champs[i].demi && champs[i + 1] && champs[i + 1].demi) { html += `<div class="deux">${champ(champs[i])}${champ(champs[i + 1])}</div>`; i += 2; }
-      else { html += champ(champs[i]); i++; }
+      if (champs[i].demi && champs[i + 1] && champs[i + 1].demi) { r.push({ double: true, deux: [champ(champs[i]), champ(champs[i + 1])], seul: false }); i += 2; }
+      else { r.push({ double: false, deux: [], seul: champ(champs[i]) }); i++; }
     }
-    return html;
+    return r;
   };
 
-  v.innerHTML = `
-    ${entete(existante ? 'Modifier' : 'Nouvelle plante', '<button class="lien-btn fort" type="submit" form="form-plante">Enregistrer</button>',
-      '<button class="lien-btn" type="button" id="annuler">Annuler</button>')}
-    <form class="edition" id="form-plante" novalidate>
-      ${SECTIONS.map(s => `<fieldset><legend>${s.titre}</legend>${rendreChamps(s.champs)}</fieldset>`).join('')}
-      <div class="actions">
-        <button class="bouton" type="submit">Enregistrer</button>
-        ${existante ? '<button class="bouton danger" type="button" id="supprimer">Supprimer cette plante</button>' : ''}
-      </div>
-    </form>`;
+  v.innerHTML = rendre('edition-plante', {
+    titre: existante ? 'Modifier' : 'Nouvelle plante', annuler: true, enregistrer: 'form-plante', droite: true,
+    sections: SECTIONS.map(s => ({ titre: s.titre, rangees: rangees(s.champs) })),
+    existante: !!existante,
+  });
 
   const form = $('#form-plante');
   formModifie = false;

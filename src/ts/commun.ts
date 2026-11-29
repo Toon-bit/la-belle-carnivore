@@ -170,16 +170,89 @@ function toast(msg: string, action?: ActionToast) {
   minuteurToast = setTimeout(() => t.classList.remove('visible'), action ? 6000 : 2600);
 }
 
-/* Nom botanique : genre et épithète en italique, le reste (cultivar, codes) en romain */
-function nomHTML(genre, nom) {
-  let html = '';
-  if (genre) html += `<i>${esc(genre)}</i> `;
-  const m = String(nom || '').match(/^([a-zé]+)(\b.*)$/s);
-  if (m && !['x', 'sp', 'ssp', 'spp', 'var', 'subsp', 'f'].includes(m[1])) html += `<i>${esc(m[1])}</i>${esc(m[2])}`;
-  else html += esc(nom || '');
-  return html.trim();
+/* ---------- Modèles HTML : le HTML des écrans est dans src/html/, pas ici ----------
+   Chaque fichier src/html/*.html contient des blocs <template id="nom">…</template>.
+   À la compilation, scripts/build.mjs les recopie dans index.html sous forme de
+   <script type="text/x-modele" id="m-nom">, que rendre() lit et remplit.
+
+   Dans un modèle :
+     {{cle}}               valeur de « cle », caractères spéciaux neutralisés
+     {{{cle}}}             valeur insérée telle quelle (morceau déjà rendu par rendre())
+     {{#cle}} … {{/cle}}   bloc affiché si « cle » est vraie ; répété pour chaque
+                           élément si « cle » est une liste (l'élément devient le contexte)
+     {{^cle}} … {{/cle}}   bloc affiché si « cle » est fausse ou une liste vide
+     {{>nom}}              insère un autre modèle (icônes, morceaux communs)
+     {{.}}                 l'élément courant d'une liste de textes
+   Une clé introuvable dans l'élément courant est cherchée dans les niveaux au-dessus. */
+type NoeudModele = string | { type: string; cle: string; enfants?: NoeudModele[] };
+const modelesAnalyses = new Map<string, NoeudModele[]>();
+// Découpe le texte d'un modèle en morceaux (texte fixe, valeurs, blocs).
+function analyserModele(nom: string): NoeudModele[] {
+  if (modelesAnalyses.has(nom)) return modelesAnalyses.get(nom);
+  const el = document.getElementById('m-' + nom);
+  if (!el) throw new Error(`modèle HTML introuvable : ${nom}`);
+  const texte = el.textContent;
+  const racine: NoeudModele[] = [];
+  const pile: { cle: string | null; enfants: NoeudModele[] }[] = [{ cle: null, enfants: racine }];
+  const motif = /\{\{(\{)?\s*([#^\/>]?)\s*([\w.-]+)\s*\}?\}\}/g;
+  let pos = 0, m;
+  while ((m = motif.exec(texte))) {
+    const enfants = pile[pile.length - 1].enfants;
+    if (m.index > pos) enfants.push(texte.slice(pos, m.index));
+    pos = motif.lastIndex;
+    const [, triple, signe, cle] = m;
+    if (signe === '#' || signe === '^') { const bloc = { type: signe, cle, enfants: [] }; enfants.push(bloc); pile.push(bloc); }
+    else if (signe === '/') { if (pile.pop().cle !== cle) throw new Error(`modèle ${nom} : {{/${cle}}} ne ferme pas le bon bloc`); }
+    else enfants.push({ type: signe === '>' ? '>' : triple ? 'brut' : 'texte', cle });
+  }
+  if (pos < texte.length) pile[pile.length - 1].enfants.push(texte.slice(pos));
+  if (pile.length > 1) throw new Error(`modèle ${nom} : bloc {{#${pile[pile.length - 1].cle}}} non fermé`);
+  modelesAnalyses.set(nom, racine);
+  return racine;
 }
-function cultivarHTML(e) { return `<i>${esc(e.genre)}</i> ${esc(e.cultivar)}`; }
+// Cherche une valeur dans le contexte courant, puis dans les niveaux au-dessus.
+function valeurModele(cle: string, contextes: any[]) {
+  if (cle === '.') return contextes[contextes.length - 1];
+  const [tete, ...suite] = cle.split('.');
+  for (let i = contextes.length - 1; i >= 0; i--) {
+    const c = contextes[i];
+    if (c !== null && typeof c === 'object' && tete in c) return suite.reduce((o, k) => (o == null ? undefined : o[k]), c[tete]);
+  }
+  return undefined;
+}
+const vraiModele = v => Array.isArray(v) ? v.length > 0 : !!v;
+function produireModele(noeuds: NoeudModele[], contextes: any[]): string {
+  let html = '';
+  for (const n of noeuds) {
+    if (typeof n === 'string') { html += n; continue; }
+    if (n.type === '>') { html += produireModele(analyserModele(n.cle), contextes); continue; }
+    const v = valeurModele(n.cle, contextes);
+    if (n.type === 'texte') html += v == null || v === false ? '' : esc(v);
+    else if (n.type === 'brut') html += v == null || v === false ? '' : String(v);
+    else if (n.type === '^') { if (!vraiModele(v)) html += produireModele(n.enfants, contextes); }
+    else if (Array.isArray(v)) for (const el of v) html += produireModele(n.enfants, [...contextes, el]);
+    else if (v) html += produireModele(n.enfants, [...contextes, v]);
+  }
+  return html;
+}
+// Renvoie le HTML du modèle « nom » rempli avec « donnees ».
+function rendre(nom: string, donnees: any = {}): string {
+  return produireModele(analyserModele(nom), [donnees]);
+}
+
+/* Nom botanique : genre et épithète en italique, le reste (cultivar, codes) en romain */
+// (modèles « nom-botanique » et « nom-cultivar » de src/html/commun.html)
+function nomHTML(genre, nom) {
+  const m = String(nom || '').match(/^([a-zé]+)(\b.*)$/s);
+  const epithete = m && !['x', 'sp', 'ssp', 'spp', 'var', 'subsp', 'f'].includes(m[1]);
+  return rendre('nom-botanique', {
+    genre: genre || false,
+    epithete: epithete ? m[1] : false,
+    reste: epithete ? m[2] : '',
+    nom: nom || '',
+  }).trim();
+}
+function cultivarHTML(e) { return rendre('nom-cultivar', e); }
 
 // Met en forme la valeur d'un champ pour l'affichage sur la fiche.
 function formatValeur(k, v) {
@@ -200,7 +273,7 @@ function formatValeur(k, v) {
   if (k === 'url') {
     let hote = v;
     try { hote = new URL(v).hostname.replace(/^www\./, ''); } catch (e) { /* lien libre */ }
-    return /^https?:\/\//i.test(v) ? `<a href="${esc(v)}" target="_blank" rel="noopener">${esc(hote)}</a>` : esc(v);
+    return /^https?:\/\//i.test(v) ? rendre('lien-externe', { href: v, texte: hote }) : esc(v);
   }
   return esc(v);
 }
@@ -292,8 +365,8 @@ async function charger() {
 // Message d'erreur clair quand un fichier de données ne peut pas être lu.
 function messageDonnees(quoi, err) {
   return location.protocol === 'file:'
-    ? `<p class="alerte">Impossible de lire ${quoi} : la page a été ouverte en double-clic, et le navigateur interdit alors de lire les fichiers de données. Lancez un petit serveur dans le dossier de l’app puis ouvrez http://localhost:8000 (voir LISEZMOI.txt).</p>`
-    : `<p class="alerte">Impossible de lire ${quoi} : ${esc(err && err.message || 'erreur inconnue')}. Vérifiez que le fichier est bien présent dans le dossier data.</p>`;
+    ? rendre('alerte-fichier-local', { quoi })
+    : rendre('alerte-donnees', { quoi, message: err && err.message || 'erreur inconnue' });
 }
 
 // Charge le registre ICPS (gros fichier) seulement quand on en a besoin.

@@ -1,6 +1,6 @@
 /* navigation.ts (compilé en js/navigation.js) — Passage d'un écran à l'autre
    route() lit l'adresse après le « # » et appelle l'écran demandé ;
-   entete() dessine la barre du haut avec le bouton « ‹ Retour ».
+   la barre du haut (« ‹ Retour ») est le modèle « entete » de src/html/commun.html.
 */
 'use strict';
 
@@ -79,7 +79,7 @@ window.addEventListener('beforeunload', e => { if (formModifie) { e.preventDefau
 function majPointSauvegarde() {
   const a = document.querySelector('.tabbar a[data-tab="reglages"]');
   const p = a.querySelector('.point');
-  if (rappelSauvegarde()) { if (!p) a.insertAdjacentHTML('beforeend', '<span class="point" aria-label="sauvegarde conseillée"></span>'); }
+  if (rappelSauvegarde()) { if (!p) a.insertAdjacentHTML('beforeend', rendre('point-sauvegarde')); }
   else if (p) p.remove();
 }
 
@@ -98,16 +98,8 @@ function initPuces(v) {
   maj();
 }
 
-// Petits dessins (SVG) réutilisés dans plusieurs écrans.
-const chevron = '<svg class="chevron" viewBox="0 0 9 14" aria-hidden="true"><path d="M1.5 1.5 7 7l-5.5 5.5"/></svg>';
-const loupe = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>';
-const separateur = '<div class="separateur" aria-hidden="true"><img src="icons/orn.png" alt=""></div>';
-
-// Barre du haut d'un écran : « ‹ Retour » à gauche, un bouton à droite.
-function entete(titre, droite = '', gauche = '<button class="lien-btn" type="button" onclick="retour()">‹ Retour</button>') {
-  return `<div class="entete">${gauche}
-    <span class="titre">${esc(titre)}</span><span>${droite || '<span style="display:inline-block;width:70px"></span>'}</span></div>`;
-}
+// La barre du haut des écrans (« ‹ Retour », titre, « Modifier » / « Enregistrer »)
+// est le modèle « entete » de src/html/commun.html, inclus par chaque écran avec {{>entete}}.
 // Bouton Retour : revient à l'écran précédent, ou à l'écran par défaut.
 function retour(defaut = '#/') {
   if (history.length > 1 && document.referrer !== undefined && sessionStorage.getItem('lbc.nav')) history.back();

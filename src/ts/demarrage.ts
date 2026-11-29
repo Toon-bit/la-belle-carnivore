@@ -13,8 +13,8 @@ charger().then(() => {
   nettoyerPhotos().catch(() => {});
 }).catch(err => {
   $('#view').innerHTML = location.protocol === 'file:'
-    ? `<p class="alerte">Ouverte en double-clic, la page ne peut pas lire les fichiers de données (data/*.json) : le navigateur l’interdit. Ouvrez l’app depuis son adresse web, ou lancez un petit serveur local dans ce dossier (voir LISEZMOI.txt).</p>`
-    : `<p class="alerte">Impossible de charger la collection : ${esc(err.message)}</p>`;
+    ? rendre('alerte-demarrage-local')
+    : rendre('alerte-demarrage', { message: err.message });
 });
 // Service worker (sw.js) : permet d'ouvrir l'app sans connexion et de recevoir les mises à jour.
 if ('serviceWorker' in navigator) {

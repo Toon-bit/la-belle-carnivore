@@ -11,6 +11,7 @@
                                                    les fichiers _xxx.scss sont des
                                                    morceaux à inclure, pas compilés seuls)
      src/ts/xxx.ts       → dist/js/xxx.js        (TypeScript, vérifié puis compilé)
+     src/html/xxx.html   → insérés dans dist/index.html (modèles HTML des écrans)
 
    Puis il écrit la version (champ « version » de package.json) dans
    js/commun.js et sw.js, et la liste des fichiers à garder hors connexion
@@ -29,6 +30,8 @@ const version = JSON.parse(readFileSync(join(racine, 'package.json'), 'utf8')).v
 rmSync(dist, { recursive: true, force: true });
 cpSync(join(racine, 'public'), dist, { recursive: true });
 
+const remplacerFichier = (chemin, fn) => writeFileSync(chemin, fn(readFileSync(chemin, 'utf8')));
+
 // 2. Styles : SCSS → CSS
 mkdirSync(join(dist, 'css'), { recursive: true });
 for (const nom of readdirSync(join(racine, 'src/scss'))) {
@@ -38,10 +41,29 @@ for (const nom of readdirSync(join(racine, 'src/scss'))) {
   writeFileSync(sortie, css + '\n');
 }
 
-// 3. Scripts : TypeScript → JavaScript (s'arrête en cas d'erreur de type)
+// 3. Modèles HTML : chaque <template id="nom"> de src/html/*.html devient, dans
+//    index.html, un <script type="text/x-modele" id="m-nom"> (texte brut, que le
+//    navigateur ne modifie pas) lu par la fonction rendre() de commun.ts.
+const blocs = [];
+const ids = new Set();
+for (const nom of readdirSync(join(racine, 'src/html')).filter(n => n.endsWith('.html')).sort()) {
+  const texte = readFileSync(join(racine, 'src/html', nom), 'utf8');
+  for (const [, id, contenu] of texte.matchAll(/<template id="([\w-]+)">([\s\S]*?)<\/template>/g)) {
+    if (ids.has(id)) throw new Error(`modèle « ${id} » défini deux fois (${nom})`);
+    if (/<\/script/i.test(contenu)) throw new Error(`modèle « ${id} » : </script> interdit`);
+    ids.add(id);
+    blocs.push(`<script type="text/x-modele" id="m-${id}">${contenu.trim()}</script>`);
+  }
+}
+remplacerFichier(join(dist, 'index.html'), s => {
+  if (!s.includes('<!-- MODELES -->')) throw new Error('index.html : repère <!-- MODELES --> absent');
+  return s.replace('<!-- MODELES -->', () => blocs.join('\n'));
+});
+
+// 4. Scripts : TypeScript → JavaScript (s'arrête en cas d'erreur de type)
 execFileSync(join(racine, 'node_modules/.bin/tsc'), ['-p', racine], { stdio: 'inherit' });
 
-// 4. Version et liste des fichiers hors connexion
+// 5. Version et liste des fichiers hors connexion
 const tous = [];
 (function parcourir(dossier) {
   for (const nom of readdirSync(dossier)) {

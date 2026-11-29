@@ -1,0 +1,79 @@
+<!-- =====================================================================
+     semis.html — onglet « Semis » : liste, fiche d'un semis, formulaire
+     Rempli par src/ts/semis.ts (voir la syntaxe en tête de commun.html).
+     ===================================================================== -->
+
+<!-- Écran Semis : titre, recherche ; la liste est dessinée dans #liste -->
+<template id="semis">
+    <div class="fiche-tete"><h1>Semis</h1><p class="capitales">{{nombre}} semis</p></div>
+    {{>separateur}}
+    <div class="outils"><div class="recherche">{{>loupe}}<input type="search" id="q" placeholder="Rechercher un semis ou un code" value="{{q}}" autocomplete="off" enterkeyhint="search"></div></div>
+    <div id="liste"></div>
+    <a class="flottant" href="#/semis/nouveau" aria-label="Ajouter un semis">{{>plus}}</a>
+</template>
+
+<!-- Liste des semis (la plus récente date de semis en premier) -->
+<template id="semis-liste"><ul class="liste">{{#semis}}<li><a class="ligne" href="#/semis/{{lien}}">
+        <span class="mini"{{#photo}} data-photo="{{photo}}"{{/photo}} aria-hidden="true">{{>ico-semis}}</span>
+        <div class="corps"><div class="nom">{{{nom}}}{{#code}} <span class="etiquette code">{{code}}</span>{{/code}}</div>
+        <div class="sous">{{quand}}</div></div>{{>chevron}}</a></li>{{/semis}}</ul></template>
+
+<!-- Fiche d'un semis : dates de semis, ajout d'une date, photos datées, origine des graines -->
+<template id="fiche-semis">
+    {{>entete}}
+    <div class="fiche-tete">
+      <h1>{{{nom}}}</h1>
+      <p class="capitales">{{sousTitre}}</p>
+    </div>
+    {{>separateur}}
+    {{#aVerifier}}<p class="alerte"><strong>À vérifier :</strong> {{aVerifier}}</p>{{/aVerifier}}
+    <section class="section"><h2>Dates de semis</h2>
+      {{#aDates}}<ul class="dates-semis">{{#dates}}<li><span>{{{date}}}</span><span class="petit">{{#rang}}{{rang}}<sup>{{suffixe}}</sup> semis{{/rang}}</span></li>{{/dates}}</ul>{{/aDates}}{{^aDates}}<p class="petit">Pas encore de date.</p>{{/aDates}}
+      <form class="ajout-date" id="ajout-date">
+        <label class="cache-visuel" for="nouvelle-date">Nouvelle date de semis</label>
+        <input type="date" id="nouvelle-date" value="{{aujourdhui}}" required>
+        <button class="bouton secondaire" type="submit">Ajouter cette date</button>
+      </form>
+    </section>
+    <section class="section"><h2>Photos</h2><div id="photos" class="photos"></div></section>
+    {{#aAutres}}<section class="section"><h2>Origine des graines</h2><dl class="champs">{{#autres}}{{>champ-fiche}}{{/autres}}</dl></section>{{/aAutres}}
+    <p class="petit" style="text-align:center;margin-top:18px">Semis {{id}}</p>
+</template>
+
+<!-- Formulaire Nouveau semis / Modifier -->
+<template id="edition-semis">
+    {{>entete}}
+    <form class="edition" id="form-semis" novalidate>
+      <fieldset><legend>Graines</legend>
+        <label class="f" for="s-genre"><span>Genre</span><input id="s-genre" name="genre" value="{{genre}}" list="l-s-genre" autocomplete="off" autocapitalize="off">
+          <datalist id="l-s-genre">{{#genres}}<option value="{{.}}">{{/genres}}</datalist></label>
+        <label class="f" for="s-nom"><span>Nom <b>*</b></span><input id="s-nom" name="nom" value="{{nom}}" required autocomplete="off" autocapitalize="off">
+          <div class="aide">Sans le genre, par exemple : filiformis ‘Red’</div><div class="erreur cache" id="err-s-nom">Le nom est obligatoire.</div></label>
+        <label class="f" for="s-code"><span>Code</span><input id="s-code" name="code" value="{{code}}" autocomplete="off" autocapitalize="characters">
+          <div class="aide">Votre repère : étiquette du pot, numéro de lot…</div></label>
+      </fieldset>
+      <fieldset><legend>Dates de semis</legend>
+        <div id="dates">{{#dates}}{{>ligne-date}}{{/dates}}</div>
+        <button type="button" class="lien-btn" id="plus-date">+ Ajouter une date</button>
+      </fieldset>
+      <fieldset><legend>Origine</legend>
+        <label class="f" for="s-fournisseur"><span>Fournisseur</span><input id="s-fournisseur" name="fournisseur" value="{{fournisseur}}" list="l-s-fourn" autocomplete="off">
+          <datalist id="l-s-fourn">{{#fournisseurs}}<option value="{{.}}">{{/fournisseurs}}</datalist></label>
+        <label class="f" for="s-canal"><span>Canal d’achat</span><input id="s-canal" name="canal" value="{{canal}}" list="l-s-canal" autocomplete="off" autocapitalize="off">
+          <datalist id="l-s-canal">{{#canaux}}<option value="{{.}}">{{/canaux}}</datalist></label>
+        <label class="f" for="s-date_acquisition"><span>Date d’achat</span><input id="s-date_acquisition" name="date_acquisition" type="month" value="{{dateAchat}}"></label>
+        <label class="f" for="s-notes"><span>Notes</span><textarea id="s-notes" name="notes" rows="3">{{notes}}</textarea></label>
+      </fieldset>
+      <div class="actions">
+        <button class="bouton" type="submit">Enregistrer</button>
+        {{#existant}}<button class="bouton danger" type="button" id="supprimer">Supprimer ce semis</button>{{/existant}}
+      </div>
+    </form>
+</template>
+
+<!-- Une date de semis dans le formulaire, avec son bouton « retirer » -->
+<template id="ligne-date"><div class="ligne-date"><input type="date" name="date" value="{{valeur}}" aria-label="Date de semis">
+    <button type="button" class="retirer" aria-label="Retirer cette date"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></template>
+
+<!-- Pot de semis -->
+<template id="ico-semis"><svg viewBox="0 0 24 24"><path d="M4 14h16l-1.6 6.5H5.6z"/><path d="M12 14V9.5M12 9.5c0-2.6 1.6-4.3 4.5-4.5-.1 2.8-1.7 4.4-4.5 4.5ZM12 11.5C11.6 9.4 10 8 7.5 8c.2 2.3 1.8 3.6 4.5 3.5Z"/></svg></template>

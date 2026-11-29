@@ -71,8 +71,6 @@ async function urlPhoto(id) {
   return u;
 }
 
-const icoFeuille = '<svg viewBox="0 0 24 24"><path d="M12 21c-.5-4-.4-8 .6-11.5M12.6 9.5C13 6 15.5 3.6 19 3c-.2 3.6-2.6 6.2-6.4 6.5ZM12 14c-1-2.8-3.4-4.4-6.8-4.6.3 3.1 2.6 5 6.8 4.6Z"/></svg>';
-
 /* Enregistre une photo et sa miniature (160 px) pour la liste */
 async function enregistrerPhoto(id, source) {
   await ecrirePhoto(id, await reduirePhoto(source, 1600, 0.82));
@@ -97,11 +95,9 @@ async function urlMini(id) {
 function remplirMinis(el) {
   el.querySelectorAll('.mini[data-photo]').forEach(async m => {
     const u = await urlMini(m.dataset.photo);
-    if (u && m.isConnected) m.innerHTML = `<img src="${u}" alt="">`;
+    if (u && m.isConnected) m.innerHTML = rendre('miniature', { url: u });
   });
 }
-
-const icoAppareil = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg>';
 
 /* opts.sauver : fonction d'enregistrement (plantes ou semis) ; opts.dates : photos datées, dans l'ordre chronologique */
 // Bandeau de photos d'une fiche (plante ou semis) avec le bouton « Ajouter une photo ».
@@ -113,13 +109,10 @@ async function rendrePhotos(p: Fiche, opts: OptionsPhotos = {}) {
   const ids = photosDe(p);
   const dateDe = id => (p.datesPhotos || {})[id] || '';
   const urls = await Promise.all(ids.map(urlPhoto));
-  zone.innerHTML = `<div class="bande-photos">
-      ${ids.map((id, i) => !urls[i] ? '' : opts.dates
-        ? `<button class="vignette" type="button" data-i="${i}" aria-label="Voir la photo ${i + 1}${dateDe(id) ? ` du ${dateCourte(dateDe(id))}` : ''}"><img src="${urls[i]}" alt="">${dateDe(id) ? `<span class="badge-principale">${dateCourte(dateDe(id))}</span>` : ''}</button>`
-        : `<button class="vignette" type="button" data-i="${i}" aria-label="Voir la photo ${i + 1}${i === 0 ? ', photo principale' : ''}"><img src="${urls[i]}" alt="">${i === 0 && ids.length > 1 ? '<span class="badge-principale">principale</span>' : ''}</button>`).join('')}
-      <label class="vignette ajout" for="photo-fichier">${icoAppareil}<span>${ids.length ? 'Ajouter' : 'Ajouter une photo'}</span></label>
-    </div>
-    <input id="photo-fichier" type="file" accept="image/*" multiple class="cache">`;
+  const vignettes = ids.map((id, i) => !urls[i] ? null : opts.dates
+    ? { i, url: urls[i], etiquette: `Voir la photo ${i + 1}${dateDe(id) ? ` du ${dateCourte(dateDe(id))}` : ''}`, badge: dateDe(id) ? dateCourte(dateDe(id)) : false }
+    : { i, url: urls[i], etiquette: `Voir la photo ${i + 1}${i === 0 ? ', photo principale' : ''}`, badge: i === 0 && ids.length > 1 ? 'principale' : false }).filter(Boolean);
+  zone.innerHTML = rendre('bande-photos', { vignettes, ajouter: ids.length ? 'Ajouter' : 'Ajouter une photo' });
   zone.querySelectorAll('button.vignette').forEach(b => b.addEventListener('click', () => visionneuse(p, +b.dataset.i, urls, opts)));
   $('#photo-fichier').addEventListener('change', async e => {
     const fichiers = [...e.target.files];
@@ -156,10 +149,10 @@ function visionneuse(p: Fiche, depart: number, urls: string[], opts: OptionsPhot
   v.className = 'visionneuse';
   v.setAttribute('role', 'dialog');
   v.setAttribute('aria-label', opts.dates ? 'Photos du semis' : 'Photos de la plante');
-  v.innerHTML = `<div class="v-barre"><button type="button" class="v-btn" id="v-fermer">Fermer</button><span id="v-pos"></span>
-      <button type="button" class="v-btn" id="v-suppr">Supprimer</button></div>
-    <div class="v-defile">${ids.map((id, i) => `<figure><img src="${urls[i] || ''}" alt="Photo ${i + 1} de ${esc(nomComplet(p))}"></figure>`).join('')}</div>
-    <div class="v-pied${opts.dates ? ' cache' : ''}"><button type="button" class="v-principale" id="v-principale"></button></div>`;
+  v.innerHTML = rendre('visionneuse', {
+    photos: ids.map((id, i) => ({ url: urls[i] || '', n: i + 1, nom: nomComplet(p) })),
+    dates: !!opts.dates,
+  });
   document.body.appendChild(v);
   document.body.classList.add('sans-defilement');
   const d = v.querySelector('.v-defile');
@@ -169,7 +162,7 @@ function visionneuse(p: Fiche, depart: number, urls: string[], opts: OptionsPhot
     v.querySelector('#v-pos').textContent = [dt, ids.length > 1 ? `${courant() + 1} / ${ids.length}` : ''].filter(Boolean).join(' · ');
     const b = v.querySelector('#v-principale');
     const est = courant() === 0;
-    b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"${est ? ' class="plein"' : ''}><path d="m12 3.5 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>${est ? 'Photo principale' : 'Définir comme principale'}`;
+    b.innerHTML = rendre('bouton-principale', { est });
     b.disabled = est;
   };
   d.scrollLeft = depart * d.clientWidth;

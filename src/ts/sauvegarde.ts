@@ -10,28 +10,15 @@
 function vueReglages() {
   const v = $('#view');
   const dateExport = meta.export ? new Date(meta.export).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : null;
-  v.innerHTML = `
-    <div class="fiche-tete"><h1>Sauvegarde</h1><p class="capitales">export et import</p></div>
-    ${separateur}
-    <div class="reglages">
-      <p>Vos ${plantes.length} plantes, ${semis.length} semis et ${tourbieres.length} tourbière${tourbieres.length > 1 ? 's' : ''} sont enregistrés uniquement sur ce téléphone. Exportez régulièrement (un zip dès qu’il y a des semis, des tourbières ou des photos, sinon un CSV) et rangez le fichier dans l’app Fichiers (iCloud Drive) : c’est votre seule sauvegarde.</p>
-      <p class="petit">${dateExport ? `Dernier export : ${dateExport}.` : 'Aucun export pour l’instant.'}${rappelSauvegarde() ? ' Des modifications ne sont pas encore sauvegardées.' : ''}</p>
-      <div class="actions"><button class="bouton" id="exporter" type="button">Exporter toutes mes données</button></div>
-
-      <section class="section"><h2>Importer un fichier</h2>
-        <p>Choisissez un fichier au format de l’export : le zip (collection, semis, tourbières et photos) ou un CSV seul. Vous pourrez ensuite l’ajouter à vos données ou les remplacer.</p>
-        <label class="bouton secondaire" for="fichier">Choisir un fichier (CSV ou zip)</label>
-        <input id="fichier" type="file" accept=".csv,.zip,text/csv,text/plain,application/zip" class="cache">
-        <div id="import-resume"></div>
-      </section>
-
-      ${localStorage.getItem(CLE_AVANT_IMPORT) ? `<p><button class="bouton secondaire" type="button" id="defaire-import">Revenir aux données d’avant le dernier import</button></p>` : ''}
-
-      <section class="section"><h2>À propos</h2>
-        <p class="petit">La Belle Carnivore, version ${VERSION}. Collection importée le ${esc(meta.importe ? meta.importe.split('-').reverse().join('/') : '—')}.
-        Registre ICPS : 627 cultivars de Sarracenia, Dionaea, Drosera et Pinguicula, d’après cpnames.carnivorousplants.org.</p>
-      </section>
-    </div>`;
+  v.innerHTML = rendre('sauvegarde', {
+    nbPlantes: plantes.length, nbSemis: semis.length,
+    tourbieres: `${tourbieres.length} tourbière${tourbieres.length > 1 ? 's' : ''}`,
+    dateExport: dateExport || false,
+    rappel: !!rappelSauvegarde(),
+    avantImport: !!localStorage.getItem(CLE_AVANT_IMPORT),
+    version: VERSION,
+    importe: meta.importe ? meta.importe.split('-').reverse().join('/') : '—',
+  });
 
   $('#exporter').addEventListener('click', exporter);
   const defaire = $('#defaire-import');
@@ -44,8 +31,8 @@ function vueReglages() {
     if (!f) return;
     const zone = $('#import-resume');
     let lu;
-    try { lu = await lireFichierImport(f); } catch (err) { zone.innerHTML = `<p class="alerte">Fichier illisible : ${esc(err.message)}</p>`; return; }
-    if (lu.erreur) { zone.innerHTML = `<p class="alerte">${esc(lu.erreur)}</p>`; return; }
+    try { lu = await lireFichierImport(f); } catch (err) { zone.innerHTML = rendre('import-illisible', { message: err.message }); return; }
+    if (lu.erreur) { zone.innerHTML = rendre('alerte', { message: lu.erreur }); return; }
     const pl = lu.plantes || [], se = lu.semis || [], to = lu.tourbieres || [];
     const graines = pl.filter(p => p.forme === 'graines').length;
     const nbPl = pl.length - graines, nbSe = se.length + graines;
@@ -53,12 +40,13 @@ function vueReglages() {
     const pluriel = (n, un, plusieurs) => `${n} ${n > 1 ? plusieurs : un}`;
     const contenu = [nbPl ? pluriel(nbPl, 'plante', 'plantes') : '', nbSe ? pluriel(nbSe, 'semis', 'semis') : '', to.length ? pluriel(to.length, 'tourbière', 'tourbières') : '', nbPhotos ? pluriel(nbPhotos, 'photo', 'photos') : ''].filter(Boolean).join(', ');
     const remplace = [lu.plantes ? `les ${plantes.length} plantes` : '', lu.semis ? `les ${semis.length} semis` : '', lu.tourbieres ? `les ${tourbieres.length} tourbières` : ''].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' et $1');
-    zone.innerHTML = `<div class="encart"><p><strong>${esc(f.name)}</strong> : ${contenu || 'rien à importer'}.${lu.ignorees ? ` ${pluriel(lu.ignorees, 'ligne sans nom ignorée', 'lignes sans nom ignorées')}.` : ''}</p>
-      ${graines ? `<p class="petit" style="margin:2px 0 0">Les ${pluriel(graines, 'lot', 'lots')} de graines iront dans Semis.</p>` : ''}
-      <div class="actions" style="margin:12px 0 4px">
-        <button class="bouton" id="ajouter-import" type="button">Ajouter à mes données</button>
-        <button class="bouton danger" id="confirmer-import" type="button">Remplacer ${remplace || 'mes données'}</button></div>
-      <p class="petit">Ajouter : une fiche dont l’identifiant (P001…, S001…) existe déjà est mise à jour, les autres sont ajoutées. Rien n’est supprimé.</p></div>`;
+    zone.innerHTML = rendre('import-resume', {
+      fichier: f.name,
+      contenu: contenu || 'rien à importer',
+      ignorees: lu.ignorees ? pluriel(lu.ignorees, 'ligne sans nom ignorée', 'lignes sans nom ignorées') : false,
+      graines: graines ? pluriel(graines, 'lot', 'lots') : false,
+      remplace: remplace || 'mes données',
+    });
     const appliquer = async remplacer => {
       zone.querySelectorAll('button').forEach(b => { b.disabled = true; });
       for (const p of pl) await resoudrePhotos(p, lu.entrees);
