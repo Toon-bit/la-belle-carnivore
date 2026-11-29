@@ -1,7 +1,7 @@
 /* La Belle Carnivore — application de collection (web app hors connexion) */
 'use strict';
 
-const VERSION = '1.7.0';
+const VERSION = '1.7.1';
 const CLE_PLANTES = 'lbc.plantes.v1';
 const CLE_META = 'lbc.meta.v1';
 const CLE_AVANT_IMPORT = 'lbc.plantes.avant-import';
@@ -214,7 +214,25 @@ function cultivarDePlante(p) {
 }
 
 /* ---------- Routage ---------- */
+/* Pile approximative de l'historique de la session, pour revenir en arrière sans empiler de doublons */
+const pile = [];
+let remplacement = false, saut = false;
+function noterPile() {
+  const h = !location.hash || location.hash === '#' ? '#/' : location.hash;
+  if (saut) { saut = false; if (pile[pile.length - 1] !== h) pile.push(h); }
+  else if (remplacement) { pile[pile.length - 1] = h; remplacement = false; }
+  else if (pile.length > 1 && pile[pile.length - 2] === h) pile.pop();
+  else if (pile[pile.length - 1] !== h) pile.push(h);
+}
+/* Revient à « cible » en remontant l'historique si elle y est, sinon remplace la page courante */
+function revenirA(cible) {
+  const i = pile.lastIndexOf(cible);
+  if (i >= 0 && i < pile.length - 1) { const pas = i - (pile.length - 1); pile.length = i + 1; saut = true; history.go(pas); }
+  else { remplacement = true; location.replace(cible); }
+}
+
 function route() {
+  noterPile();
   const h = location.hash.replace(/^#\/?/, '');
   const parts = h.split('/').map(decodeURIComponent);
   const cle = h || 'collection';
@@ -806,7 +824,7 @@ function vueEditionSemis(id) {
     formModifie = false;
     sauverSemis();
     toast(existant ? 'Semis enregistré' : 'Semis ajouté');
-    location.replace(`#/semis/${encodeURIComponent(donnees.id)}`);
+    revenirA('#/semis');
   });
   const sup = $('#supprimer');
   if (sup) sup.addEventListener('click', () => {
@@ -827,7 +845,7 @@ function vueEditionSemis(id) {
       toast('Semis restauré');
       location.hash = `#/semis/${encodeURIComponent(existant.id)}`;
     } });
-    location.replace('#/semis');
+    revenirA('#/semis');
   });
 }
 
@@ -1027,7 +1045,7 @@ async function vueEdition(id, depuisCultivar) {
     formModifie = false;
     sauver();
     toast(existante ? 'Fiche enregistrée' : 'Plante ajoutée');
-    location.replace(`#/plante/${encodeURIComponent(donnees.id)}`);
+    revenirA(existante ? `#/plante/${encodeURIComponent(donnees.id)}` : '#/');
   });
 
   const sup = $('#supprimer');
@@ -1049,7 +1067,7 @@ async function vueEdition(id, depuisCultivar) {
       toast('Plante restaurée');
       location.hash = `#/plante/${encodeURIComponent(existante.id)}`;
     } });
-    location.replace('#/');
+    revenirA('#/');
   });
 }
 
