@@ -1,7 +1,7 @@
 /* La Belle Carnivore — application de collection (web app hors connexion) */
 'use strict';
 
-const VERSION = '1.8.1';
+const VERSION = '1.8.2';
 const CLE_PLANTES = 'lbc.plantes.v1';
 const CLE_META = 'lbc.meta.v1';
 const CLE_AVANT_IMPORT = 'lbc.plantes.avant-import';
@@ -491,8 +491,8 @@ async function rendrePhotos(p, opts = {}) {
         const id = nouvelIdPhoto();
         await enregistrerPhoto(id, f);
         nouveaux.push(id);
-        // Date automatique : celle du fichier (photo prise ou choisie), sinon aujourd'hui
-        p.datesPhotos = { ...(p.datesPhotos || {}), [id]: dateLocale(f.lastModified || Date.now()) };
+        // Date automatique : date de prise (EXIF), sinon celle du fichier, sinon aujourd'hui
+        p.datesPhotos = { ...(p.datesPhotos || {}), [id]: await datePrise(f) };
       } catch (err) { toast(`Photo non ajoutée : ${err.message}`); }
     }
     if (!nouveaux.length) return;
@@ -658,6 +658,34 @@ const datesDe = s => [...new Set((Array.isArray(s.dates) ? s.dates : String(s.da
 const derniereDate = s => datesDe(s).slice(-1)[0] || '';
 const deux = n => String(n).padStart(2, '0');
 const dateLocale = t => { const d = new Date(t); return `${d.getFullYear()}-${deux(d.getMonth() + 1)}-${deux(d.getDate())}`; };
+// Date de prise de vue lue dans l'EXIF du JPEG d'origine (DateTimeOriginal, sinon DateTime).
+// Le redimensionnement efface ces métadonnées : il faut donc la lire avant.
+async function dateExif(f) {
+  try {
+    const b = new DataView(await f.slice(0, 262144).arrayBuffer());
+    if (b.getUint16(0) !== 0xFFD8) return '';
+    let o = 2;
+    while (o + 4 < b.byteLength) {
+      const m = b.getUint16(o), l = b.getUint16(o + 2);
+      if (m === 0xFFE1 && b.getUint32(o + 4) === 0x45786966) {
+        const t = o + 10, le = b.getUint16(t) === 0x4949;
+        const u16 = x => b.getUint16(t + x, le), u32 = x => b.getUint32(t + x, le);
+        const lire = ifd => { const r = {}; const n = u16(ifd);
+          for (let i = 0; i < n; i++) { const e = ifd + 2 + i * 12; r[u16(e)] = { type: u16(e + 2), nb: u32(e + 4), val: u32(e + 8) }; } return r; };
+        const texte = e => { let x = ''; for (let i = 0; i < e.nb - 1; i++) x += String.fromCharCode(b.getUint8(t + e.val + i)); return x; };
+        const ifd0 = lire(u32(4));
+        const exif = ifd0[0x8769] ? lire(ifd0[0x8769].val) : {};
+        const e = exif[0x9003] || exif[0x9004] || ifd0[0x0132];
+        const d = e ? /^(\d{4}):(\d{2}):(\d{2})/.exec(texte(e)) : null;
+        return d && d[1] !== '0000' ? `${d[1]}-${d[2]}-${d[3]}` : '';
+      }
+      if (m === 0xFFDA || (m & 0xFF00) !== 0xFF00) break;
+      o += 2 + l;
+    }
+  } catch (e) {}
+  return '';
+}
+const datePrise = async f => (await dateExif(f)) || dateLocale(f.lastModified || Date.now());
 const dateCourte = d => {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || '');
   return m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : esc(d || '');
@@ -931,7 +959,7 @@ function vueFicheTourb(id) {
       try {
         const pid = nouvelIdPhoto();
         await enregistrerPhoto(pid, f);
-        t.datesPhotos = { ...(t.datesPhotos || {}), [pid]: dateLocale(f.lastModified || Date.now()) };
+        t.datesPhotos = { ...(t.datesPhotos || {}), [pid]: await datePrise(f) };
         t.photos = [...photosDe(t), pid];
         n++;
       } catch (err) { toast(`Photo non ajoutée : ${err.message}`); }

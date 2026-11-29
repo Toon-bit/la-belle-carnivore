@@ -1,5 +1,5 @@
 /* Service worker : l'app fonctionne hors connexion une fois ouverte une première fois. */
-const CACHE = 'lbc-v1.8.1';
+const CACHE = 'lbc-v1.8.2';
 const FICHIERS = [
   './', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest',
   'data/collection.json', 'data/registre.json', 'data/conseils.json',
