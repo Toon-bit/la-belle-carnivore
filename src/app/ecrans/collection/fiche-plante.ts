@@ -1,0 +1,113 @@
+/* ecrans/collection/fiche-plante.ts — fiche d'une plante (#/plante/ID)
+   Photos, informations, puis l'encart « Culture » en bas, qui réunit les valeurs
+   propres à la plante et les conseils de son genre. */
+import { Component, computed, inject, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { Champ, ConseilGenre, LigneFiche, Plante } from '../../modeles';
+import { BandePhotos } from '../../partage/bande-photos';
+import { ChampFiche } from '../../partage/champ';
+import { Entete } from '../../partage/entete';
+import { NomBotanique } from '../../partage/nom-botanique';
+import { Separateur } from '../../partage/separateur';
+import { SECTIONS } from '../../outils/constantes';
+import { formatValeur, lienDe, norm, normTexte } from '../../outils/texte';
+import { DonneesService } from '../../services/donnees.service';
+import { RegistreService } from '../../services/registre.service';
+
+// Champs repris de la fiche du fournisseur (« … depuis la fiche fournisseur … : a, b »).
+export function champsFournisseur(p: Plante): Set<string> {
+  const m = /fiche fournisseur[^:]*:\s*(.+)$/.exec(p.infos_completees || '');
+  return new Set(m ? m[1].split(',').map(s => s.trim()) : []);
+}
+
+/* Culture : une seule section en bas. Une valeur saisie sur la fiche remplace le conseil général du genre. */
+const LIGNES_CULTURE: { label: string; k?: string; c: keyof ConseilGenre | 'rusticite' }[] = [
+  { label: 'Croissance', c: 'croissance' },
+  { label: 'Dormance', c: 'dormance' },
+  { label: 'Emplacement', k: 'emplacement', c: 'emplacement' },
+  { label: 'Exposition', k: 'exposition', c: 'exposition' },
+  { label: 'Arrosage', k: 'arrosage', c: 'arrosage' },
+  { label: 'Substrat', k: 'substrat', c: 'substrat' },
+  { label: 'Rusticité', k: 'rusticite_c', c: 'rusticite' },
+  { label: 'Températures acceptées', k: 'temperature', c: 'temperature' },
+  { label: 'Origine', k: 'origine_geo', c: 'origine' },
+];
+// Ordre des sections sur la fiche (différent du formulaire)
+const ORDRE_FICHE = ['Acquisition', 'Identité', 'Registre ICPS', 'Liens et notes'];
+
+@Component({
+  selector: 'lbc-fiche-plante',
+  imports: [RouterLink, BandePhotos, ChampFiche, Entete, NomBotanique, Separateur],
+  templateUrl: './fiche-plante.html',
+})
+export class FichePlante {
+  private readonly donnees = inject(DonneesService);
+  private readonly registre = inject(RegistreService);
+  /** Identifiant de la plante, pris dans l'adresse */
+  readonly id = input.required<string>();
+
+  constructor() { this.registre.charger().catch(() => {}); }
+
+  protected readonly plante = computed(() => this.donnees.plantes().find(x => x.id === this.id()) || null);
+
+  // Tout ce qu'affiche la fiche, recalculé quand la plante ou les conseils changent
+  protected readonly vue = computed(() => {
+    const p = this.plante();
+    if (!p) return null;
+    const fourn = champsFournisseur(p);
+    let aMarque = false;
+    // genre, catégorie et forme sont déjà dans le titre et le sous-titre ; le groupe aussi quand le nom commence par lui
+    const redit = (c: Champ): boolean => c.k === 'genre' || c.k === 'categorie' || c.k === 'forme' ||
+      (c.k === 'groupe' && normTexte(p.nom || '').startsWith(normTexte(p.groupe || '')));
+    // Une ligne de la fiche, avec la mention « ❦ fournisseur » si la valeur vient du site du fournisseur
+    const ligne = (label: string, k: string, repere = ''): LigneFiche => {
+      const marque = fourn.has(k);
+      if (marque) aMarque = true;
+      const v = String(p[k]);
+      return { label, texte: formatValeur(k, v), lien: lienDe(k, v), marque, repere };
+    };
+    const rempli = (k: string): boolean => p[k] !== undefined && String(p[k]).trim() !== '';
+    const sections = ORDRE_FICHE.flatMap(t => SECTIONS.filter(s => s.titre === t)).map(s => ({
+      titre: s.titre,
+      lignes: s.champs.filter(c => c.k !== 'nom' && c.k !== 'a_verifier' && !redit(c) && !(c.k === 'icps_statut' && p[c.k] === 'sans objet') && rempli(c.k))
+        .map(c => ligne(c.label, c.k)),
+    })).filter(s => s.lignes.length);
+
+    const conseil = this.donnees.conseils().find(c => c.genre && c.genre === p.genre) || null;
+    let ligneGenre = false;
+    // Rusticité du genre : le minimum de la plage de températures des conseils (ex. « -15 à 45 °C » -> −15 °C)
+    const valeurConseil = (c: keyof ConseilGenre | 'rusticite'): string => {
+      if (!conseil) return '';
+      if (c === 'rusticite') {
+        const m = /^\s*(-?\d+)/.exec(conseil.temperature || '');
+        return m ? `${m[1].replace('-', '−')} °C` : '';
+      }
+      return (conseil[c] || '').replace(/^[^:]{3,12}:\s*/, '').replace(/(^|\s)-(\d)/g, '$1−$2');
+    };
+    const lignesCulture = LIGNES_CULTURE.flatMap((l): LigneFiche[] => {
+      const k = l.k;
+      if (k && rempli(k)) {
+        // Températures et rusticité : on garde aussi la valeur du genre en repère quand elle diffère
+        const genre = (l.c === 'temperature' || l.c === 'rusticite') ? valeurConseil(l.c) : '';
+        const repere = genre && norm(genre) !== norm(p[k]) ? genre : '';
+        if (repere) ligneGenre = true;
+        return [ligne(l.label, k, repere)];
+      }
+      const v = valeurConseil(l.c);
+      if (v) { ligneGenre = true; return [{ label: l.label, texte: v }]; }
+      return [];
+    });
+    const cultivar = this.registre.cultivarDePlante(p);
+    return {
+      p,
+      sousTitre: [p.categorie === 'accompagnement' ? 'plante d’accompagnement' : 'plante carnivore', p.forme === 'graines' ? 'graines' : ''].filter(Boolean).join(' · '),
+      sections,
+      cultivar,
+      lignesCulture,
+      conseil,
+      ligneGenre,
+      aMarque,
+      infos: p.infos_completees && !fourn.size ? p.infos_completees : '',
+    };
+  });
+}

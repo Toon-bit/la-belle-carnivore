@@ -1,0 +1,50 @@
+/* app.routes.ts — quelle adresse affiche quel écran
+   (les adresses sont celles d'avant, après le « # » : #/plante/P012…)
+
+     Collection (liste)        #/                          ListeCollection
+     Fiche plante              #/plante/ID                 FichePlante
+     Modifier une plante       #/plante/ID/modifier        EditionPlante
+     Ajouter une plante        #/nouvelle (ou /N : depuis le cultivar N du registre)
+     Semis (liste)             #/semis                     ListeSemis
+     Fiche semis               #/semis/ID                  FicheSemis
+     Ajouter / modifier semis  #/semis/nouveau, #/semis/ID/modifier   EditionSemis
+     Tourbières (liste)        #/tourbieres                ListeTourbieres
+     Fiche tourbière           #/tourbieres/ID             FicheTourbiere
+     Ajouter / modifier        #/tourbieres/nouvelle, …/ID/modifier   EditionTourbiere
+     Registre ICPS             #/registre                  ListeRegistre
+     Fiche cultivar ICPS       #/registre/N                FicheCultivar
+     Sauvegarde                #/reglages                  Sauvegarde
+   Une adresse inconnue affiche la Collection. */
+import { Routes } from '@angular/router';
+import { EditionPlante } from './ecrans/collection/edition-plante';
+import { FichePlante } from './ecrans/collection/fiche-plante';
+import { ListeCollection } from './ecrans/collection/liste-collection';
+import { FicheCultivar } from './ecrans/registre/fiche-cultivar';
+import { ListeRegistre } from './ecrans/registre/liste-registre';
+import { Sauvegarde } from './ecrans/sauvegarde/sauvegarde';
+import { EditionSemis } from './ecrans/semis/edition-semis';
+import { FicheSemis } from './ecrans/semis/fiche-semis';
+import { ListeSemis } from './ecrans/semis/liste-semis';
+import { EditionTourbiere } from './ecrans/tourbieres/edition-tourbiere';
+import { FicheTourbiere } from './ecrans/tourbieres/fiche-tourbiere';
+import { ListeTourbieres } from './ecrans/tourbieres/liste-tourbieres';
+
+export const routes: Routes = [
+  { path: '', pathMatch: 'full', component: ListeCollection },
+  { path: 'plante/:id/modifier', component: EditionPlante },
+  { path: 'plante/:id', component: FichePlante },
+  { path: 'nouvelle', component: EditionPlante },
+  { path: 'nouvelle/:cultivar', component: EditionPlante },
+  { path: 'semis', component: ListeSemis },
+  { path: 'semis/nouveau', component: EditionSemis },
+  { path: 'semis/:id/modifier', component: EditionSemis },
+  { path: 'semis/:id', component: FicheSemis },
+  { path: 'tourbieres', component: ListeTourbieres },
+  { path: 'tourbieres/nouvelle', component: EditionTourbiere },
+  { path: 'tourbieres/:id/modifier', component: EditionTourbiere },
+  { path: 'tourbieres/:id', component: FicheTourbiere },
+  { path: 'registre', component: ListeRegistre },
+  { path: 'registre/:i', component: FicheCultivar },
+  { path: 'reglages', component: Sauvegarde },
+  { path: '**', component: ListeCollection },
+];

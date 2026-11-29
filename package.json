@@ -1,14 +1,27 @@
 {
   "name": "la-belle-carnivore",
-  "version": "2.2.0",
+  "version": "3.0.0",
   "private": true,
-  "description": "Web app de collection de plantes carnivores",
+  "description": "Web app de collection de plantes carnivores (Angular)",
   "scripts": {
-    "build": "node scripts/build.mjs",
-    "verifier": "tsc --noEmit -p ."
+    "ng": "ng",
+    "start": "ng serve",
+    "build": "ng build && node scripts/apres-compilation.mjs",
+    "verifier": "ngc -p tsconfig.app.json --noEmit"
+  },
+  "dependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/router": "^22.3.0",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
   },
   "devDependencies": {
-    "sass": "^1.108.2",
-    "typescript": "^5.9.3"
+    "@angular/build": "^22.3.0",
+    "@angular/cli": "^22.3.0",
+    "@angular/compiler-cli": "^22.3.0",
+    "typescript": "~6.0.2"
   }
 }

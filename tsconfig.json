@@ -1,22 +1,30 @@
+/* Réglages de TypeScript et du compilateur Angular.
+   Typage strict partout, y compris dans les fichiers HTML des écrans
+   (strictTemplates) : la compilation échoue si le code ne respecte pas les
+   modèles de src/app/modeles/. */
 {
+  "compileOnSave": false,
   "compilerOptions": {
-    "target": "ES2020",
-    "lib": [
-      "ES2021",
-      "DOM",
-      "DOM.Iterable"
-    ],
-    "module": "none",
     "strict": true,
-    "skipLibCheck": true,
-    "removeComments": false,
-    "newLine": "lf",
-    "outDir": "dist/js",
-    "rootDir": "src/ts",
+    "noImplicitOverride": true,
     "noImplicitReturns": true,
-    "noFallthroughCasesInSwitch": true
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "resolveJsonModule": true,
+    "target": "ES2022",
+    "module": "preserve",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"]
   },
-  "include": [
-    "src/ts/**/*.ts"
-  ]
+  "angularCompilerOptions": {
+    "enableI18nLegacyMessageIdFormat": false,
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true,
+    "strictTemplates": true,
+    "preserveWhitespaces": true
+  },
+  "files": [],
+  "references": [{ "path": "./tsconfig.app.json" }]
 }

@@ -1,0 +1,10 @@
+<!-- Bandeau de photos d'une fiche (voir bande-photos.ts) -->
+@if (indisponible()) {
+<p class="petit">Les photos ne sont pas disponibles sur cet appareil.</p>
+}@else{
+<div class="bande-photos">
+      @for (v of vignettes(); track v.url) {<button class="vignette" type="button" [attr.aria-label]="v.etiquette" (click)="ouvrir(v.i)"><img [src]="v.url" alt="">@if (v.badge) {<span class="badge-principale">{{ v.badge }}</span>}</button>}
+      <label class="vignette ajout" for="photo-fichier"><svg lbc-appareil></svg><span>{{ nbPhotos() ? 'Ajouter' : 'Ajouter une photo' }}</span></label>
+    </div>
+    <input id="photo-fichier" type="file" accept="image/*" multiple class="cache" (change)="choisir($event)">
+}

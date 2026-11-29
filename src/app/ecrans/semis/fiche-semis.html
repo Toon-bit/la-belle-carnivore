@@ -1,0 +1,23 @@
+<!-- Fiche d'un semis (voir fiche-semis.ts) : dates de semis, ajout d'une date, photos datées, origine des graines -->
+@if (vue(); as v) {
+    <div lbc-entete [modifier]="'/semis/' + v.s.id + '/modifier'" retourDefaut="/semis"></div>
+    <div class="fiche-tete">
+      <h1><lbc-nom [genre]="v.s.genre" [nom]="v.s.nom" /></h1>
+      <p class="capitales">{{ v.s.code || 'semis' }}</p>
+    </div>
+    <div lbc-separateur></div>
+    @if (v.s.a_verifier) {<p class="alerte"><strong>À vérifier :</strong> {{ v.s.a_verifier }}</p>}
+    <section class="section"><h2>Dates de semis</h2>
+      @if (v.dates.length) {<ul class="dates-semis">@for (d of v.dates; track $index) {<li><span>{{ d.date }}</span><span class="petit">@if (d.rang) {{{ d.rang }}<sup>{{ d.suffixe }}</sup> semis}</span></li>}</ul>}@else{<p class="petit">Pas encore de date.</p>}
+      <form class="ajout-date" id="ajout-date" (submit)="ajouterDate($event, nouvelle)">
+        <label class="cache-visuel" for="nouvelle-date">Nouvelle date de semis</label>
+        <input type="date" id="nouvelle-date" #nouvelle [value]="aujourdhui" required>
+        <button class="bouton secondaire" type="submit">Ajouter cette date</button>
+      </form>
+    </section>
+    <section class="section"><h2>Photos</h2><div id="photos" class="photos"><lbc-bande-photos [fiche]="v.s" sorte="semis" [dates]="true" /></div></section>
+    @if (v.autres.length) {<section class="section"><h2>Origine des graines</h2><dl class="champs">@for (l of v.autres; track l.label) {<div lbc-champ [ligne]="l"></div>}</dl></section>}
+    <p class="petit" style="text-align:center;margin-top:18px">Semis {{ v.s.id }}</p>
+} @else {
+    <div lbc-entete titre="Semis introuvable" retourDefaut="/semis"></div><p class="vide">Ce semis n’existe plus.</p>
+}

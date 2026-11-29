@@ -1,0 +1,113 @@
+/* =====================================================================
+   services/donnees.service.ts — les données de l'app et leur enregistrement
+   =====================================================================
+   Les données restent sur le téléphone :
+     - localStorage → plantes, semis, tourbières, informations de suivi (texte JSON) ;
+     - IndexedDB    → les photos (voir photos.service.ts).
+   Les noms des tiroirs (outils/constantes.ts) sont ceux d'avant le passage à
+   Angular : les données déjà présentes sur l'iPhone sont reprises telles quelles.
+
+   Les listes sont des « signaux » Angular : chaque écran qui les lit se
+   redessine tout seul quand elles changent. Après avoir modifié une fiche,
+   appeler sauver(), sauverSemis() ou sauverTourb() (ou enregistrer(sorte)). */
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { ConseilGenre, Meta, Plante, Semis, SorteFiche, Tourbiere } from '../modeles';
+import { CLE_META, CLE_PLANTES, CLE_SEMIS, CLE_TOURB, GENRES_PRINCIPAUX } from '../outils/constantes';
+import { integrerGraines } from '../outils/fiches';
+import { auj, coll } from '../outils/texte';
+import { ToastService } from './toast.service';
+
+@Injectable({ providedIn: 'root' })
+export class DonneesService {
+  private readonly toast = inject(ToastService);
+
+  /* ---------- Données en mémoire pendant que l'app est ouverte ---------- */
+  readonly plantes = signal<Plante[]>([]);
+  readonly semis = signal<Semis[]>([]);
+  readonly tourbieres = signal<Tourbiere[]>([]);
+  readonly meta = signal<Meta>({});
+  /** Conseils de culture par genre (data/conseils.json) */
+  readonly conseils = signal<ConseilGenre[]>([]);
+  /** Message affiché à la place de l'app si les données n'ont pas pu être chargées */
+  readonly erreurDemarrage = signal<string | null>(null);
+
+  /** Texte du rappel si aucune sauvegarde récente (bandeau de la Collection et pastille de l'onglet), sinon '' */
+  readonly rappelSauvegarde = computed((): string => {
+    const meta = this.meta();
+    if (!meta.modifie) return '';
+    const depuis = meta.export ? Date.now() - meta.export : Infinity;
+    if (meta.export && meta.export >= meta.modifie) return '';
+    if (depuis < 14 * 864e5) return '';
+    return meta.export ? 'Des modifications n’ont pas été sauvegardées depuis plus de deux semaines.' : 'Vous avez modifié la collection : pensez à exporter une sauvegarde.';
+  });
+
+  /* ---------- Enregistrement sur le téléphone ---------- */
+  // Écrit une liste dans son tiroir et note l'heure de la modification.
+  private ecrire(cle: string, valeur: unknown): void {
+    try {
+      localStorage.setItem(cle, JSON.stringify(valeur));
+      this.meta.update(m => ({ ...m, modifie: Date.now() }));
+      localStorage.setItem(CLE_META, JSON.stringify(this.meta()));
+    } catch (e) {
+      this.toast.afficher('Enregistrement impossible : stockage du téléphone plein ou bloqué');
+    }
+  }
+  // Enregistre les plantes (appelée après chaque modification). Une nouvelle copie de la
+  // liste prévient les écrans, même quand une fiche a été modifiée sur place.
+  sauver(): void { this.plantes.set(this.plantes().slice()); this.ecrire(CLE_PLANTES, this.plantes()); }
+  sauverSemis(): void { this.semis.set(this.semis().slice()); this.ecrire(CLE_SEMIS, this.semis()); }
+  sauverTourb(): void { this.tourbieres.set(this.tourbieres().slice()); this.ecrire(CLE_TOURB, this.tourbieres()); }
+  // Enregistre la liste d'une sorte de fiche (utilisé par les photos).
+  enregistrer(sorte: SorteFiche): void {
+    if (sorte === 'semis') this.sauverSemis();
+    else if (sorte === 'tourbiere') this.sauverTourb();
+    else this.sauver();
+  }
+  // Enregistre seulement les informations de suivi (ex. date du dernier export).
+  majMeta(changement: Partial<Meta>): void {
+    this.meta.update(m => ({ ...m, ...changement }));
+    localStorage.setItem(CLE_META, JSON.stringify(this.meta()));
+  }
+
+  /* ---------- Au lancement ---------- */
+  // Reprend les données du téléphone, ou à défaut celles de data/collection.json.
+  // Charge aussi les conseils de culture, les semis et les tourbières.
+  async charger(): Promise<void> {
+    let meta: Meta = JSON.parse(localStorage.getItem(CLE_META) || '{}');
+    let plantes: Plante[];
+    const brut = localStorage.getItem(CLE_PLANTES);
+    if (brut) {
+      plantes = JSON.parse(brut);
+    } else {
+      // Premier lancement : import de la collection préparée (collection.csv nettoyé)
+      const r = await fetch('data/collection.json');
+      plantes = await r.json();
+      meta = { importe: auj() };
+      localStorage.setItem(CLE_PLANTES, JSON.stringify(plantes));
+      localStorage.setItem(CLE_META, JSON.stringify(meta));
+    }
+    this.meta.set(meta);
+    this.plantes.set(plantes);
+    this.semis.set(JSON.parse(localStorage.getItem(CLE_SEMIS) || '[]'));
+    this.tourbieres.set(JSON.parse(localStorage.getItem(CLE_TOURB) || '[]'));
+    // Les plantes « graines » partent dans l'onglet Semis
+    const mig = integrerGraines(this.plantes(), this.semis());
+    if (mig.n) {
+      this.plantes.set(mig.plantes); this.semis.set(mig.semis);
+      this.sauver(); this.sauverSemis();
+      setTimeout(() => this.toast.afficher(`${mig.n} lot${mig.n > 1 ? 's' : ''} de graines déplacé${mig.n > 1 ? 's' : ''} vers Semis`), 600);
+    }
+    fetch('data/conseils.json').then(r => r.json()).then((c: ConseilGenre[]) => this.conseils.set(c)).catch(() => {});
+    // Demande au navigateur de ne pas effacer les données de lui-même
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  }
+
+  /* ---------- Suggestions des formulaires ---------- */
+  // Valeurs déjà saisies pour un champ, proposées en suggestion pendant la saisie.
+  valeursConnues(k: string): string[] {
+    const base: Record<string, string[]> = { emplacement: ['intérieur', 'extérieur'], canal: ['internet', 'portes ouvertes', 'don'], genre: GENRES_PRINCIPAUX };
+    const s = new Set<string>(base[k] || []);
+    [...this.plantes(), ...this.semis()].forEach(p => { const val = p[k]; if (val) s.add(String(val)); });
+    return [...s].sort(coll.compare);
+  }
+}

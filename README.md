@@ -6,32 +6,42 @@ Les données restent sur le téléphone ; rien n'est envoyé sur internet.
 
 Adresse : https://toon-bit.github.io/la-belle-carnivore/
 
+L'app est écrite avec **Angular** (version 22), en TypeScript strict.
+
 ## Organisation
 
 | Dossier / fichier | Contenu |
 |---|---|
-| `src/ts/` | Scripts en TypeScript, un fichier par onglet (`collection.ts`, `semis.ts`, `tourbieres.ts`, `registre.ts`, `sauvegarde.ts`) plus le commun (`commun.ts`, `navigation.ts`, `photos.ts`, `demarrage.ts`). `modeles/` décrit la forme des données (`Plante`, `Semis`, `Tourbiere`, `Cultivar`, réglages…) : le typage est strict, la compilation échoue si le code ne respecte pas ces modèles. Le plan détaillé est en tête de `commun.ts`. |
-| `src/scss/` | Styles en SCSS : `style.scss` pour le commun, puis un fichier par onglet. |
-| `public/` | Fichiers copiés tels quels : `index.html`, `sw.js` (hors connexion), `manifest.webmanifest`, `data/`, `fonts/`, `icons/`. |
-| `scripts/build.mjs` | Compilation : produit le dossier `dist/` mis en ligne. |
+| `src/app/app.ts`, `app.html` | Le cadre de l'app (écran en cours, barre d'onglets, messages, visionneuse). Le plan détaillé est en tête de `app.ts`. |
+| `src/app/app.routes.ts` | Quelle adresse (`#/plante/P012`…) affiche quel écran. |
+| `src/app/ecrans/` | Un dossier par onglet (`collection`, `semis`, `tourbieres`, `registre`, `sauvegarde`), un composant par écran : un fichier `.ts` (ce que fait l'écran) et un fichier `.html` (ce qu'il affiche). |
+| `src/app/partage/` | Morceaux réutilisés : barre du haut, bandeau de photos, visionneuse, miniatures, icônes… |
+| `src/app/services/` | Données partagées par tous les écrans : fiches (`donnees`), photos, registre ICPS, navigation, messages, export / import (`sauvegarde`). |
+| `src/app/modeles/` | Forme des données (`Plante`, `Semis`, `Tourbiere`, `Cultivar`, réglages…) : la compilation refuse tout code, y compris dans les `.html`, qui ne les respecte pas. |
+| `src/app/outils/` | Réglages fixes (champs, colonnes CSV) et petites fonctions (textes, dates, CSV, zip). |
+| `src/styles/` | Styles en SCSS : `style.scss` pour le commun, puis un fichier par onglet ; polices dans `fonts/`. |
+| `public/` | Fichiers copiés tels quels : `sw.js` (hors connexion), `manifest.webmanifest`, `data/`, `icons/`. |
+| `scripts/apres-compilation.mjs` | Après la compilation Angular : version et liste des fichiers hors connexion dans `dist/sw.js`. |
+| `docs/format-nouvelles-plantes.md` | Format du CSV « Nouvelles plantes » (onglet Sauvegarde). |
 | `.github/workflows/publier.yml` | Compilation et mise en ligne automatiques à chaque envoi. |
+
+Les données du téléphone (localStorage `lbc.*` et base de photos IndexedDB
+`lbc-photos`) sont les mêmes qu'avant le passage à Angular : rien à refaire
+après la mise à jour.
 
 ## Publier une nouvelle version
 
 1. Modifier les fichiers de `src/` ou `public/`.
-2. Changer le numéro `version` dans `package.json` (par exemple 2.0.0 → 2.0.1).
+2. Changer le numéro `version` dans `package.json` (par exemple 3.0.0 → 3.0.1).
    C'est lui qui fait télécharger la mise à jour aux téléphones.
 3. Envoyer les modifications sur la branche `main` : GitHub compile et met en ligne
    tout seul (onglet **Actions** du dépôt pour suivre).
 
-La version, le nom du cache hors connexion et la liste des fichiers à garder
-hors connexion sont écrits automatiquement à la compilation.
-
 ## Compiler sur un ordinateur (facultatif)
 
-Avec Node.js installé : `npm ci` puis `npm run build`, et ouvrir `dist/` avec un
-petit serveur (`python3 -m http.server` dans `dist/`). `npm run verifier` vérifie
-seulement les types TypeScript.
+Avec Node.js 22 installé : `npm ci` puis `npm start` (app de test sur
+http://localhost:4200), ou `npm run build` pour produire `dist/`.
+`npm run verifier` vérifie seulement les types.
 
 `public/data/collection.json` est vide dans ce dépôt public : la collection
 s'importe depuis l'onglet Sauvegarde.

@@ -1,0 +1,20 @@
+<!-- Écran Registre (voir liste-registre.ts) : recherche, puces de genre, case « Seulement ceux que j'ai », liste -->
+@if (erreur()) {
+  <p class="alerte">Impossible de lire le registre ICPS (data/registre.json) : {{ erreur() }}. Vérifiez que le fichier est bien présent dans le dossier data.</p>
+} @else if (!registre.registre()) {
+  <p class="vide">Chargement du registre…</p>
+} @else {
+    <div class="fiche-tete"><h1>Registre ICPS</h1><p class="capitales">cultivars enregistrés</p></div>
+    <div lbc-separateur></div>
+    <p class="compteur capitales" id="compteur">{{ liste().length }} cultivar{{ liste().length > 1 ? 's' : '' }} sur {{ reg().length }} · {{ nbPossedes() }} dans ma collection</p>
+    <div class="outils">
+      <div class="recherche"><svg lbc-loupe></svg><input type="search" id="q" placeholder="Rechercher un cultivar ou un synonyme" [value]="q()" (input)="chercher($event)" autocomplete="off" enterkeyhint="search"></div>
+      <div class="puces" role="group" aria-label="Filtrer par genre" lbcPuces>
+        @for (f of filtres(); track f.nom) {<button class="puce" [attr.aria-pressed]="genre() === f.nom" (click)="filtrer(f.nom)">{{ f.nom }}<small>{{ f.compte }}</small></button>}
+      </div>
+    </div>
+    <label class="case"><input type="checkbox" id="possede" [checked]="possede() === 'oui'" (change)="basculerPossede($event)"><span>Seulement ceux que j’ai <span class="petit">({{ nbPossedes() }})</span></span></label>
+    <ul class="liste" id="liste">@for (l of liste(); track l.e.i) {<li><a class="ligne" [routerLink]="['/registre', l.e.i]"><div class="corps"><div class="nom"><i>{{ l.e.genre }}</i> {{ l.e.cultivar }}</div>
+        <div class="sous">{{ l.sous }}</div></div>
+        @if (l.possede) {<span class="pastille oui muette" role="img" aria-label="dans ma collection" title="Dans ma collection"></span>}<svg lbc-chevron></svg></a></li>}@empty {<li class="vide">Aucun cultivar ne correspond.</li>}</ul>
+}
