@@ -1,7 +1,7 @@
 # Publication automatique de La Belle Carnivore.
-# À chaque envoi sur la branche main, GitHub compile l'app (SCSS → CSS,
-# TypeScript → JavaScript, voir scripts/build.mjs) puis met le dossier dist/
-# en ligne sur GitHub Pages. Rien à installer sur votre ordinateur.
+# À chaque envoi sur la branche main, GitHub compile l'app Angular (ng build,
+# puis scripts/apres-compilation.mjs pour le mode hors connexion) et met le
+# dossier dist/ en ligne sur GitHub Pages. Rien à installer sur votre ordinateur.
 name: Publier l'app
 
 on:
@@ -28,7 +28,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Installer les outils (TypeScript, Sass)
+      - name: Installer les outils (Angular, TypeScript)
         run: npm ci
       - name: Compiler l'app
         run: npm run build

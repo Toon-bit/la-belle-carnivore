@@ -1,0 +1,17 @@
+<!-- Écran Collection (voir liste-collection.ts) : logo, compteur, rappel de sauvegarde,
+     recherche, puces de genre, puis la liste des plantes regroupées par genre. -->
+    <img class="logo" src="icons/logo.jpg" alt="La Belle Carnivore, collectionneur de plantes carnivores">
+    <div lbc-separateur></div>
+    <p class="compteur capitales" id="compteur">{{ donnees.plantes().length }} plante{{ donnees.plantes().length > 1 ? 's' : '' }} dans la collection</p>
+    @if (donnees.rappelSauvegarde(); as rappel) {<p class="alerte">{{ rappel }} <a routerLink="/reglages">Faire une sauvegarde</a></p>}
+    <div class="outils">
+      <div class="recherche"><svg lbc-loupe></svg><input type="search" id="q" placeholder="Rechercher une plante" [value]="q()" (input)="chercher($event)" autocomplete="off" enterkeyhint="search"></div>
+      <div class="puces" role="group" aria-label="Filtrer par genre" lbcPuces>
+        @for (f of filtres(); track f.nom) {<button class="puce" [attr.aria-pressed]="genre() === f.nom" (click)="filtrer(f.nom)">{{ f.nom }}<small>{{ f.compte }}</small></button>}
+      </div>
+    </div>
+    <div id="liste">@for (g of groupes(); track g.genre) {<h3 class="groupe-titre">{{ g.genre }} <span class="compte" [attr.aria-label]="g.plantes.length + ' plante' + (g.plantes.length > 1 ? 's' : '')">{{ g.plantes.length }}</span></h3><ul class="liste">@for (p of g.plantes; track p.id) {<li><a class="ligne" [routerLink]="['/plante', p.id]">
+        <span lbc-mini [photo]="p.photo"><svg lbc-feuille></svg></span>
+        <div class="corps"><div class="nom"><lbc-nom [nom]="p.nom" />@if (p.graines) { <span class="etiquette">graines</span>}@if (p.icps) { <span class="etiquette icps">ICPS</span>}</div>
+        @if (p.sous) {<div class="sous">{{ p.sous }}</div>}</div><svg lbc-chevron></svg></a></li>}</ul>}@empty {<p class="vide">{{ donnees.plantes().length ? 'Aucune plante ne correspond.' : 'La collection est vide. Touchez + pour ajouter une plante.' }}</p>}</div>
+    <a class="flottant" routerLink="/nouvelle" aria-label="Ajouter une plante"><svg lbc-plus></svg></a>

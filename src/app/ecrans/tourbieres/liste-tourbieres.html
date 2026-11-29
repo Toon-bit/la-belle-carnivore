@@ -1,0 +1,7 @@
+<!-- Écran Tourbières (voir liste-tourbieres.ts) : liste avec la dernière photo de chacune -->
+    <div class="fiche-tete"><h1>Tourbières</h1><p class="capitales">{{ nombre() }}</p></div>
+    <div lbc-separateur></div>
+    @if (lignes().length) {<ul class="liste">@for (l of lignes(); track l.t.id) {<li><a class="ligne" [routerLink]="['/tourbieres', l.t.id]">
+        <span lbc-mini [photo]="l.photo"><svg lbc-tourbiere></svg></span>
+        <div class="corps"><div class="nom">{{ l.t.nom }}</div><div class="sous">{{ l.sous }}</div></div><svg lbc-chevron></svg></a></li>}</ul>}@else{<p class="vide">Aucune tourbière pour l’instant. Touchez + pour en ajouter une, puis prenez-la en photo régulièrement.</p>}
+    <a class="flottant" routerLink="/tourbieres/nouvelle" aria-label="Ajouter une tourbière"><svg lbc-plus></svg></a>

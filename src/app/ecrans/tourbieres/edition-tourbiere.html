@@ -1,0 +1,18 @@
+<!-- Formulaire Nouvelle tourbière / Modifier (voir edition-tourbiere.ts) -->
+@if (introuvable) {
+    <div lbc-entete titre="Tourbière introuvable" retourDefaut="/tourbieres"></div><p class="vide">Cette tourbière n’existe plus.</p>
+} @else {
+    <div lbc-entete [titre]="existante ? 'Modifier' : 'Nouvelle tourbière'" [annuler]="true" enregistrer="form-tourb" (annule)="annuler()"></div>
+    <form class="edition" id="form-tourb" novalidate (input)="saisie($event)" (submit)="enregistrer($event)">
+      <fieldset><legend>Tourbière</legend>
+        <label class="f" for="t-nom"><span>Nom <b>*</b></span><input id="t-nom" name="nom" [value]="valeur('nom')" required autocomplete="off">
+          <div class="aide">Par exemple : grande tourbière, bac à Sarracenia…</div><div class="erreur" [class.cache]="!erreurNom()" id="err-t-nom">Le nom est obligatoire.</div></label>
+        <label class="f" for="t-emplacement"><span>Emplacement</span><input id="t-emplacement" name="emplacement" [value]="valeur('emplacement')" autocomplete="off"></label>
+        <label class="f" for="t-notes"><span>Notes</span><textarea id="t-notes" name="notes" rows="3" [value]="valeur('notes')"></textarea></label>
+      </fieldset>
+      <div class="actions">
+        <button class="bouton" type="submit">Enregistrer</button>
+        @if (existante) {<button class="bouton" [class.danger]="!confirmeSup()" type="button" id="supprimer" (click)="supprimer()">{{ confirmeSup() ? 'Toucher encore pour confirmer la suppression' : 'Supprimer cette tourbière' }}</button>}
+      </div>
+    </form>
+}

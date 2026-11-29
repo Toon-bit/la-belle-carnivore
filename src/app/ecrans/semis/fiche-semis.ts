@@ -1,0 +1,55 @@
+/* ecrans/semis/fiche-semis.ts — fiche d'un semis (#/semis/ID)
+   Dates de semis (avec ajout d'une date), photos datées, origine des graines. */
+import { Component, computed, inject, input } from '@angular/core';
+import { LigneFiche } from '../../modeles';
+import { BandePhotos } from '../../partage/bande-photos';
+import { ChampFiche } from '../../partage/champ';
+import { Entete } from '../../partage/entete';
+import { NomBotanique } from '../../partage/nom-botanique';
+import { Separateur } from '../../partage/separateur';
+import { dateCourte } from '../../outils/dates';
+import { datesDe } from '../../outils/fiches';
+import { auj, formatValeur, lienDe } from '../../outils/texte';
+import { DonneesService } from '../../services/donnees.service';
+import { ToastService } from '../../services/toast.service';
+
+// Champs de l'encart « Origine des graines »
+const AUTRES: [string, string][] = [['groupe', 'Espèce ou groupe'], ['fournisseur', 'Fournisseur'], ['canal', 'Canal d’achat'], ['date_acquisition', 'Date d’achat'],
+  ['url', 'Lien vendeur'], ['notes', 'Notes']];
+
+@Component({
+  selector: 'lbc-fiche-semis',
+  imports: [BandePhotos, ChampFiche, Entete, NomBotanique, Separateur],
+  templateUrl: './fiche-semis.html',
+})
+export class FicheSemis {
+  private readonly donnees = inject(DonneesService);
+  private readonly toast = inject(ToastService);
+  /** Identifiant du semis, pris dans l'adresse */
+  readonly id = input.required<string>();
+  protected readonly aujourdhui = auj();
+
+  protected readonly vue = computed(() => {
+    const s = this.donnees.semis().find(x => x.id === this.id());
+    if (!s) return null;
+    const d = datesDe(s);
+    return {
+      s,
+      dates: d.map((x, i) => ({ date: formatValeur('date_semis', x), rang: d.length > 1 ? i + 1 : 0, suffixe: i ? 'e' : 'er' })),
+      autres: AUTRES.filter(([k]) => s[k] && String(s[k]).trim())
+        .map(([k, l]): LigneFiche => ({ label: l, texte: formatValeur(k, String(s[k])), lien: lienDe(k, String(s[k])) })),
+    };
+  });
+
+  // « Ajouter cette date »
+  ajouterDate(e: Event, champ: HTMLInputElement): void {
+    e.preventDefault();
+    const v = this.vue(), val = champ.value;
+    if (!v || !val) return;
+    if (datesDe(v.s).includes(val)) { this.toast.afficher('Cette date est déjà notée'); return; }
+    v.s.dates = datesDe({ dates: [...datesDe(v.s), val] });
+    this.donnees.sauverSemis();
+    this.toast.afficher(`Semis du ${dateCourte(val)} ajouté`);
+    champ.value = this.aujourdhui;
+  }
+}

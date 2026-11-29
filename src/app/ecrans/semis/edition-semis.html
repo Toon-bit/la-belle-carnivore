@@ -1,0 +1,33 @@
+<!-- Formulaire Nouveau semis / Modifier (voir edition-semis.ts) -->
+@if (introuvable) {
+    <div lbc-entete titre="Semis introuvable" retourDefaut="/semis"></div><p class="vide">Ce semis n’existe plus.</p>
+} @else {
+    <div lbc-entete [titre]="existant ? 'Modifier' : 'Nouveau semis'" [annuler]="true" enregistrer="form-semis" (annule)="annuler()"></div>
+    <form class="edition" id="form-semis" novalidate (input)="saisie($event)" (change)="saisie($event)" (submit)="enregistrer($event)">
+      <fieldset><legend>Graines</legend>
+        <label class="f" for="s-genre"><span>Genre</span><input id="s-genre" name="genre" [value]="valeur('genre')" list="l-s-genre" autocomplete="off" autocapitalize="off">
+          <datalist id="l-s-genre">@for (g of genres; track g) {<option [value]="g"></option>}</datalist></label>
+        <label class="f" for="s-nom"><span>Nom <b>*</b></span><input id="s-nom" name="nom" [value]="valeur('nom')" required autocomplete="off" autocapitalize="off">
+          <div class="aide">Sans le genre, par exemple : filiformis ‘Red’</div><div class="erreur" [class.cache]="!erreurNom()" id="err-s-nom">Le nom est obligatoire.</div></label>
+        <label class="f" for="s-code"><span>Code</span><input id="s-code" name="code" [value]="valeur('code')" autocomplete="off" autocapitalize="characters">
+          <div class="aide">Votre repère : étiquette du pot, numéro de lot…</div></label>
+      </fieldset>
+      <fieldset><legend>Dates de semis</legend>
+        <div id="dates">@for (d of dates(); track d.n) {<div class="ligne-date"><input type="date" name="date" [value]="d.valeur" (input)="majDate(d.n, $event)" (change)="majDate(d.n, $event)" aria-label="Date de semis">
+    <button type="button" class="retirer" aria-label="Retirer cette date" (click)="retirerDate(d.n)"><svg lbc-croix></svg></button></div>}</div>
+        <button type="button" class="lien-btn" id="plus-date" (click)="plusDate()">+ Ajouter une date</button>
+      </fieldset>
+      <fieldset><legend>Origine</legend>
+        <label class="f" for="s-fournisseur"><span>Fournisseur</span><input id="s-fournisseur" name="fournisseur" [value]="valeur('fournisseur')" list="l-s-fourn" autocomplete="off">
+          <datalist id="l-s-fourn">@for (f of fournisseurs; track f) {<option [value]="f"></option>}</datalist></label>
+        <label class="f" for="s-canal"><span>Canal d’achat</span><input id="s-canal" name="canal" [value]="valeur('canal')" list="l-s-canal" autocomplete="off" autocapitalize="off">
+          <datalist id="l-s-canal">@for (c of canaux; track c) {<option [value]="c"></option>}</datalist></label>
+        <label class="f" for="s-date_acquisition"><span>Date d’achat</span><input id="s-date_acquisition" name="date_acquisition" type="month" [value]="valeur('date_acquisition')"></label>
+        <label class="f" for="s-notes"><span>Notes</span><textarea id="s-notes" name="notes" rows="3" [value]="valeur('notes')"></textarea></label>
+      </fieldset>
+      <div class="actions">
+        <button class="bouton" type="submit">Enregistrer</button>
+        @if (existant) {<button class="bouton" [class.danger]="!confirmeSup()" type="button" id="supprimer" (click)="supprimer()">{{ confirmeSup() ? 'Toucher encore pour confirmer la suppression' : 'Supprimer ce semis' }}</button>}
+      </div>
+    </form>
+}
