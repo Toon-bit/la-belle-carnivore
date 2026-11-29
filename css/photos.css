@@ -1,0 +1,39 @@
+/* photos.css — Photos : bandeau de photos des fiches, visionneuse plein écran, miniatures de liste.
+   Utilisé par la Collection, les Semis et les Tourbières.
+   Les couleurs et polices viennent de style.css (var(--nom)). */
+
+/* Photos de la fiche */
+.photos{margin:4px -16px 6px}
+.bande-photos{display:flex;gap:8px;overflow-x:auto;padding:2px 16px 6px;scroll-snap-type:x proximity;scrollbar-width:none}
+.bande-photos::-webkit-scrollbar{display:none}
+.vignette{flex:none;width:112px;height:112px;border-radius:10px;overflow:hidden;padding:0;border:1px solid var(--filet);background:var(--creme-2);scroll-snap-align:start;cursor:pointer}
+.vignette img{width:100%;height:100%;object-fit:cover;display:block}
+.bande-photos .vignette:only-child{width:100%;height:auto;min-height:56px;flex-direction:row;gap:10px}
+.vignette.ajout{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1px dashed var(--bord-champ);background:var(--papier);color:var(--bordeaux);font-size:15px;text-align:center;line-height:1.15}
+.vignette.ajout svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linejoin:round}
+
+/* Visionneuse plein écran */
+body.sans-defilement{overflow:hidden}
+.visionneuse{position:fixed;inset:0;z-index:30;background:#141C10;color:var(--creme);display:flex;flex-direction:column}
+.v-barre{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 4px) 8px 4px;font-family:var(--corps);font-size:16px;letter-spacing:.08em}
+.v-btn{background:none;border:0;color:var(--creme);font-size:18px;padding:10px 12px;min-height:44px;cursor:pointer}
+#v-suppr{color:#F0B9B0}
+#v-suppr[data-confirme]{color:#141C10;background:#F0B9B0;border-radius:999px}
+.v-defile{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;min-height:0}
+.v-defile::-webkit-scrollbar{display:none}
+.v-defile figure{flex:0 0 100%;margin:0;display:flex;align-items:center;justify-content:center;scroll-snap-align:center}
+.v-defile img{max-width:100%;max-height:100%;object-fit:contain}
+
+/* Miniature dans la liste */
+.ligne .mini{flex:none;width:48px;height:48px;border-radius:8px;overflow:hidden;background:var(--creme-2);display:flex;align-items:center;justify-content:center}
+.ligne .mini img{width:100%;height:100%;object-fit:cover;display:block}
+.ligne .mini svg{width:22px;height:22px;stroke:var(--mousse);opacity:.45;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+
+/* Photo principale */
+.vignette{position:relative}
+.badge-principale{position:absolute;left:6px;bottom:6px;background:rgba(20,28,16,.78);color:var(--creme);font-size:12px;letter-spacing:.06em;border-radius:999px;padding:2px 8px}
+.v-pied{display:flex;justify-content:center;padding:8px 16px calc(env(safe-area-inset-bottom) + 12px)}
+.v-principale{display:inline-flex;align-items:center;gap:8px;background:none;border:1px solid rgba(245,242,227,.5);color:var(--creme);border-radius:999px;padding:0 18px;min-height:44px;font-size:17px;cursor:pointer}
+.v-principale svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+.v-principale svg.plein{fill:#E8C77A;stroke:#E8C77A}
+.v-principale[disabled]{border-color:transparent;cursor:default;opacity:1}

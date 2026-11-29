@@ -1,0 +1,11 @@
+/* registre.css — Onglet « Registre » : case « Seulement ceux que j'ai » et rond des cultivars possédés.
+   Les couleurs et polices viennent de style.css (var(--nom)). */
+
+.pastille.oui{background:var(--bordeaux);border-color:var(--bordeaux);color:var(--creme)}
+
+/* Registre : filtre de possession */
+.case{display:flex;align-items:center;gap:12px;min-height:44px;margin:0 0 8px;cursor:pointer;font-size:17px}
+.case input{width:22px;height:22px;margin:0;accent-color:var(--bordeaux);flex:none}
+.case .petit{font-size:15px}
+.ligne .pastille + .chevron{margin-left:-2px}
+.pastille.muette{width:12px;height:12px;padding:0;border-radius:50%}
