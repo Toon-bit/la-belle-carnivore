@@ -23,4 +23,4 @@
 .espece .possede-espece{margin:0}
 // texte long : nom du taxon au-dessus, description sur toute la largeur
 .espece dl.champs .champ{grid-template-columns:1fr;gap:2px}
-.espece dl.champs dt{text-transform:none;letter-spacing:0;font-size:15.5px;font-style:italic;color:var(--sapin);padding-top:1px}
+.espece dl.champs dt{text-transform:none;letter-spacing:0;font-family:var(--titre);font-size:20px;font-weight:600;font-style:italic;color:var(--sapin);padding-top:1px}
