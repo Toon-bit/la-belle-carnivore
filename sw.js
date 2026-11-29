@@ -1,5 +1,5 @@
 /* Service worker : l'app fonctionne hors connexion une fois ouverte une première fois. */
-const CACHE = 'lbc-v1.3.0';
+const CACHE = 'lbc-v1.4.0';
 const FICHIERS = [
   './', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest',
   'data/collection.json', 'data/registre.json', 'data/conseils.json',
@@ -8,7 +8,7 @@ const FICHIERS = [
   'fonts/EBGaramond-400.woff2', 'fonts/EBGaramond-400i.woff2',
 ];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHIERS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHIERS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));

@@ -212,3 +212,9 @@ body.sans-defilement{overflow:hidden}
 .v-principale svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
 .v-principale svg.plein{fill:#E8C77A;stroke:#E8C77A}
 .v-principale[disabled]{border-color:transparent;cursor:default;opacity:1}
+
+/* Registre : filtre de possession */
+.case{display:flex;align-items:center;gap:12px;min-height:44px;margin:0 0 8px;cursor:pointer;font-size:17px}
+.case input{width:22px;height:22px;margin:0;accent-color:var(--bordeaux);flex:none}
+.case .petit{font-size:15px}
+.ligne .pastille + .chevron{margin-left:-2px}

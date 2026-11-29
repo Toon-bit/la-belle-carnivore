@@ -1,7 +1,7 @@
 /* La Belle Carnivore — application de collection (web app hors connexion) */
 'use strict';
 
-const VERSION = '1.3.0';
+const VERSION = '1.4.0';
 const CLE_PLANTES = 'lbc.plantes.v1';
 const CLE_META = 'lbc.meta.v1';
 const CLE_AVANT_IMPORT = 'lbc.plantes.avant-import';
@@ -802,19 +802,7 @@ async function vueRegistre() {
         ${['Tous', ...GENRES_PRINCIPAUX].map(f => `<button class="puce" data-g="${f}" aria-pressed="${r.genre === f}">${f}<small>${comptes[f] || 0}</small></button>`).join('')}
       </div>
     </div>
-    <details class="panneau"${r.ouvert ? ' open' : ''}><summary><span>Filtres et tri <span class="actifs" id="actifs"></span></span>
-      <svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5"/></svg></summary>
-    <div class="filtres">
-      <label><span class="capitales">Possession</span><select id="possede">
-        ${opt('tous', 'Tous', r.possede)}${opt('oui', `Je l’ai (${nbPossedes})`, r.possede)}${opt('non', 'Je ne l’ai pas', r.possede)}</select></label>
-      <label><span class="capitales">Période</span><select id="periode">
-        ${opt('', 'Toutes', r.periode)}${PERIODES.map(p => opt(p.k, p.label, r.periode)).join('')}</select></label>
-      <label><span class="capitales">Obtenteur</span><select id="auteur">
-        ${opt('', 'Tous', r.auteur)}${listeAuteurs.map(([a, n]) => opt(a, `${a} (${n})`, r.auteur)).join('')}</select></label>
-      <label><span class="capitales">Tri</span><select id="tri">
-        ${opt('nom', 'Nom, A à Z', r.tri)}${opt('annee', 'Année, récents d’abord', r.tri)}${opt('annee-asc', 'Année, anciens d’abord', r.tri)}${opt('auteur', 'Obtenteur', r.tri)}${opt('possede', 'Possédés en premier', r.tri)}</select></label>
-    </div>
-    <button class="reinit" type="button" id="reinit">Tout réinitialiser</button></details>
+    <label class="case"><input type="checkbox" id="possede"${r.possede === 'oui' ? ' checked' : ''}><span>Seulement ceux que j’ai <span class="petit">(${nbPossedes})</span></span></label>
     <ul class="liste" id="liste"></ul>`;
 
   const maj = () => {
@@ -838,28 +826,15 @@ async function vueRegistre() {
     $('#compteur').textContent = `${l.length} cultivar${l.length > 1 ? 's' : ''} sur ${reg.length} · ${nbPossedes} dans ma collection`;
     $('#liste').innerHTML = l.length ? l.map(e => {
       const miennes = plantesDuCultivar(e, idx);
-      const lien = miennes.length === 1 ? `#/plante/${encodeURIComponent(miennes[0].id)}` : `#/registre/${e.i}`;
-      return `<li><a class="ligne" href="${lien}"><div class="corps"><div class="nom">${cultivarHTML(e)}</div>
+      return `<li><a class="ligne" href="#/registre/${e.i}"><div class="corps"><div class="nom">${cultivarHTML(e)}</div>
         <div class="sous">${[e.auteur, e.annee].filter(Boolean).map(esc).join(' · ')}</div></div>
-        ${miennes.length ? '<span class="pastille oui">je l’ai</span>' : chevron}</a></li>`;
+        ${miennes.length ? '<span class="pastille oui">je l’ai</span>' : ''}${chevron}</a></li>`;
     }).join('') : '<li class="vide">Aucun cultivar ne correspond.</li>';
   };
-  const majActifs = () => {
-    const n = [r.possede !== 'tous', !!r.periode, !!r.auteur, r.tri !== 'nom'].filter(Boolean).length;
-    $('#actifs').textContent = n ? `(${n})` : '';
-    $('#reinit').classList.toggle('cache', !n);
-  };
   maj();
-  majActifs();
   initPuces(v);
   $('#q').addEventListener('input', e => { r.q = e.target.value; maj(); });
-  $('details.panneau').addEventListener('toggle', e => { r.ouvert = e.target.open; });
-  ['possede', 'periode', 'auteur', 'tri'].forEach(k => $('#' + k).addEventListener('change', e => { r[k] = e.target.value; maj(); majActifs(); }));
-  $('#reinit').addEventListener('click', () => {
-    Object.assign(r, { possede: 'tous', periode: '', auteur: '', tri: 'nom' });
-    ['possede', 'periode', 'auteur', 'tri'].forEach(k => { $('#' + k).value = r[k]; });
-    maj(); majActifs();
-  });
+  $('#possede').addEventListener('change', e => { r.possede = e.target.checked ? 'oui' : 'tous'; maj(); });
   v.querySelectorAll('.puce').forEach(b => b.addEventListener('click', () => {
     r.genre = b.dataset.g;
     v.querySelectorAll('.puce').forEach(x => x.setAttribute('aria-pressed', x === b));
@@ -883,7 +858,7 @@ async function vueCultivar(i) {
     ${entete('Registre ICPS')}
     <div class="fiche-tete"><h1>${cultivarHTML(e)}</h1><p class="capitales">${esc(e.auteur || '')}</p></div>
     ${separateur}
-    <p style="text-align:center"><span class="pastille${miennes.length ? ' oui' : ''}">${miennes.length ? 'je l’ai' : 'je ne l’ai pas'}</span></p>
+    ${miennes.length ? '<p style="text-align:center"><span class="pastille oui">je l’ai</span></p>' : ''}
     ${miennes.length ? `<ul class="liste">${miennes.map(p => `<li><a class="ligne" href="#/plante/${encodeURIComponent(p.id)}"><div class="corps">
       <div class="nom">${nomHTML(p.genre, p.nom)}</div><div class="sous">Ma plante · ${esc([p.fournisseur, p.id].filter(Boolean).join(' · '))}</div></div>${chevron}</a></li>`).join('')}</ul>` : ''}
     <section class="section"><h2>Fiche du registre</h2><dl class="champs">
@@ -1119,5 +1094,11 @@ charger().then(() => {
     : `<p class="alerte">Impossible de charger la collection : ${esc(err.message)}</p>`;
 });
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  // Une nouvelle version installée prend la main : on recharge une fois pour l'afficher
+  const avaitControleur = !!navigator.serviceWorker.controller;
+  let recharge = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (avaitControleur && !recharge) { recharge = true; location.reload(); }
+  });
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(r => r.update()).catch(() => {}));
 }
