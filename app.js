@@ -1,7 +1,7 @@
 /* La Belle Carnivore — application de collection (web app hors connexion) */
 'use strict';
 
-const VERSION = '1.7.4';
+const VERSION = '1.7.5';
 const CLE_PLANTES = 'lbc.plantes.v1';
 const CLE_META = 'lbc.meta.v1';
 const CLE_AVANT_IMPORT = 'lbc.plantes.avant-import';
@@ -786,6 +786,9 @@ function vueEditionSemis(id) {
       <fieldset><legend>Origine</legend>
         <label class="f" for="s-fournisseur"><span>Fournisseur</span><input id="s-fournisseur" name="fournisseur" value="${esc(s.fournisseur || '')}" list="l-s-fourn" autocomplete="off">
           <datalist id="l-s-fourn">${fournisseurs.map(g => `<option value="${esc(g)}">`).join('')}</datalist></label>
+        <label class="f" for="s-canal"><span>Canal d’achat</span><input id="s-canal" name="canal" value="${esc(s.canal || '')}" list="l-s-canal" autocomplete="off" autocapitalize="off">
+          <datalist id="l-s-canal">${valeursConnues('canal').map(g => `<option value="${esc(g)}">`).join('')}</datalist></label>
+        <label class="f" for="s-date_acquisition"><span>Date d’achat</span><input id="s-date_acquisition" name="date_acquisition" type="month" value="${esc(s.date_acquisition || '')}"></label>
         <label class="f" for="s-notes"><span>Notes</span><textarea id="s-notes" name="notes" rows="3">${esc(s.notes || '')}</textarea></label>
       </fieldset>
       <div class="actions">
@@ -815,7 +818,7 @@ function vueEditionSemis(id) {
     const val = k => (form.elements[k].value || '').trim();
     if (!val('nom')) { $('#err-s-nom').classList.remove('cache'); $('#s-nom').focus(); return; }
     const donnees = { ...s };
-    for (const k of ['genre', 'nom', 'code', 'fournisseur', 'notes']) { if (val(k)) donnees[k] = val(k); else delete donnees[k]; }
+    for (const k of ['genre', 'nom', 'code', 'fournisseur', 'canal', 'date_acquisition', 'notes']) { if (val(k)) donnees[k] = val(k); else delete donnees[k]; }
     donnees.dates = datesDe({ dates: [...form.querySelectorAll('input[name="date"]')].map(i => i.value) });
     if (existant) semis[semis.indexOf(existant)] = donnees;
     else { donnees.id = nouvelIdSemis(); semis.push(donnees); }
@@ -947,7 +950,7 @@ window.retour = retour;
 function valeursConnues(k) {
   const base = { emplacement: ['intérieur', 'extérieur'], canal: ['internet', 'portes ouvertes', 'don'], genre: GENRES_PRINCIPAUX };
   const s = new Set(base[k] || []);
-  plantes.forEach(p => { if (p[k]) s.add(p[k]); });
+  [...plantes, ...semis].forEach(p => { if (p[k]) s.add(p[k]); });
   return [...s].sort(coll.compare);
 }
 
