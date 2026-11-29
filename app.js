@@ -1,7 +1,7 @@
 /* La Belle Carnivore — application de collection (web app hors connexion) */
 'use strict';
 
-const VERSION = '1.5.0';
+const VERSION = '1.5.3';
 const CLE_PLANTES = 'lbc.plantes.v1';
 const CLE_META = 'lbc.meta.v1';
 const CLE_AVANT_IMPORT = 'lbc.plantes.avant-import';
@@ -828,7 +828,7 @@ async function vueRegistre() {
       const miennes = plantesDuCultivar(e, idx);
       return `<li><a class="ligne" href="#/registre/${e.i}"><div class="corps"><div class="nom">${cultivarHTML(e)}</div>
         <div class="sous">${[e.auteur, e.annee].filter(Boolean).map(esc).join(' · ')}</div></div>
-        ${miennes.length ? '<span class="pastille oui">je l’ai</span>' : ''}${chevron}</a></li>`;
+        ${miennes.length ? '<span class="pastille oui muette" role="img" aria-label="dans ma collection" title="Dans ma collection"></span>' : ''}${chevron}</a></li>`;
     }).join('') : '<li class="vide">Aucun cultivar ne correspond.</li>';
   };
   maj();
@@ -861,7 +861,7 @@ async function vueCultivar(i) {
     ${miennes.length ? '<p style="text-align:center"><span class="pastille oui">je l’ai</span></p>' : ''}
     ${miennes.length ? `<ul class="liste">${miennes.map(p => `<li><a class="ligne" href="#/plante/${encodeURIComponent(p.id)}"><div class="corps">
       <div class="nom">${nomHTML(p.genre, p.nom)}</div><div class="sous">Ma plante · ${esc([p.fournisseur, p.id].filter(Boolean).join(' · '))}</div></div>${chevron}</a></li>`).join('')}</ul>` : ''}
-    <section class="section"><h2>Fiche du registre</h2><dl class="champs">
+    <section class="section"><dl class="champs">
       ${champs.map(([k, l]) => `<div class="champ"><dt>${l}</dt><dd>${esc(e[k])}</dd></div>`).join('')}</dl></section>
     <p class="note-legende">Textes d’origine du registre de l’ICPS (en anglais).</p>
     <div class="actions">

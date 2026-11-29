@@ -218,3 +218,4 @@ body.sans-defilement{overflow:hidden}
 .case input{width:22px;height:22px;margin:0;accent-color:var(--bordeaux);flex:none}
 .case .petit{font-size:15px}
 .ligne .pastille + .chevron{margin-left:-2px}
+.pastille.muette{width:12px;height:12px;padding:0;border-radius:50%}
