@@ -19,7 +19,8 @@
 /* Espèces de Sarracenia : une section par espèce, une ligne par sous-espèce, variété ou forme */
 .espece{margin:0 0 8px}
 .espece .note-espece{font-size:16px;margin:6px 0 2px}
-.espece .possede-espece{margin:4px 0 0}
+.espece .titre-possede{margin:12px 0 2px;font-weight:400}
+.espece .possede-espece{margin:0}
 // texte long : nom du taxon au-dessus, description sur toute la largeur
 .espece dl.champs .champ{grid-template-columns:1fr;gap:2px}
 .espece dl.champs dt{text-transform:none;letter-spacing:0;font-size:15.5px;font-style:italic;color:var(--sapin);padding-top:1px}

@@ -16,7 +16,7 @@
     @for (x of liste(); track x.e.espece) {<section class="espece"><h3 class="groupe-titre"><i>Sarracenia {{ x.e.espece }}</i> <span class="compte" [attr.aria-label]="x.e.taxons.length + ' taxons'">{{ x.e.taxons.length }}</span></h3>
       @if (x.e.note) {<p class="note-espece">{{ x.e.note }}@if (x.e.lien; as lien) { <a [href]="lien" target="_blank" rel="noopener">Voir la page</a>}</p>}
       <dl class="champs">@for (l of x.lignes; track l.label) {<div lbc-champ [ligne]="l"></div>}</dl>
-      @if (x.miennes.length) {<p class="petit possede-espece"><span class="pastille oui">je l’ai</span> @for (p of x.miennes; track p.id; let dernier = $last) {<a [routerLink]="['/plante', p.id]"><lbc-nom [nom]="p.nom" /></a>@if (!dernier) { · }}</p>}
+      @if (x.miennes.length) {<h4 class="capitales titre-possede">Dans ma collection</h4><p class="petit possede-espece">@for (p of x.miennes; track p.id; let dernier = $last) {<a [routerLink]="['/plante', p.id]"><lbc-nom [nom]="p.nom" /></a>@if (!dernier) { · }}</p>}
     </section>}@empty {<p class="vide">Aucune espèce ne correspond.</p>}
     <p class="note-legende">Descriptions d’après <a [href]="source()" target="_blank" rel="noopener">sarracenia.fr</a>.</p>
 }
