@@ -10,7 +10,7 @@ Adresse : https://toon-bit.github.io/la-belle-carnivore/
 
 | Dossier / fichier | Contenu |
 |---|---|
-| `src/ts/` | Scripts en TypeScript, un fichier par onglet (`collection.ts`, `semis.ts`, `tourbieres.ts`, `registre.ts`, `sauvegarde.ts`) plus le commun (`commun.ts`, `navigation.ts`, `photos.ts`, `demarrage.ts`). `types.d.ts` décrit la forme des données. Le plan détaillé est en tête de `commun.ts`. |
+| `src/ts/` | Scripts en TypeScript, un fichier par onglet (`collection.ts`, `semis.ts`, `tourbieres.ts`, `registre.ts`, `sauvegarde.ts`) plus le commun (`commun.ts`, `navigation.ts`, `photos.ts`, `demarrage.ts`). `modeles/` décrit la forme des données (`Plante`, `Semis`, `Tourbiere`, `Cultivar`, réglages…) : le typage est strict, la compilation échoue si le code ne respecte pas ces modèles. Le plan détaillé est en tête de `commun.ts`. |
 | `src/scss/` | Styles en SCSS : `style.scss` pour le commun, puis un fichier par onglet. |
 | `public/` | Fichiers copiés tels quels : `index.html`, `sw.js` (hors connexion), `manifest.webmanifest`, `data/`, `fonts/`, `icons/`. |
 | `scripts/build.mjs` | Compilation : produit le dossier `dist/` mis en ligne. |

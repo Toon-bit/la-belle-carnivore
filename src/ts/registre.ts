@@ -6,17 +6,17 @@
 /* ---------- Registre ICPS (onglet « Registre ») ---------- */
 // Liste des cultivars enregistrés à l'ICPS, avec recherche et la case
 // « Seulement ceux que j'ai ». Le rond plein indique un cultivar présent dans la collection.
-async function vueRegistre() {
+async function vueRegistre(): Promise<void> {
   const v = $('#view');
   v.innerHTML = rendre('registre-chargement');
-  let reg;
+  let reg: Cultivar[];
   try { reg = await chargerRegistre(); } catch (err) { v.innerHTML = messageDonnees('le registre ICPS (data/registre.json)', err); return; }
   const idx = indexPossession();
   const r = ui.r;
-  const auteurs = new Map();
+  const auteurs = new Map<string, number>();
   reg.forEach(e => { if (e.auteur) auteurs.set(e.auteur, (auteurs.get(e.auteur) || 0) + 1); });
   const listeAuteurs = [...auteurs.entries()].sort((a, b) => coll.compare(a[0], b[0]));
-  const comptes = { Tous: reg.length };
+  const comptes: Record<string, number> = { Tous: reg.length };
   reg.forEach(e => { comptes[e.genre] = (comptes[e.genre] || 0) + 1; });
   const nbPossedes = reg.filter(e => plantesDuCultivar(e, idx).length).length;
 
@@ -36,8 +36,9 @@ async function vueRegistre() {
       (!per || (e.n && per.t(e.n))) &&
       (!q || e.recherche.includes(q)));
     if (r.possede !== 'tous') l = l.filter(e => !!plantesDuCultivar(e, idx).length === (r.possede === 'oui'));
-    const parNom = (a, b) => coll.compare(a.cultivar.replace(/^'/, ''), b.cultivar.replace(/^'/, '')) || coll.compare(a.genre, b.genre);
-    const tris = {
+    type Tri = (a: Cultivar, b: Cultivar) => number;
+    const parNom: Tri = (a, b) => coll.compare(a.cultivar.replace(/^'/, ''), b.cultivar.replace(/^'/, '')) || coll.compare(a.genre, b.genre);
+    const tris: Record<string, Tri> = {
       nom: parNom,
       annee: (a, b) => (b.n || 0) - (a.n || 0) || parNom(a, b),
       'annee-asc': (a, b) => (a.n || 9999) - (b.n || 9999) || parNom(a, b),
@@ -54,28 +55,29 @@ async function vueRegistre() {
   };
   maj();
   initPuces(v);
-  $('#q').addEventListener('input', e => { r.q = e.target.value; maj(); });
-  $('#possede').addEventListener('change', e => { r.possede = e.target.checked ? 'oui' : 'tous'; maj(); });
-  v.querySelectorAll('.puce').forEach(b => b.addEventListener('click', () => {
-    r.genre = b.dataset.g;
-    v.querySelectorAll('.puce').forEach(x => x.setAttribute('aria-pressed', x === b));
+  const champQ = $<HTMLInputElement>('#q'), casePossede = $<HTMLInputElement>('#possede');
+  champQ.addEventListener('input', () => { r.q = champQ.value; maj(); });
+  casePossede.addEventListener('change', () => { r.possede = casePossede.checked ? 'oui' : 'tous'; maj(); });
+  v.querySelectorAll<HTMLElement>('.puce').forEach(b => b.addEventListener('click', () => {
+    r.genre = b.dataset.g || '';
+    v.querySelectorAll('.puce').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     maj();
   }));
 }
 
 // Fiche d'un cultivar du registre, avec un lien vers ma plante si je l'ai.
-async function vueCultivar(i) {
+async function vueCultivar(i: number): Promise<void> {
   const v = $('#view');
-  let reg;
+  let reg: Cultivar[];
   try { reg = await chargerRegistre(); } catch (err) { v.innerHTML = rendre('entete', { titre: 'Registre ICPS' }) + messageDonnees('le registre ICPS (data/registre.json)', err); return; }
   const e = reg[i];
   if (!e) { v.innerHTML = rendre('introuvable', { titre: 'Introuvable', message: 'Ce cultivar n’existe pas.' }); return; }
   const miennes = plantesDuCultivar(e, indexPossession());
-  const champs = [
+  const champs = ([
     ['annee', 'Année'], ['obtenteur', 'Obtenteur'], ['deposant', 'Déposant'], ['date_enregistrement', 'Enregistré le'],
     ['parentage', 'Parentage'], ['commentaire', 'Synonymes et remarques'], ['multiplication', 'Multiplication'],
     ['etymologie', 'Étymologie'], ['distinctions', 'Distinctions'], ['publication', 'Publication'], ['description', 'Description'],
-  ].filter(([k]) => e[k]);
+  ] satisfies [keyof CultivarBrut, string][]).filter(([k]) => e[k]);
   v.innerHTML = rendre('fiche-cultivar', {
     titre: 'Registre ICPS',
     i: e.i, genre: e.genre, cultivar: e.cultivar, auteur: e.auteur || '',

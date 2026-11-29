@@ -9,13 +9,13 @@
    tous leurs autres champs sont conservés et ressortent dans l'export. */
 const CLE_SEMIS = 'lbc.semis.v1';
 const CLE_SEMIS_AVANT_IMPORT = 'lbc.semis.avant-import';
-const COLONNES_SEMIS = ['id', 'genre', 'nom', 'code', 'dates', 'groupe', 'fournisseur', 'canal', 'date_acquisition', 'url', 'titre_fiche',
+const COLONNES_SEMIS: string[] = ['id', 'genre', 'nom', 'code', 'dates', 'groupe', 'fournisseur', 'canal', 'date_acquisition', 'url', 'titre_fiche',
   'notes', 'infos_completees', 'a_verifier', 'categorie', 'icps_statut', 'icps_nom', 'icps_obtenteur', 'icps_annee', 'icps_remarque',
   'origine_geo', 'temperature', 'exposition', 'arrosage', 'substrat', 'emplacement', 'rusticite_c', 'prix_eur', 'id_plante', 'photos'];
-let semis: Fiche[] = [];
+let semis: Semis[] = [];
 
 // Enregistre la liste des semis dans le localStorage.
-function sauverSemis() {
+function sauverSemis(): void {
   try {
     localStorage.setItem(CLE_SEMIS, JSON.stringify(semis));
     meta.modifie = Date.now();
@@ -25,18 +25,18 @@ function sauverSemis() {
   }
 }
 // Dates de semis d'un semis, sans doublon et dans l'ordre.
-const datesDe = (s: Fiche): string[] => [...new Set((Array.isArray(s.dates) ? s.dates : String(s.dates || '').split('|')).map(d => String(d).trim()).filter(Boolean))].sort();
-const derniereDate = s => datesDe(s).slice(-1)[0] || '';
+const datesDe = (s: Pick<Semis, 'dates'>): string[] => [...new Set((Array.isArray(s.dates) ? s.dates : String(s.dates || '').split('|')).map(d => String(d).trim()).filter(Boolean))].sort();
+const derniereDate = (s: Semis): string => datesDe(s).slice(-1)[0] || '';
 // Prochain identifiant libre : S001, S002…
-function nouvelIdSemis(liste = semis) {
+function nouvelIdSemis(liste: Semis[] = semis): string {
   let max = 0;
   liste.forEach(s => { const m = /^S(\d+)$/.exec(s.id || ''); if (m) max = Math.max(max, +m[1]); });
   return 'S' + String(max + 1).padStart(3, '0');
 }
 
 /* Déplace les plantes « graines » vers les semis. Une graine déjà déplacée (même id_plante) est mise à jour, pas dupliquée. */
-function integrerGraines(listePlantes, listeSemis) {
-  const restent = [], sem = listeSemis.slice();
+function integrerGraines(listePlantes: Plante[], listeSemis: Semis[]): { plantes: Plante[]; semis: Semis[]; n: number } {
+  const restent: Plante[] = [], sem = listeSemis.slice();
   let n = 0;
   for (const p of listePlantes) {
     if (p.forme !== 'graines') { restent.push(p); continue; }
@@ -48,7 +48,7 @@ function integrerGraines(listePlantes, listeSemis) {
       sem[i] = { ...exist, ...champs, dates: datesDe({ dates: [...datesDe(exist), date_semis || ''] }) };
       if (!photosDe(exist).length && photos) sem[i].photos = photosDe({ photos });
     } else {
-      const s = { ...champs, id: nouvelIdSemis(sem), code: '', dates: date_semis ? [date_semis] : [] };
+      const s: Semis = { ...champs, id: nouvelIdSemis(sem), code: '', dates: date_semis ? [date_semis] : [] };
       if (!_idGenere && id) s.id_plante = id;
       if (photos) s.photos = photosDe({ photos });
       sem.push(s);
@@ -58,7 +58,7 @@ function integrerGraines(listePlantes, listeSemis) {
 }
 
 // Écran « Semis » : liste des semis, la plus récente date de semis en premier.
-function vueSemis() {
+function vueSemis(): void {
   const v = $('#view');
   v.innerHTML = rendre('semis', { nombre: semis.length, q: ui.qs });
   const maj = () => {
@@ -82,16 +82,17 @@ function vueSemis() {
     remplirMinis($('#liste'));
   };
   maj();
-  $('#q').addEventListener('input', e => { ui.qs = e.target.value; maj(); });
+  const champQ = $<HTMLInputElement>('#q');
+  champQ.addEventListener('input', () => { ui.qs = champQ.value; maj(); });
 }
 
 // Fiche d'un semis : code, dates de semis, achat, notes et photos datées.
-function vueFicheSemis(id) {
+function vueFicheSemis(id: string): void {
   const s = semis.find(x => x.id === id);
   const v = $('#view');
   if (!s) { v.innerHTML = rendre('introuvable', { titre: 'Semis introuvable', message: 'Ce semis n’existe plus.' }); return; }
   const d = datesDe(s);
-  const AUTRES = [['groupe', 'Espèce ou groupe'], ['fournisseur', 'Fournisseur'], ['canal', 'Canal d’achat'], ['date_acquisition', 'Date d’achat'],
+  const AUTRES: [string, string][] = [['groupe', 'Espèce ou groupe'], ['fournisseur', 'Fournisseur'], ['canal', 'Canal d’achat'], ['date_acquisition', 'Date d’achat'],
     ['url', 'Lien vendeur'], ['notes', 'Notes']];
   const autres = AUTRES.filter(([k]) => s[k] && String(s[k]).trim())
     .map(([k, l]) => ({ label: l, valeur: formatValeur(k, String(s[k])) }));
@@ -109,7 +110,7 @@ function vueFicheSemis(id) {
   });
   $('#ajout-date').addEventListener('submit', e => {
     e.preventDefault();
-    const val = $('#nouvelle-date').value;
+    const val = $<HTMLInputElement>('#nouvelle-date').value;
     if (!val) return;
     if (datesDe(s).includes(val)) { toast('Cette date est déjà notée'); return; }
     s.dates = datesDe({ dates: [...datesDe(s), val] });
@@ -122,14 +123,15 @@ function vueFicheSemis(id) {
 
 // Formulaire « Nouveau semis » / « Modifier » : genre, nom, code, plusieurs dates,
 // fournisseur, canal et date d'achat, notes. Enregistrer ramène à la liste.
-function vueEditionSemis(id) {
+function vueEditionSemis(id: string | null): void {
   const existant = id ? semis.find(x => x.id === id) : null;
   const v = $('#view');
   if (id && !existant) { v.innerHTML = rendre('introuvable', { titre: 'Semis introuvable', message: 'Ce semis n’existe plus.' }); return; }
-  const s: Fiche = existant ? { ...existant } : { dates: [auj()] };
-  const genres = [...new Set([...GENRES_PRINCIPAUX, ...plantes.map(p => p.genre), ...semis.map(x => x.genre)].filter(Boolean))].sort(coll.compare);
-  const fournisseurs = [...new Set([...plantes, ...semis].map(x => x.fournisseur).filter(Boolean))].sort(coll.compare);
-  const ligneDate = val => rendre('ligne-date', { valeur: val });
+  // Brouillon du semis (le nom n'est pas encore saisi pour un nouveau semis)
+  const s: Partial<Semis> = existant ? { ...existant } : { dates: [auj()] };
+  const genres = [...new Set([...GENRES_PRINCIPAUX, ...plantes.map(p => p.genre), ...semis.map(x => x.genre)].filter((g): g is string => !!g))].sort(coll.compare);
+  const fournisseurs = [...new Set([...plantes, ...semis].map(x => x.fournisseur).filter((f): f is string => !!f))].sort(coll.compare);
+  const ligneDate = (val: string): string => rendre('ligne-date', { valeur: val });
   v.innerHTML = rendre('edition-semis', {
     titre: existant ? 'Modifier' : 'Nouveau semis', annuler: true, enregistrer: 'form-semis', droite: true,
     genre: s.genre || '', nom: s.nom || '', code: s.code || '', fournisseur: s.fournisseur || '', canal: s.canal || '',
@@ -138,17 +140,17 @@ function vueEditionSemis(id) {
     dates: (datesDe(s).length ? datesDe(s) : ['']).map(x => ({ valeur: x })),
     existant: !!existant,
   });
-  const form = $('#form-semis');
+  const form = $<HTMLFormElement>('#form-semis');
   formModifie = false;
   form.addEventListener('input', () => { formModifie = true; });
   form.addEventListener('change', () => { formModifie = true; });
-  const brancherRetirer = () => form.querySelectorAll('.retirer').forEach(b => { b.onclick = () => { b.parentElement.remove(); formModifie = true; }; });
+  const brancherRetirer = () => form.querySelectorAll<HTMLElement>('.retirer').forEach(b => { b.onclick = () => { b.parentElement?.remove(); formModifie = true; }; });
   brancherRetirer();
   $('#plus-date').addEventListener('click', () => {
     $('#dates').insertAdjacentHTML('beforeend', ligneDate(auj()));
     brancherRetirer();
     formModifie = true;
-    $('#dates').lastElementChild.querySelector('input').focus();
+    $('#dates').lastElementChild?.querySelector('input')?.focus();
   });
   $('#annuler').addEventListener('click', () => {
     if (formModifie && !confirm(existant ? 'Abandonner les modifications de ce semis ?' : 'Abandonner ce nouveau semis ?')) return;
@@ -157,11 +159,12 @@ function vueEditionSemis(id) {
   });
   form.addEventListener('submit', e => {
     e.preventDefault();
-    const val = k => (form.elements[k].value || '').trim();
+    const val = (k: string): string => ((form.elements.namedItem(k) as HTMLInputElement).value || '').trim();
     if (!val('nom')) { $('#err-s-nom').classList.remove('cache'); $('#s-nom').focus(); return; }
-    const donnees = { ...s };
+    // (le nom vient d'être vérifié, l'identifiant est ajouté plus bas pour un nouveau semis)
+    const donnees = { ...s } as Semis;
     for (const k of ['genre', 'nom', 'code', 'fournisseur', 'canal', 'date_acquisition', 'notes']) { if (val(k)) donnees[k] = val(k); else delete donnees[k]; }
-    donnees.dates = datesDe({ dates: [...form.querySelectorAll('input[name="date"]')].map(i => i.value) });
+    donnees.dates = datesDe({ dates: [...form.querySelectorAll<HTMLInputElement>('input[name="date"]')].map(i => i.value) });
     if (existant) semis[semis.indexOf(existant)] = donnees;
     else { donnees.id = nouvelIdSemis(); semis.push(donnees); }
     formModifie = false;
@@ -170,7 +173,7 @@ function vueEditionSemis(id) {
     revenirA('#/semis');
   });
   const sup = $('#supprimer');
-  if (sup) sup.addEventListener('click', () => {
+  if (sup && existant) sup.addEventListener('click', () => {
     if (!sup.dataset.confirme) {
       sup.dataset.confirme = '1';
       sup.textContent = 'Toucher encore pour confirmer la suppression';

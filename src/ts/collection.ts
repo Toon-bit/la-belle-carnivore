@@ -7,9 +7,9 @@
 /* ---------- Écran Collection (onglet « Collection ») ---------- */
 // Liste des plantes : barre de recherche et puces de filtre collées en haut,
 // plantes regroupées par genre (titre bordeaux + compteur), miniature de la photo principale.
-function vueCollection() {
+function vueCollection(): void {
   const v = $('#view');
-  const comptes = { Tous: plantes.length };
+  const comptes: Record<string, number> = { Tous: plantes.length };
   for (const p of plantes) { const g = groupeFiltre(p); comptes[g] = (comptes[g] || 0) + 1; }
   const filtres = ['Tous', ...GENRES_PRINCIPAUX, 'Divers', 'Accompagnement'];
   const rappel = rappelSauvegarde();
@@ -28,7 +28,7 @@ function vueCollection() {
     $('#compteur').textContent = `${plantes.length} plante${plantes.length > 1 ? 's' : ''} dans la collection`;
     if (!l.length) { $('#liste').innerHTML = rendre('message-vide', { message: plantes.length ? 'Aucune plante ne correspond.' : 'La collection est vide. Touchez + pour ajouter une plante.' }); return; }
     // Regroupe les plantes (déjà triées) par genre
-    const groupes = [];
+    const groupes: { genre: string; plantes: object[]; n?: number; pluriel?: boolean }[] = [];
     for (const p of l) {
       const g = p.genre || 'Sans genre';
       if (!groupes.length || groupes[groupes.length - 1].genre !== g) groupes.push({ genre: g, plantes: [] });
@@ -47,16 +47,17 @@ function vueCollection() {
   };
   majListe();
   initPuces(v);
-  $('#q').addEventListener('input', e => { ui.q = e.target.value; majListe(); });
-  v.querySelectorAll('.puce').forEach(b => b.addEventListener('click', () => {
-    ui.genre = b.dataset.g;
-    v.querySelectorAll('.puce').forEach(x => x.setAttribute('aria-pressed', x === b));
+  const champQ = $<HTMLInputElement>('#q');
+  champQ.addEventListener('input', () => { ui.q = champQ.value; majListe(); });
+  v.querySelectorAll<HTMLElement>('.puce').forEach(b => b.addEventListener('click', () => {
+    ui.genre = b.dataset.g || '';
+    v.querySelectorAll('.puce').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     majListe();
   }));
 }
 
 // Vrai si aucune sauvegarde récente : sert au bandeau et à la pastille de l'onglet.
-function rappelSauvegarde() {
+function rappelSauvegarde(): string {
   if (!meta.modifie) return '';
   const depuis = meta.export ? Date.now() - meta.export : Infinity;
   if (meta.export && meta.export >= meta.modifie) return '';
@@ -66,14 +67,14 @@ function rappelSauvegarde() {
 
 /* ---------- Fiche plante (on y arrive en touchant une plante de la Collection) ---------- */
 // Champs d'achat (fournisseur, date…) affichés sur la fiche.
-function champsFournisseur(p) {
+function champsFournisseur(p: Plante): Set<string> {
   const m = /fiche fournisseur[^:]*:\s*(.+)$/.exec(p.infos_completees || '');
   return new Set(m ? m[1].split(',').map(s => s.trim()) : []);
 }
 
 // Détail d'une plante : photos, informations, puis l'encart « Culture » en bas,
 // qui réunit les valeurs propres à la plante et les conseils de son genre.
-async function vueFiche(id) {
+async function vueFiche(id: string): Promise<void> {
   const p = plantes.find(x => x.id === id);
   const v = $('#view');
   if (!p) { v.innerHTML = rendre('introuvable', { titre: 'Plante introuvable', message: 'Cette plante n’existe plus.' }); return; }
@@ -82,15 +83,15 @@ async function vueFiche(id) {
   let aMarque = false;
   const ORDRE_FICHE = ['Acquisition', 'Identité', 'Registre ICPS', 'Liens et notes'];
   // genre, catégorie et forme sont déjà dans le titre et le sous-titre ; le groupe aussi quand le nom commence par lui
-  const redit = c => c.k === 'genre' || c.k === 'categorie' || c.k === 'forme' ||
+  const redit = (c: Champ): boolean => c.k === 'genre' || c.k === 'categorie' || c.k === 'forme' ||
     (c.k === 'groupe' && normTexte(p.nom || '').startsWith(normTexte(p.groupe || '')));
   // Une ligne de la fiche, avec la mention « ❦ fournisseur » si la valeur vient du site du fournisseur
-  const ligne = (label, k, repere = '') => {
+  const ligne = (label: string, k: string, repere = '') => {
     const marque = fourn.has(k);
     if (marque) aMarque = true;
     return { label, valeur: formatValeur(k, String(p[k])), marque, repere };
   };
-  const sections = ORDRE_FICHE.map(t => SECTIONS.find(s => s.titre === t)).map(s => ({
+  const sections = ORDRE_FICHE.flatMap(t => SECTIONS.filter(s => s.titre === t)).map(s => ({
     titre: s.titre,
     lignes: s.champs.filter(c => c.k !== 'nom' && c.k !== 'a_verifier' && !redit(c) && !(c.k === 'icps_statut' && p[c.k] === 'sans objet') && p[c.k] !== undefined && String(p[c.k]).trim() !== '')
       .map(c => ligne(c.label, c.k)),
@@ -98,7 +99,7 @@ async function vueFiche(id) {
   const cultivar = cultivarDePlante(p);
   const conseil = conseils.find(c => c.genre && c.genre === p.genre);
   /* Culture : une seule section en bas. Une valeur saisie sur la fiche remplace le conseil général du genre. */
-  const LIGNES_CULTURE = [
+  const LIGNES_CULTURE: { label: string; k?: string; c: keyof ConseilGenre | 'rusticite' }[] = [
     { label: 'Croissance', c: 'croissance' },
     { label: 'Dormance', c: 'dormance' },
     { label: 'Emplacement', k: 'emplacement', c: 'emplacement' },
@@ -111,7 +112,7 @@ async function vueFiche(id) {
   ];
   let ligneGenre = false;
   // Rusticité du genre : le minimum de la plage de températures des conseils (ex. « -15 à 45 °C » -> −15 °C)
-  const valeurConseil = c => {
+  const valeurConseil = (c: keyof ConseilGenre | 'rusticite'): string => {
     if (!conseil) return '';
     if (c === 'rusticite') {
       const m = /^\s*(-?\d+)/.exec(conseil.temperature || '');
@@ -120,13 +121,13 @@ async function vueFiche(id) {
     return (conseil[c] || '').replace(/^[^:]{3,12}:\s*/, '').replace(/(^|\s)-(\d)/g, '$1−$2');
   };
   const lignesCulture = LIGNES_CULTURE.map(l => {
-    const propre = l.k && p[l.k] !== undefined && String(p[l.k]).trim() !== '';
-    if (propre) {
+    const k = l.k;
+    if (k && p[k] !== undefined && String(p[k]).trim() !== '') {
       // Températures et rusticité : on garde aussi la valeur du genre en repère quand elle diffère
       const genre = (l.c === 'temperature' || l.c === 'rusticite') ? valeurConseil(l.c) : '';
-      const repere = genre && norm(genre) !== norm(p[l.k]) ? genre : '';
+      const repere = genre && norm(genre) !== norm(p[k]) ? genre : '';
       if (repere) ligneGenre = true;
-      return ligne(l.label, l.k, repere);
+      return ligne(l.label, k, repere);
     }
     const v = l.c ? valeurConseil(l.c) : '';
     if (v) {
@@ -158,21 +159,22 @@ async function vueFiche(id) {
 
 /* ---------- Édition plante : formulaire « Ajouter » / « Modifier » ---------- */
 // Valeurs déjà saisies pour un champ, proposées en suggestion pendant la saisie.
-function valeursConnues(k) {
-  const base = { emplacement: ['intérieur', 'extérieur'], canal: ['internet', 'portes ouvertes', 'don'], genre: GENRES_PRINCIPAUX };
-  const s = new Set(base[k] || []);
-  [...plantes, ...semis].forEach(p => { if (p[k]) s.add(p[k]); });
+function valeursConnues(k: string): string[] {
+  const base: Record<string, string[]> = { emplacement: ['intérieur', 'extérieur'], canal: ['internet', 'portes ouvertes', 'don'], genre: GENRES_PRINCIPAUX };
+  const s = new Set<string>(base[k] || []);
+  [...plantes, ...semis].forEach(p => { const val = p[k]; if (val) s.add(String(val)); });
   return [...s].sort(coll.compare);
 }
 
 // Formulaire d'une plante, construit à partir de SECTIONS.
 // « Annuler » demande confirmation si quelque chose a changé.
-async function vueEdition(id: string | null, depuisCultivar?: string) {
+async function vueEdition(id: string | null, depuisCultivar?: string): Promise<void> {
   if (depuisCultivar !== undefined) await chargerRegistre().catch(() => {});
   const existante = id ? plantes.find(x => x.id === id) : null;
   const v = $('#view');
   if (id && !existante) { v.innerHTML = rendre('introuvable', { titre: 'Plante introuvable', message: 'Cette plante n’existe plus.' }); return; }
-  let p: Fiche = existante ? { ...existante } : { categorie: 'carnivore', forme: 'plant' };
+  // Brouillon de la fiche (le nom n'est pas encore saisi pour une nouvelle plante)
+  const p: Partial<Plante> = existante ? { ...existante } : { categorie: 'carnivore', forme: 'plant' };
   if (!existante && depuisCultivar !== undefined && registre && registre[+depuisCultivar]) {
     const e = registre[+depuisCultivar];
     Object.assign(p, { genre: e.genre, nom: e.cultivar, icps_statut: 'enregistré', icps_nom: `${e.genre} ${e.cultivar}`,
@@ -181,14 +183,14 @@ async function vueEdition(id: string | null, depuisCultivar?: string) {
   }
 
   // Données d'un champ pour le modèle « champ-formulaire » (toutes les clés sont présentes).
-  const champ = c => {
-    const val = p[c.k] ?? '';
+  const champ = (c: Champ) => {
+    const val = String(p[c.k] ?? '');
     const t = c.type || 'text';
     return {
       id: `f-${c.k}`, k: c.k, label: c.label, requis: !!c.requis, aide: c.aide || false, valeur: val,
       select: c.type === 'select',
       options: (c.options || []).map(o => ({ libelle: o, choisie: o === val })),
-      autre: c.type === 'select' && val && !c.options.includes(val) ? val : false,
+      autre: c.type === 'select' && val && !(c.options || []).includes(val) ? val : false,
       zone: c.type === 'textarea',
       saisie: c.type !== 'select' && c.type !== 'textarea',
       type: t, nombre: t === 'number', step: c.step || '', texte: t === 'text',
@@ -196,8 +198,8 @@ async function vueEdition(id: string | null, depuisCultivar?: string) {
     };
   };
   // Deux champs « demi » qui se suivent partagent une ligne.
-  const rangees = champs => {
-    const r = [];
+  const rangees = (champs: Champ[]) => {
+    const r: { double: boolean; deux: object[]; seul: object | false }[] = [];
     let i = 0;
     while (i < champs.length) {
       if (champs[i].demi && champs[i + 1] && champs[i + 1].demi) { r.push({ double: true, deux: [champ(champs[i]), champ(champs[i + 1])], seul: false }); i += 2; }
@@ -212,7 +214,7 @@ async function vueEdition(id: string | null, depuisCultivar?: string) {
     existante: !!existante,
   });
 
-  const form = $('#form-plante');
+  const form = $<HTMLFormElement>('#form-plante');
   formModifie = false;
   form.addEventListener('input', () => { formModifie = true; });
   form.addEventListener('change', () => { formModifie = true; });
@@ -223,9 +225,10 @@ async function vueEdition(id: string | null, depuisCultivar?: string) {
   });
   form.addEventListener('submit', e => {
     e.preventDefault();
-    const donnees: Fiche = {};
+    // (le nom est vérifié juste en dessous, l'identifiant ajouté à la fin)
+    const donnees = {} as Plante;
     for (const c of CHAMPS) {
-      const val = (form.elements[c.k].value || '').trim();
+      const val = ((form.elements.namedItem(c.k) as HTMLInputElement).value || '').trim();
       if (val) donnees[c.k] = val;
     }
     if (!donnees.nom) {
@@ -258,7 +261,7 @@ async function vueEdition(id: string | null, depuisCultivar?: string) {
   });
 
   const sup = $('#supprimer');
-  if (sup) sup.addEventListener('click', () => {
+  if (sup && existante) sup.addEventListener('click', () => {
     if (!sup.dataset.confirme) {
       sup.dataset.confirme = '1';
       sup.textContent = 'Toucher encore pour confirmer la suppression';
@@ -281,7 +284,7 @@ async function vueEdition(id: string | null, depuisCultivar?: string) {
 }
 
 // Prochain identifiant libre : P001, P002…
-function nouvelId() {
+function nouvelId(): string {
   let max = 0;
   plantes.forEach(p => { const m = /^P(\d+)$/.exec(p.id || ''); if (m) max = Math.max(max, +m[1]); });
   return 'P' + String(max + 1).padStart(3, '0');

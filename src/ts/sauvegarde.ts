@@ -7,7 +7,7 @@
 /* ---------- Sauvegarde (onglet « Sauvegarde ») : export, import, annulation ---------- */
 // Écran Sauvegarde : « Exporter » crée un zip (collection, semis, tourbières, photos) ;
 // « Importer » lit un zip ou un CSV, puis propose « Ajouter à mes données » ou « Remplacer… ».
-function vueReglages() {
+function vueReglages(): void {
   const v = $('#view');
   const dateExport = meta.export ? new Date(meta.export).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : null;
   v.innerHTML = rendre('sauvegarde', {
@@ -24,20 +24,21 @@ function vueReglages() {
   const defaire = $('#defaire-import');
   if (defaire) defaire.addEventListener('click', () => {
     if (!confirm('Remplacer la collection actuelle par celle d’avant le dernier import ?')) return;
-    annulerImport(JSON.parse(localStorage.getItem(CLE_AVANT_IMPORT)), meta.importe, JSON.parse(localStorage.getItem(CLE_SEMIS_AVANT_IMPORT) || 'null'), JSON.parse(localStorage.getItem(CLE_TOURB_AVANT_IMPORT) || 'null'));
+    annulerImport(JSON.parse(localStorage.getItem(CLE_AVANT_IMPORT) || 'null'), meta.importe, JSON.parse(localStorage.getItem(CLE_SEMIS_AVANT_IMPORT) || 'null'), JSON.parse(localStorage.getItem(CLE_TOURB_AVANT_IMPORT) || 'null'));
   });
-  $('#fichier').addEventListener('change', async e => {
-    const f = e.target.files[0];
+  const choix = $<HTMLInputElement>('#fichier');
+  choix.addEventListener('change', async () => {
+    const f = choix.files?.[0];
     if (!f) return;
     const zone = $('#import-resume');
-    let lu;
-    try { lu = await lireFichierImport(f); } catch (err) { zone.innerHTML = rendre('import-illisible', { message: err.message }); return; }
+    let lu: LectureImport;
+    try { lu = await lireFichierImport(f); } catch (err) { zone.innerHTML = rendre('import-illisible', { message: (err as Error).message }); return; }
     if (lu.erreur) { zone.innerHTML = rendre('alerte', { message: lu.erreur }); return; }
     const pl = lu.plantes || [], se = lu.semis || [], to = lu.tourbieres || [];
     const graines = pl.filter(p => p.forme === 'graines').length;
     const nbPl = pl.length - graines, nbSe = se.length + graines;
     const nbPhotos = [...pl, ...se, ...to].reduce((n, p) => n + photosDe(p).length, 0);
-    const pluriel = (n, un, plusieurs) => `${n} ${n > 1 ? plusieurs : un}`;
+    const pluriel = (n: number, un: string, plusieurs: string): string => `${n} ${n > 1 ? plusieurs : un}`;
     const contenu = [nbPl ? pluriel(nbPl, 'plante', 'plantes') : '', nbSe ? pluriel(nbSe, 'semis', 'semis') : '', to.length ? pluriel(to.length, 'tourbière', 'tourbières') : '', nbPhotos ? pluriel(nbPhotos, 'photo', 'photos') : ''].filter(Boolean).join(', ');
     const remplace = [lu.plantes ? `les ${plantes.length} plantes` : '', lu.semis ? `les ${semis.length} semis` : '', lu.tourbieres ? `les ${tourbieres.length} tourbières` : ''].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' et $1');
     zone.innerHTML = rendre('import-resume', {
@@ -47,7 +48,7 @@ function vueReglages() {
       graines: graines ? pluriel(graines, 'lot', 'lots') : false,
       remplace: remplace || 'mes données',
     });
-    const appliquer = async remplacer => {
+    const appliquer = async (remplacer: boolean): Promise<void> => {
       zone.querySelectorAll('button').forEach(b => { b.disabled = true; });
       for (const p of pl) await resoudrePhotos(p, lu.entrees);
       for (const s of [...se, ...to]) await resoudrePhotos(s, lu.entrees);
@@ -57,7 +58,7 @@ function vueReglages() {
         localStorage.setItem(CLE_SEMIS_AVANT_IMPORT, JSON.stringify(semisAvant));
         localStorage.setItem(CLE_TOURB_AVANT_IMPORT, JSON.stringify(tourbAvant));
       } catch (err) { /* place insuffisante : l'annulation immédiate reste possible */ }
-      let nouvPl, nouvSe, nouvTo, bilan;
+      let nouvPl: Plante[], nouvSe: Semis[], nouvTo: Tourbiere[], bilan: string;
       if (remplacer) {
         nouvPl = lu.plantes ? pl : plantes;
         nouvSe = lu.semis ? se : semis;
@@ -84,10 +85,10 @@ function vueReglages() {
 }
 
 /* Fusion « Ajouter » : même identifiant = mise à jour (les photos existantes restent si le fichier n'en a pas), sinon ajout */
-function fusionner(actuelle, importee, prefixe) {
+function fusionner<T extends FicheBase>(actuelle: T[], importee: T[], prefixe: string): { liste: T[]; ajout: number; maj: number } {
   const liste = actuelle.slice();
   let ajout = 0, maj = 0;
-  const prochain = () => {
+  const prochain = (): string => {
     let max = 0;
     liste.forEach(x => { const m = new RegExp(`^${prefixe}(\\d+)$`).exec(x.id || ''); if (m) max = Math.max(max, +m[1]); });
     return prefixe + String(max + 1).padStart(3, '0');
@@ -106,9 +107,10 @@ function fusionner(actuelle, importee, prefixe) {
 }
 
 /* Lit un zip (collection.csv, semis.csv, photos/) ou un CSV seul */
-async function lireFichierImport(f) {
+async function lireFichierImport(f: File): Promise<LectureImport> {
   const tete = new Uint8Array(await f.slice(0, 4).arrayBuffer());
-  let entrees = null, texteCollection = null, texteSemis = null, texteTourb = null;
+  let entrees: EntreesZip | null = null;
+  let texteCollection: string | null = null, texteSemis: string | null = null, texteTourb: string | null = null;
   if (tete[0] === 0x50 && tete[1] === 0x4b) {
     entrees = await lireZip(f);
     const noms = [...entrees.keys()];
@@ -116,9 +118,9 @@ async function lireFichierImport(f) {
     const nTourb = noms.find(n => /(^|\/)tourbieres\.csv$/i.test(n));
     const nColl = noms.find(n => /\.csv$/i.test(n) && n !== nSemis && n !== nTourb);
     if (!nSemis && !nColl && !nTourb) throw new Error('aucun fichier CSV dans le zip');
-    if (nTourb) texteTourb = new TextDecoder().decode(await entrees.get(nTourb)());
-    if (nColl) texteCollection = new TextDecoder().decode(await entrees.get(nColl)());
-    if (nSemis) texteSemis = new TextDecoder().decode(await entrees.get(nSemis)());
+    if (nTourb) texteTourb = new TextDecoder().decode(await lireEntree(entrees, nTourb));
+    if (nColl) texteCollection = new TextDecoder().decode(await lireEntree(entrees, nColl));
+    if (nSemis) texteSemis = new TextDecoder().decode(await lireEntree(entrees, nSemis));
   } else {
     const t = await f.text();
     const entetes = (lireCSV(t)[0] || []).map(h => h.trim().toLowerCase());
@@ -126,13 +128,13 @@ async function lireFichierImport(f) {
     else if (!entetes.includes('genre') && entetes.every(h => COLONNES_TOURB.includes(h))) texteTourb = t;
     else texteCollection = t;
   }
-  const res: any = { entrees, ignorees: 0 };
+  const res: LectureImport & { ignorees: number } = { entrees, ignorees: 0 };
   if (texteCollection !== null) {
     const r = csvVersPlantes(lireCSV(texteCollection));
-    if (r.erreur && texteSemis === null && texteTourb === null) return r;
-    if (!r.erreur) {
+    if (r.erreur !== undefined && texteSemis === null && texteTourb === null) return { erreur: r.erreur };
+    if (r.erreur === undefined) {
       r.plantes.forEach(p => {
-        const d: Fiche = {};
+        const d: DatesPhotos = {};
         p.photos = photosDe(p).map(x => { const [nom, date] = x.split('@'); if (date) d[nom] = date; return nom; });
         if (!p.photos.length) delete p.photos;
         p._datesNoms = d;
@@ -141,13 +143,13 @@ async function lireFichierImport(f) {
     }
   }
   if (texteSemis !== null) {
-    const r = csvVersFiches(lireCSV(texteSemis), COLONNES_SEMIS, 'S');
-    if (r.erreur && !res.plantes && texteTourb === null) return r;
-    if (!r.erreur) {
+    const r = csvVersFiches<Semis>(lireCSV(texteSemis), COLONNES_SEMIS, 'S');
+    if (r.erreur !== undefined && !res.plantes && texteTourb === null) return { erreur: r.erreur };
+    if (r.erreur === undefined) {
       r.plantes.forEach(s => {
         s.dates = datesDe(s);
         // photos : « photos/xxx.jpg@2026-09-29 » -> nom de fichier + date
-        const d: Fiche = {};
+        const d: DatesPhotos = {};
         s.photos = photosDe(s).map(x => { const [nom, date] = x.split('@'); if (date) d[nom] = date; return nom; });
         if (!s.photos.length) delete s.photos;
         s._datesNoms = d;
@@ -156,10 +158,10 @@ async function lireFichierImport(f) {
     }
   }
   if (texteTourb !== null) {
-    const r = csvVersFiches(lireCSV(texteTourb), COLONNES_TOURB, 'T');
-    if (!r.erreur) {
+    const r = csvVersFiches<Tourbiere>(lireCSV(texteTourb), COLONNES_TOURB, 'T');
+    if (r.erreur === undefined) {
       r.plantes.forEach(t => {
-        const d: Fiche = {};
+        const d: DatesPhotos = {};
         t.photos = photosDe(t).map(x => { const [nom, date] = x.split('@'); if (date) d[nom] = date; return nom; });
         if (!t.photos.length) delete t.photos;
         t._datesNoms = d;
@@ -172,16 +174,16 @@ async function lireFichierImport(f) {
 }
 
 /* Rattache les photos importées : prises dans le zip, ou déjà présentes sur le téléphone */
-async function resoudrePhotos(p, entrees) {
-  const ids = [], dates = {};
+async function resoudrePhotos(p: FicheBase, entrees: EntreesZip | null | undefined): Promise<void> {
+  const ids: IdPhoto[] = [], dates: DatesPhotos = {};
   for (const nom of photosDe(p)) {
     const base = nom.replace(/^.*\//, '').replace(/\.jpe?g$/i, '');
-    let id = null;
+    let id: IdPhoto | null = null;
     try {
       if (await lirePhoto(base)) id = base;
       else if (entrees && entrees.has(nom)) {
         id = nouvelIdPhoto();
-        await enregistrerPhoto(id, new Blob([await entrees.get(nom)()], { type: 'image/jpeg' }));
+        await enregistrerPhoto(id, new Blob([await lireEntree(entrees, nom)], { type: 'image/jpeg' }));
       }
     } catch (e) { /* photo illisible : ignorée */ }
     if (id) { ids.push(id); if (p._datesNoms && p._datesNoms[nom]) dates[id] = p._datesNoms[nom]; }
@@ -192,7 +194,7 @@ async function resoudrePhotos(p, entrees) {
 }
 
 // Bouton « Annuler » après un import : remet les données d'avant.
-function annulerImport(avant, importeAvant, semisAvant, tourbAvant) {
+function annulerImport(avant: Plante[], importeAvant: string | undefined, semisAvant: Semis[] | null, tourbAvant: Tourbiere[] | null): void {
   plantes = avant;
   if (semisAvant) semis = semisAvant;
   if (tourbAvant) tourbieres = tourbAvant;
@@ -208,11 +210,11 @@ function annulerImport(avant, importeAvant, semisAvant, tourbAvant) {
 /* ---------- Zip : l'archive de sauvegarde (fiches + photos), sans bibliothèque ---------- */
 // Somme de contrôle exigée par le format zip.
 const TABLE_CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
-function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = TABLE_CRC[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function crc32(u8: Uint8Array): number { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = TABLE_CRC[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
 
 /* fichiers : [{ nom, donnees: Uint8Array }] ; stockés sans compression (les JPEG sont déjà compressés) */
-function creerZip(fichiers) {
-  const enc = new TextEncoder(), morceaux = [], central = [];
+function creerZip(fichiers: FichierZip[]): Blob {
+  const enc = new TextEncoder(), morceaux: Uint8Array<ArrayBuffer>[] = [], central: Uint8Array<ArrayBuffer>[] = [];
   let pos = 0;
   const d = new Date();
   const heure = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
@@ -240,7 +242,7 @@ function creerZip(fichiers) {
 }
 
 /* Renvoie une Map nom -> fonction qui donne le contenu (Uint8Array) */
-async function lireZip(fichier) {
+async function lireZip(fichier: Blob): Promise<EntreesZip> {
   const buf = new Uint8Array(await fichier.arrayBuffer());
   const dv = new DataView(buf.buffer);
   let fin = -1;
@@ -248,7 +250,7 @@ async function lireZip(fichier) {
   if (fin < 0) throw new Error('ce n’est pas un fichier zip');
   const nb = dv.getUint16(fin + 10, true);
   let p = dv.getUint32(fin + 16, true);
-  const dec = new TextDecoder(), entrees = new Map();
+  const dec = new TextDecoder(), entrees: EntreesZip = new Map();
   for (let k = 0; k < nb; k++) {
     if (dv.getUint32(p, true) !== 0x02014b50) throw new Error('zip abîmé');
     const methode = dv.getUint16(p + 10, true), taille = dv.getUint32(p + 20, true);
@@ -270,43 +272,55 @@ async function lireZip(fichier) {
   }
   return entrees;
 }
+// Contenu d'un fichier du zip (le nom vient de la liste du zip : il est toujours présent).
+function lireEntree(entrees: EntreesZip, nom: string): Promise<Uint8Array<ArrayBuffer>> {
+  const lire = entrees.get(nom);
+  if (!lire) throw new Error(`fichier absent du zip : ${nom}`);
+  return lire();
+}
 
 /* ---------- CSV : conversion fiches ⇄ tableau (lisible dans Excel ou Numbers) ---------- */
 // Protège une valeur (guillemets, virgules, retours à la ligne) pour le CSV.
-const champCSV = v => {
+const champCSV = (v: unknown): string => {
   const s = String(v ?? '');
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 // Une fonction par fichier : collection.csv, tourbieres.csv, semis.csv.
-function versCSV() {
+function versCSV(): string {
   const lignes = [COLONNES_CSV.join(',')];
   const tri = [...plantes].sort((a, b) => coll.compare(a.id || '', b.id || ''));
-  for (const p of tri) lignes.push(COLONNES_CSV.map(k => champCSV(k === 'photos' ? photosDe(p).map(id => `photos/${id}.jpg${(p.datesPhotos || {})[id] ? '@' + p.datesPhotos[id] : ''}`).join('|') : p[k])).join(','));
+  for (const p of tri) {
+    const dp = p.datesPhotos || {};
+    lignes.push(COLONNES_CSV.map(k => champCSV(k === 'photos' ? photosDe(p).map(id => `photos/${id}.jpg${dp[id] ? '@' + dp[id] : ''}`).join('|') : p[k])).join(','));
+  }
   return '﻿' + lignes.join('\r\n') + '\r\n';
 }
-function versCSVTourb() {
+function versCSVTourb(): string {
   const lignes = [COLONNES_TOURB.join(',')];
   for (const t of [...tourbieres].sort((a, b) => coll.compare(a.id || '', b.id || ''))) lignes.push(COLONNES_TOURB.map(k => champCSV(
     k === 'photos' ? photosDe(t).map(id => `photos/${id}.jpg${dateDePhoto(t, id) ? '@' + dateDePhoto(t, id) : ''}`).join('|') : t[k])).join(','));
   return '\ufeff' + lignes.join('\r\n') + '\r\n';
 }
-function versCSVSemis() {
+function versCSVSemis(): string {
   const lignes = [COLONNES_SEMIS.join(',')];
   const tri = [...semis].sort((a, b) => coll.compare(a.id || '', b.id || ''));
-  for (const s of tri) lignes.push(COLONNES_SEMIS.map(k => champCSV(
-    k === 'photos' ? photosDe(s).map(id => `photos/${id}.jpg${(s.datesPhotos || {})[id] ? '@' + s.datesPhotos[id] : ''}`).join('|')
-      : k === 'dates' ? datesDe(s).join('|') : s[k])).join(','));
+  for (const s of tri) {
+    const dp = s.datesPhotos || {};
+    lignes.push(COLONNES_SEMIS.map(k => champCSV(
+      k === 'photos' ? photosDe(s).map(id => `photos/${id}.jpg${dp[id] ? '@' + dp[id] : ''}`).join('|')
+        : k === 'dates' ? datesDe(s).join('|') : s[k])).join(','));
+  }
   return '﻿' + lignes.join('\r\n') + '\r\n';
 }
 
 // Fabrique le zip de sauvegarde et le propose au téléchargement / partage.
-async function exporter() {
+async function exporter(): Promise<void> {
   const ids = [...plantes, ...semis, ...tourbieres].flatMap(photosDe);
   let nom = `la-belle-carnivore-${auj()}.csv`, contenu: string | Blob = versCSV(), type = 'text/csv';
   if (ids.length || semis.length || tourbieres.length) {
     if (ids.length) toast('Préparation de l’export avec les photos…');
     const enc = new TextEncoder();
-    const fichiers = [{ nom: 'collection.csv', donnees: enc.encode(contenu) }];
+    const fichiers: FichierZip[] = [{ nom: 'collection.csv', donnees: enc.encode(contenu) }];
     if (semis.length) fichiers.push({ nom: 'semis.csv', donnees: enc.encode(versCSVSemis()) });
     if (tourbieres.length) fichiers.push({ nom: 'tourbieres.csv', donnees: enc.encode(versCSVTourb()) });
     for (const id of ids) {
@@ -322,7 +336,7 @@ async function exporter() {
       await navigator.share({ files: [fichier], title: nom });
       fait = true;
     } catch (e) {
-      if (e.name === 'AbortError') return; // partage annulé
+      if ((e as Error).name === 'AbortError') return; // partage annulé
     }
   }
   if (!fait) {
@@ -340,11 +354,11 @@ async function exporter() {
 }
 
 // Découpe le texte d'un CSV en lignes et colonnes.
-function lireCSV(texte) {
+function lireCSV(texte: string): string[][] {
   texte = texte.replace(/^﻿/, '');
   const premiere = texte.split(/\r?\n/, 1)[0];
   const sep = (premiere.match(/;/g) || []).length > (premiere.match(/,/g) || []).length ? ';' : ',';
-  const lignes = []; let ligne = [], champ = '', guil = false;
+  const lignes: string[][] = []; let ligne: string[] = [], champ = '', guil = false;
   for (let i = 0; i < texte.length; i++) {
     const c = texte[i];
     if (guil) {
@@ -361,20 +375,21 @@ function lireCSV(texte) {
   return lignes.filter(l => l.some(x => x.trim() !== ''));
 }
 
-function csvVersPlantes(lignes) { return csvVersFiches(lignes, COLONNES_CSV, 'P'); }
+function csvVersPlantes(lignes: string[][]): ResultatCSV<Plante> { return csvVersFiches<Plante>(lignes, COLONNES_CSV, 'P'); }
 // Transforme les lignes du CSV en fiches (plantes, semis ou tourbières).
-function csvVersFiches(lignes, colonnes, prefixe) {
+function csvVersFiches<T extends FicheBase>(lignes: string[][], colonnes: string[], prefixe: string): ResultatCSV<T> {
   if (lignes.length < 1) return { erreur: 'Le fichier est vide.' };
   const entetes = lignes[0].map(h => h.trim().toLowerCase());
   const iNom = entetes.indexOf('nom');
   if (iNom < 0) return { erreur: 'Colonne « nom » introuvable : ce fichier ne vient pas de l’app.' };
   const connues = new Set(colonnes);
-  const res = []; let ignorees = 0; const ids = new Set();
+  const res: T[] = []; let ignorees = 0; const ids = new Set<string>();
   for (const l of lignes.slice(1)) {
-    const p: Fiche = {};
+    // (l'identifiant manquant est ajouté plus bas, le nom est vérifié juste après)
+    const p = {} as FicheBase;
     entetes.forEach((h, i) => { if (connues.has(h) && l[i] && l[i].trim()) p[h] = l[i].trim(); });
     if (!p.nom) { ignorees++; continue; }
-    res.push(p);
+    res.push(p as T);
   }
   // identifiants manquants ou en double : on en génère
   let max = 0;
