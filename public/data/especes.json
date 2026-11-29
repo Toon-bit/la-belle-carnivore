@@ -1,0 +1,218 @@
+{
+ "source": "http://www.sarracenia.fr/",
+ "especes": [
+  {
+   "espece": "flava",
+   "note": "Sarracenia flava peut être croisé avec toutes les autres espèces du genre et donne des hybrides très élégants. Les plus connus sont S. catesbaei (S.flava x S.purpurea), S.popei (S.flava x S.rubra), S. harperi (S.flava x S.minor) et le célèbre S.moorei (S.flava x S.leucophylla)",
+   "taxons": [
+    {
+     "nom": "var. flava",
+     "description": "C'est l'espèce type. Les urnes sont toutes vertes avec des veines rouges plus ou moins marquées. Il y a de grandes variations."
+    },
+    {
+     "nom": "var. atropurpurea",
+     "description": "Toutes les parties de la plante sont rouges. La couleur est difficile à conserver en culture sans ensoleillement suffisant."
+    },
+    {
+     "nom": "var. cuprea",
+     "description": "Le dessus de l'opercule est de couleur cuivrée, plus ou moins veinée dans la partie supérieure. Appelée \"couvercle de cuivre\"."
+    },
+    {
+     "nom": "var. maxima",
+     "description": "Plante entièrement verte sans veine rouge. Elle n'est pas plus grande que les autres variétés comme son nom peut le laisser penser. Ce n'est pas une forme heterophylla (dépourvue d'anthocyanine) car la base des urnes est légèrement rouge ce qui est un indice certain d'identification. Parfois proposée comme flava f.verte, flava \"maxima\", flava \"verte\" ou \"green\"."
+    },
+    {
+     "nom": "var. ornata",
+     "description": "Plante verte avec de forts réseaux de veines rouges plus ou moins prononcées sur toute la plante. Proposée comme flava fortement veiné ou très fortement veiné."
+    },
+    {
+     "nom": "var. rubricorpora",
+     "description": "L'extérieur des feuilles est entièrement rouge, l'intérieur jaune vert. Le couvercle vert est fortement veiné de rouge. Les plantes appelées var.rubricorpora \"Burgundy\" et \"Claret\" sont des cultivars sélectionnés par Adrian Slack, donc comme tous les cultivars, seule la division de rhizome garantit le nom."
+    },
+    {
+     "nom": "var. rugelii",
+     "description": "Plante verte, sans veine, avec une grosse tache rouge sous le couvercle. Ouverture du piège et couvercle larges."
+    },
+    {
+     "nom": "f. viridescens",
+     "description": "Forme type dépourvue d'anthocyanine, entièrement verte."
+    }
+   ]
+  },
+  {
+   "espece": "leucophylla",
+   "note": "",
+   "taxons": [
+    {
+     "nom": "var. leucophylla",
+     "description": "Forme type de leucophylla."
+    },
+    {
+     "nom": "var. alba",
+     "description": "Magnifique plante dont le tiers supérieur de l'urne est entièrement blanc, pratiquement dépourvu de veine. Fleurs rouges."
+    },
+    {
+     "nom": "var. leucophylla f. viridescens",
+     "description": "Forme verte et blanche sans anthocyanine (pas de pigmentation rouge). Fleurs jaunes."
+    }
+   ]
+  },
+  {
+   "espece": "oreophila",
+   "note": "",
+   "taxons": [
+    {
+     "nom": "var. oreophila",
+     "description": "Forme type de Sarracenia oreophila, feuilles vertes."
+    },
+    {
+     "nom": "var. ornata",
+     "description": "Les plantes de la variété ornata sont plus ou moins veinées de rouge."
+    }
+   ]
+  },
+  {
+   "espece": "purpurea",
+   "note": "Pour différencier purpurea de venosa, voir la page consacrée à Sarracenia purpurea.",
+   "taxons": [
+    {
+     "nom": "ssp. purpurea",
+     "description": "Sous espèce aux feuilles étroites et au capuchon non ondulé."
+    },
+    {
+     "nom": "ssp. purpurea f. heterophylla",
+     "description": "Plante dépourvue d'anthocyanine, les feuilles sont vertes, superbes fleurs jaunes."
+    },
+    {
+     "nom": "ssp. venosa var. venosa",
+     "description": "Sous espèce au capuchon ondulé. Les feuilles sont plus rondes que l'autre sous espèce."
+    },
+    {
+     "nom": "ssp. venosa var. venosa f. pallidiflora",
+     "description": "Plante dépourvue d'anthocyanine."
+    },
+    {
+     "nom": "ssp. venosa var. burkii",
+     "description": "Variété de venosa qui produit de jolies fleurs roses."
+    },
+    {
+     "nom": "ssp. venosa var. burkii f. luteola",
+     "description": "Forme très rare de la var.burkii. Fleur jaune avec des ascidies vert jaune."
+    },
+    {
+     "nom": "ssp. venosa var. montana",
+     "description": "Variété au capuchon recourbé vers l'extérieur avec des veines plus grossières et plus larges."
+    }
+   ],
+   "lien": "http://www.sarracenia.fr/s_purpurea.htm"
+  },
+  {
+   "espece": "alata",
+   "note": "Le croisement avec les autres espèces de Sarracenia produit des hybrides élégants et colorés. Les plus connus sont S x exornata (s.alata x s.purpurea), S x aerolata (s.leucophylla x s.alata), S x ahlsii (s.alata x s.rubra), S x mignata (s.minor x s.alata) et S x illustrata [s.alata x (s.x catesbaei)].",
+   "taxons": [
+    {
+     "nom": "var. alata",
+     "description": "Forme type de Sarracenia alata."
+    },
+    {
+     "nom": "var. atrorubra",
+     "description": "Plantes rouges."
+    },
+    {
+     "nom": "var. cuprea",
+     "description": "Plantes avec le couvercle cuivré."
+    },
+    {
+     "nom": "var. nigropurpurea",
+     "description": "Plantes noires ou marron foncé."
+    },
+    {
+     "nom": "var. ornata",
+     "description": "Plantes fortement veinées."
+    },
+    {
+     "nom": "var. rubrioperculata",
+     "description": "Plantes avec le dessous du capuchon rouge."
+    },
+    {
+     "nom": "var. alata f. viridescens",
+     "description": "Plantes vertes sans anthocyanine. Pas de pigmentation rouge."
+    }
+   ]
+  },
+  {
+   "espece": "minor",
+   "note": "",
+   "taxons": [
+    {
+     "nom": "var. minor",
+     "description": "Forme type de minor."
+    },
+    {
+     "nom": "var. minor f. viridescens",
+     "description": "Forme verte sans anthocyanine (pas de pigmentation rouge)"
+    },
+    {
+     "nom": "var. okefenokeensis",
+     "description": "Très grande forme provenant du marais d'Okefenokee, la plante dépasse le mètre de haut et pousse souvent immergée d'au moins du tiers de la hauteur."
+    }
+   ]
+  },
+  {
+   "espece": "psittacina",
+   "note": "Le croisement de S.psittacina avec d'autres espèces de Sarracenia produit des hybrides particuliers pas forcément jolis ni attractifs car souvent l'entrée des urnes est mal définie ou tronquée. Citons néanmoins les plus connus: S.x wrigleyana, S.x courtii, S.x formosa et S.x gilpini (rubra x psittacina).",
+   "taxons": [
+    {
+     "nom": "var. psittacina",
+     "description": "Forme type de psittacina avec de jolies variantes de \"couleur dominante\" comme verte ou rouge."
+    },
+    {
+     "nom": "var. psittacina f. viridescens",
+     "description": "Plante entièrement verte, de la taille de la var.type, à fleurs jaunes."
+    },
+    {
+     "nom": "var. okefenokeensis",
+     "description": "Variété beaucoup plus grande que la var.psittacina, originaire du Marais d'Okefenokee."
+    },
+    {
+     "nom": "var. okefenokeensis f. luteoviridis",
+     "description": "Grande plante identique à la var.okefenokeensis mais dépourvue de pigmentation rouge, fleurs jaunes."
+    }
+   ]
+  },
+  {
+   "espece": "rubra",
+   "note": "Le croisement, délicat car les fleurs sont petites, avec les autres espèces de Sarracenia produit des hybrides de taille moyenne, très élégants et souvent colorés. Les plus connus sont: S.x readi, S.x rehderi, S.x farnhamii et S.x chelsonii.",
+   "taxons": [
+    {
+     "nom": "ssp. rubra",
+     "description": "Sous espèce la plus répandue. Plante verte et rouge de taille moyenne, jolies veines rougeâtres dans la partie supérieure."
+    },
+    {
+     "nom": "ssp. alabamensis",
+     "description": "Rare. Inscrit dans l'annexe I de la CITES. Plante robuste, trapue, très prolifique."
+    },
+    {
+     "nom": "ssp. gulfensis",
+     "description": "Originaire de Floride. Plante de 40 à 60 cm de haut. Les urnes rougissent en vieillissant."
+    },
+    {
+     "nom": "ssp. gulfensis f. luteoviridis",
+     "description": "Plante dépourvue d'anthocyanine, les feuilles sont vertes, fleur vert/jaune."
+    },
+    {
+     "nom": "ssp. jonesii",
+     "description": "Superbes grandes urnes très colorées avec un renflement dans leur partie supérieure. Annexe I de la CITES."
+    },
+    {
+     "nom": "ssp. jonesii f. viridescens",
+     "description": "Plante dépourvue d'anthocyanine, les feuilles sont vertes, fleur vert/jaune."
+    },
+    {
+     "nom": "ssp. wherryi",
+     "description": "Ressemble à un petit rubra subsp.alabamensis. Opercule ondulé, fleurs brunes parfois rayées de jaune à forte odeur. Il existe une forme à fleur jaune."
+    }
+   ]
+  }
+ ]
+}

@@ -1,4 +1,4 @@
-/* ecrans/registre/liste-registre.ts — écran « Registre » (#/registre)
+/* ecrans/registre/liste-registre.ts — écran « Registre » → « Cultivars ICPS » (#/registre)
    Liste des cultivars enregistrés à l'ICPS, avec recherche, puces de genre et la case
    « Seulement ceux que j'ai ». Le rond plein indique un cultivar présent dans la collection. */
 import { Component, computed, inject, signal } from '@angular/core';
@@ -7,6 +7,7 @@ import { Cultivar } from '../../modeles';
 import { IcoChevron, IcoLoupe } from '../../partage/icones';
 import { Puces } from '../../partage/puces';
 import { Separateur } from '../../partage/separateur';
+import { SousMenuRegistre } from '../../partage/sous-menu-registre';
 import { GENRES_PRINCIPAUX, PERIODES } from '../../outils/constantes';
 import { coll, normTexte } from '../../outils/texte';
 import { AffichageService } from '../../services/affichage.service';
@@ -17,7 +18,7 @@ type Tri = (a: Cultivar, b: Cultivar) => number;
 
 @Component({
   selector: 'lbc-liste-registre',
-  imports: [RouterLink, IcoChevron, IcoLoupe, Puces, Separateur],
+  imports: [RouterLink, IcoChevron, IcoLoupe, Puces, Separateur, SousMenuRegistre],
   templateUrl: './liste-registre.html',
 })
 export class ListeRegistre {

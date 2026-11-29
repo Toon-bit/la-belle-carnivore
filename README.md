@@ -22,6 +22,7 @@ L'app est écrite avec **Angular** (version 22), en TypeScript strict.
 | `src/styles/` | Styles en SCSS : `style.scss` pour le commun, puis un fichier par onglet ; polices dans `fonts/`. |
 | `public/` | Fichiers copiés tels quels : `sw.js` (hors connexion), `manifest.webmanifest`, `data/`, `icons/`. |
 | `scripts/apres-compilation.mjs` | Après la compilation Angular : version et liste des fichiers hors connexion dans `dist/sw.js`. |
+| `public/data/especes.json` | Espèces, sous-espèces, variétés et formes de Sarracenia (Registre → Espèces), d'après http://www.sarracenia.fr/. |
 | `docs/format-nouvelles-plantes.md` | Format du CSV « Nouvelles plantes » (onglet Sauvegarde). |
 | `.github/workflows/publier.yml` | Compilation et mise en ligne automatiques à chaque envoi. |
 

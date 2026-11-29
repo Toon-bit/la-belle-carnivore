@@ -23,6 +23,8 @@ export interface EtatAffichage {
   qs: string;
   /** Recherche et filtres du Registre */
   r: { q: string; genre: string; possede: string; auteur: string; periode: string; tri: string };
+  /** Recherche et espèce choisie du Registre → Espèces */
+  e: { q: string; espece: string };
   /** Position de défilement de chaque écran (par adresse) */
   defilement: Record<string, number>;
 }
