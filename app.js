@@ -1,7 +1,7 @@
 /* La Belle Carnivore — application de collection (web app hors connexion) */
 'use strict';
 
-const VERSION = '1.6.1';
+const VERSION = '1.7.0';
 const CLE_PLANTES = 'lbc.plantes.v1';
 const CLE_META = 'lbc.meta.v1';
 const CLE_AVANT_IMPORT = 'lbc.plantes.avant-import';
@@ -16,7 +16,6 @@ const SECTIONS = [
     { k: 'nom', label: 'Nom', requis: true, aide: 'Sans le genre, par exemple : capensis ‘Bainskloof’' },
     { k: 'categorie', label: 'Catégorie', type: 'select', options: ['carnivore', 'accompagnement'] },
     { k: 'groupe', label: 'Espèce ou groupe', liste: true },
-    { k: 'forme', label: 'Forme', type: 'select', options: ['plant', 'graines'] },
   ]},
   { titre: 'Acquisition', champs: [
     { k: 'fournisseur', label: 'Fournisseur', liste: true },
@@ -67,7 +66,7 @@ let meta = {};
 let registre = null;          // chargé à la demande
 let conseils = [];
 const ui = {
-  q: '', genre: 'Tous',
+  q: '', genre: 'Tous', qs: '',
   r: { q: '', genre: 'Tous', possede: 'tous', auteur: '', periode: '', tri: 'nom' },
   defilement: {},
 };
@@ -161,6 +160,13 @@ async function charger() {
     localStorage.setItem(CLE_PLANTES, JSON.stringify(plantes));
     sauverMeta();
   }
+  semis = JSON.parse(localStorage.getItem(CLE_SEMIS) || '[]');
+  const mig = integrerGraines(plantes, semis);
+  if (mig.n) {
+    plantes = mig.plantes; semis = mig.semis;
+    sauver(); sauverSemis();
+    setTimeout(() => toast(`${mig.n} lot${mig.n > 1 ? 's' : ''} de graines déplacé${mig.n > 1 ? 's' : ''} vers Semis`), 600);
+  }
   fetch('data/conseils.json').then(r => r.json()).then(c => { conseils = c; }).catch(() => {});
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 }
@@ -216,14 +222,15 @@ function route() {
   routePrecedente = cle;
 
   document.querySelectorAll('.tabbar a').forEach(a => a.classList.remove('actif'));
-  const onglet = parts[0] === 'registre' ? 'registre' : parts[0] === 'reglages' ? 'reglages' : 'collection';
+  const onglet = ['registre', 'reglages', 'semis'].includes(parts[0]) ? parts[0] : 'collection';
   document.querySelector(`.tabbar a[data-tab="${onglet}"]`).classList.add('actif');
 
   const vis = document.querySelector('.visionneuse');
   if (vis) vis.remove();
   document.body.classList.remove('sans-defilement');
   libererUrls();
-  const edition = parts[0] === 'nouvelle' || (parts[0] === 'plante' && parts[2] === 'modifier');
+  const edition = parts[0] === 'nouvelle' || (parts[0] === 'plante' && parts[2] === 'modifier') ||
+    (parts[0] === 'semis' && (parts[1] === 'nouveau' || parts[2] === 'modifier'));
   document.body.classList.toggle('en-edition', edition);
   if (!edition) formModifie = false;
   majPointSauvegarde();
@@ -236,6 +243,10 @@ function route() {
   else if (parts[0] === 'registre' && parts[1]) rendu = vueCultivar(+parts[1]);
   else if (parts[0] === 'registre') rendu = vueRegistre();
   else if (parts[0] === 'reglages') rendu = vueReglages();
+  else if (parts[0] === 'semis' && parts[1] === 'nouveau') rendu = vueEditionSemis(null);
+  else if (parts[0] === 'semis' && parts[2] === 'modifier') rendu = vueEditionSemis(parts[1]);
+  else if (parts[0] === 'semis' && parts[1]) rendu = vueFicheSemis(parts[1]);
+  else if (parts[0] === 'semis') rendu = vueSemis();
   else rendu = vueCollection();
 
   Promise.resolve(rendu).then(() => {
@@ -383,8 +394,10 @@ async function reduirePhoto(fichier, max = 1600, qualite = 0.82) {
 
 /* Supprime les images qui ne sont plus rattachées à aucune plante (ni à la copie d'avant import) */
 async function nettoyerPhotos() {
-  const utiles = new Set(plantes.flatMap(photosDe));
-  try { JSON.parse(localStorage.getItem(CLE_AVANT_IMPORT) || '[]').forEach(p => photosDe(p).forEach(id => utiles.add(id))); } catch (e) { /* copie illisible */ }
+  const utiles = new Set([...plantes, ...semis].flatMap(photosDe));
+  for (const cle of [CLE_AVANT_IMPORT, CLE_SEMIS_AVANT_IMPORT]) {
+    try { JSON.parse(localStorage.getItem(cle) || '[]').forEach(p => photosDe(p).forEach(id => utiles.add(id))); } catch (e) { /* copie illisible */ }
+  }
   for (const id of await clesPhotos()) if (!utiles.has(id.replace(/-m$/, ''))) await effacerPhoto(id);
 }
 
@@ -428,17 +441,22 @@ function remplirMinis(el) {
 
 const icoAppareil = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg>';
 
-async function rendrePhotos(p) {
+/* opts.sauver : fonction d'enregistrement (plantes ou semis) ; opts.dates : photos datées, dans l'ordre chronologique */
+async function rendrePhotos(p, opts = {}) {
   const zone = $('#photos');
   if (!zone) return;
+  const enreg = opts.sauver || sauver;
   const ids = photosDe(p);
+  const dateDe = id => (p.datesPhotos || {})[id] || '';
   const urls = await Promise.all(ids.map(urlPhoto));
   zone.innerHTML = `<div class="bande-photos">
-      ${ids.map((id, i) => urls[i] ? `<button class="vignette" type="button" data-i="${i}" aria-label="Voir la photo ${i + 1}${i === 0 ? ', photo principale' : ''}"><img src="${urls[i]}" alt="">${i === 0 && ids.length > 1 ? '<span class="badge-principale">principale</span>' : ''}</button>` : '').join('')}
+      ${ids.map((id, i) => !urls[i] ? '' : opts.dates
+        ? `<button class="vignette" type="button" data-i="${i}" aria-label="Voir la photo ${i + 1}${dateDe(id) ? ` du ${dateCourte(dateDe(id))}` : ''}"><img src="${urls[i]}" alt="">${dateDe(id) ? `<span class="badge-principale">${dateCourte(dateDe(id))}</span>` : ''}</button>`
+        : `<button class="vignette" type="button" data-i="${i}" aria-label="Voir la photo ${i + 1}${i === 0 ? ', photo principale' : ''}"><img src="${urls[i]}" alt="">${i === 0 && ids.length > 1 ? '<span class="badge-principale">principale</span>' : ''}</button>`).join('')}
       <label class="vignette ajout" for="photo-fichier">${icoAppareil}<span>${ids.length ? 'Ajouter' : 'Ajouter une photo'}</span></label>
     </div>
     <input id="photo-fichier" type="file" accept="image/*" multiple class="cache">`;
-  zone.querySelectorAll('button.vignette').forEach(b => b.addEventListener('click', () => visionneuse(p, +b.dataset.i, urls)));
+  zone.querySelectorAll('button.vignette').forEach(b => b.addEventListener('click', () => visionneuse(p, +b.dataset.i, urls, opts)));
   $('#photo-fichier').addEventListener('change', async e => {
     const fichiers = [...e.target.files];
     if (!fichiers.length) return;
@@ -449,33 +467,39 @@ async function rendrePhotos(p) {
         const id = nouvelIdPhoto();
         await enregistrerPhoto(id, f);
         nouveaux.push(id);
+        // Date automatique : celle du fichier (photo prise ou choisie), sinon aujourd'hui
+        if (opts.dates) p.datesPhotos = { ...(p.datesPhotos || {}), [id]: dateLocale(f.lastModified || Date.now()) };
       } catch (err) { toast(`Photo non ajoutée : ${err.message}`); }
     }
     if (!nouveaux.length) return;
     p.photos = [...photosDe(p), ...nouveaux];
-    sauver();
+    if (opts.dates) p.photos.sort((a, b) => dateDe(a).localeCompare(dateDe(b)));
+    enreg();
     libererUrls();
-    rendrePhotos(p);
+    rendrePhotos(p, opts);
     toast(nouveaux.length > 1 ? `${nouveaux.length} photos ajoutées` : 'Photo ajoutée');
   });
 }
 
-function visionneuse(p, depart, urls) {
+function visionneuse(p, depart, urls, opts = {}) {
+  const enreg = opts.sauver || sauver;
+  const dateDe = id => (p.datesPhotos || {})[id] || '';
   const ids = photosDe(p);
   const v = document.createElement('div');
   v.className = 'visionneuse';
   v.setAttribute('role', 'dialog');
-  v.setAttribute('aria-label', 'Photos de la plante');
+  v.setAttribute('aria-label', opts.dates ? 'Photos du semis' : 'Photos de la plante');
   v.innerHTML = `<div class="v-barre"><button type="button" class="v-btn" id="v-fermer">Fermer</button><span id="v-pos"></span>
       <button type="button" class="v-btn" id="v-suppr">Supprimer</button></div>
     <div class="v-defile">${ids.map((id, i) => `<figure><img src="${urls[i] || ''}" alt="Photo ${i + 1} de ${esc(nomComplet(p))}"></figure>`).join('')}</div>
-    <div class="v-pied"><button type="button" class="v-principale" id="v-principale"></button></div>`;
+    <div class="v-pied${opts.dates ? ' cache' : ''}"><button type="button" class="v-principale" id="v-principale"></button></div>`;
   document.body.appendChild(v);
   document.body.classList.add('sans-defilement');
   const d = v.querySelector('.v-defile');
   const courant = () => Math.round(d.scrollLeft / d.clientWidth);
   const majPos = () => {
-    v.querySelector('#v-pos').textContent = ids.length > 1 ? `${courant() + 1} / ${ids.length}` : '';
+    const dt = opts.dates && dateDe(ids[courant()]) ? dateCourte(dateDe(ids[courant()])) : '';
+    v.querySelector('#v-pos').textContent = [dt, ids.length > 1 ? `${courant() + 1} / ${ids.length}` : ''].filter(Boolean).join(' · ');
     const b = v.querySelector('#v-principale');
     const est = courant() === 0;
     b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"${est ? ' class="plein"' : ''}><path d="m12 3.5 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>${est ? 'Photo principale' : 'Définir comme principale'}`;
@@ -493,8 +517,8 @@ function visionneuse(p, depart, urls) {
     if (i === 0) return;
     const l = ids.slice(); const [ph] = l.splice(i, 1); l.unshift(ph);
     p.photos = l;
-    sauver();
-    fermer(); libererUrls(); rendrePhotos(p);
+    enreg();
+    fermer(); libererUrls(); rendrePhotos(p, opts);
     toast('Photo principale choisie : elle apparaît dans la liste');
   });
   const sup = v.querySelector('#v-suppr');
@@ -509,13 +533,13 @@ function visionneuse(p, depart, urls) {
     const retiree = ids[i];
     p.photos = ids.filter((_, j) => j !== i);
     if (!p.photos.length) delete p.photos;
-    sauver();
+    enreg();
     fermer();
     libererUrls();
-    rendrePhotos(p);
+    rendrePhotos(p, opts);
     toast('Photo supprimée', { label: 'Annuler', fn: () => {
       const l = photosDe(p); l.splice(i, 0, retiree); p.photos = l;
-      sauver(); libererUrls(); rendrePhotos(p);
+      enreg(); libererUrls(); rendrePhotos(p, opts);
     } });
   });
 }
@@ -583,6 +607,228 @@ async function lireZip(fichier) {
     });
   }
   return entrees;
+}
+
+/* ---------- Semis ---------- */
+/* Un semis : genre, nom, code libre, plusieurs dates de semis, photos datées.
+   Les graines de la collection (forme « graines ») deviennent des semis, sans rien perdre :
+   tous leurs autres champs sont conservés et ressortent dans l'export. */
+const CLE_SEMIS = 'lbc.semis.v1';
+const CLE_SEMIS_AVANT_IMPORT = 'lbc.semis.avant-import';
+const COLONNES_SEMIS = ['id', 'genre', 'nom', 'code', 'dates', 'groupe', 'fournisseur', 'canal', 'date_acquisition', 'url', 'titre_fiche',
+  'notes', 'infos_completees', 'a_verifier', 'categorie', 'icps_statut', 'icps_nom', 'icps_obtenteur', 'icps_annee', 'icps_remarque',
+  'origine_geo', 'temperature', 'exposition', 'arrosage', 'substrat', 'emplacement', 'rusticite_c', 'prix_eur', 'id_plante', 'photos'];
+let semis = [];
+
+function sauverSemis() {
+  try {
+    localStorage.setItem(CLE_SEMIS, JSON.stringify(semis));
+    meta.modifie = Date.now();
+    localStorage.setItem(CLE_META, JSON.stringify(meta));
+  } catch (e) {
+    toast('Enregistrement impossible : stockage du téléphone plein ou bloqué');
+  }
+}
+const datesDe = s => [...new Set((Array.isArray(s.dates) ? s.dates : String(s.dates || '').split('|')).map(d => String(d).trim()).filter(Boolean))].sort();
+const derniereDate = s => datesDe(s).slice(-1)[0] || '';
+const deux = n => String(n).padStart(2, '0');
+const dateLocale = t => { const d = new Date(t); return `${d.getFullYear()}-${deux(d.getMonth() + 1)}-${deux(d.getDate())}`; };
+const dateCourte = d => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || '');
+  return m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : esc(d || '');
+};
+function nouvelIdSemis(liste = semis) {
+  let max = 0;
+  liste.forEach(s => { const m = /^S(\d+)$/.exec(s.id || ''); if (m) max = Math.max(max, +m[1]); });
+  return 'S' + String(max + 1).padStart(3, '0');
+}
+
+/* Déplace les plantes « graines » vers les semis. Une graine déjà déplacée (même id_plante) est mise à jour, pas dupliquée. */
+function integrerGraines(listePlantes, listeSemis) {
+  const restent = [], sem = listeSemis.slice();
+  let n = 0;
+  for (const p of listePlantes) {
+    if (p.forme !== 'graines') { restent.push(p); continue; }
+    n++;
+    const { forme, date_semis, id, _idGenere, photos, ...champs } = p;
+    const exist = !_idGenere && sem.find(x => x.id_plante && x.id_plante === id);
+    if (exist) {
+      const i = sem.indexOf(exist);
+      sem[i] = { ...exist, ...champs, dates: datesDe({ dates: [...datesDe(exist), date_semis || ''] }) };
+      if (!photosDe(exist).length && photos) sem[i].photos = photosDe({ photos });
+    } else {
+      const s = { ...champs, id: nouvelIdSemis(sem), code: '', dates: date_semis ? [date_semis] : [] };
+      if (!_idGenere && id) s.id_plante = id;
+      if (photos) s.photos = photosDe({ photos });
+      sem.push(s);
+    }
+  }
+  return { plantes: restent, semis: sem, n };
+}
+
+const icoSemis = '<svg viewBox="0 0 24 24"><path d="M4 14h16l-1.6 6.5H5.6z"/><path d="M12 14V9.5M12 9.5c0-2.6 1.6-4.3 4.5-4.5-.1 2.8-1.7 4.4-4.5 4.5ZM12 11.5C11.6 9.4 10 8 7.5 8c.2 2.3 1.8 3.6 4.5 3.5Z"/></svg>';
+
+function vueSemis() {
+  const v = $('#view');
+  v.innerHTML = `
+    <div class="fiche-tete"><h1>Semis</h1><p class="capitales">graines semées</p></div>
+    ${separateur}
+    <p class="compteur capitales" id="compteur"></p>
+    <div class="outils"><div class="recherche">${loupe}<input type="search" id="q" placeholder="Rechercher un semis ou un code" value="${esc(ui.qs)}" autocomplete="off" enterkeyhint="search"></div></div>
+    <div id="liste"></div>
+    <a class="flottant" href="#/semis/nouveau" aria-label="Ajouter un semis"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></a>`;
+  const maj = () => {
+    const q = normTexte(ui.qs).trim();
+    const l = semis.filter(s => !q || normTexte([nomComplet(s), s.code, s.fournisseur, s.notes].join(' ')).includes(q))
+      .sort((a, b) => derniereDate(b).localeCompare(derniereDate(a)) || coll.compare(nomComplet(a), nomComplet(b)));
+    $('#compteur').textContent = `${semis.length} semis`;
+    if (!l.length) {
+      $('#liste').innerHTML = `<p class="vide">${semis.length ? 'Aucun semis ne correspond.' : 'Aucun semis pour l’instant. Touchez + pour en ajouter un.'}</p>`;
+      return;
+    }
+    $('#liste').innerHTML = `<ul class="liste">${l.map(s => {
+      const d = datesDe(s), ph = photosDe(s);
+      const quand = d.length > 1 ? `${d.length} semis · dernier le ${dateCourte(d[d.length - 1])}` : d.length ? `semé le ${dateCourte(d[0])}` : 'pas encore semé';
+      return `<li><a class="ligne" href="#/semis/${encodeURIComponent(s.id)}">
+        <span class="mini"${ph.length ? ` data-photo="${esc(ph[ph.length - 1])}"` : ''} aria-hidden="true">${icoSemis}</span>
+        <div class="corps"><div class="nom">${nomHTML(s.genre, s.nom)}${s.code ? ` <span class="etiquette code">${esc(s.code)}</span>` : ''}</div>
+        <div class="sous">${quand}</div></div>${chevron}</a></li>`;
+    }).join('')}</ul>`;
+    remplirMinis($('#liste'));
+  };
+  maj();
+  $('#q').addEventListener('input', e => { ui.qs = e.target.value; maj(); });
+}
+
+function vueFicheSemis(id) {
+  const s = semis.find(x => x.id === id);
+  const v = $('#view');
+  if (!s) { v.innerHTML = `${entete('Semis introuvable')}<p class="vide">Ce semis n’existe plus.</p>`; return; }
+  const d = datesDe(s);
+  const AUTRES = [['groupe', 'Espèce ou groupe'], ['fournisseur', 'Fournisseur'], ['canal', 'Canal d’achat'], ['date_acquisition', 'Date d’achat'],
+    ['url', 'Lien vendeur'], ['notes', 'Notes']];
+  const autres = AUTRES.filter(([k]) => s[k] && String(s[k]).trim())
+    .map(([k, l]) => `<div class="champ"><dt>${l}</dt><dd>${formatValeur(k, String(s[k]))}</dd></div>`).join('');
+  v.innerHTML = `
+    ${entete('', `<a class="lien-btn fort" href="#/semis/${encodeURIComponent(s.id)}/modifier">Modifier</a>`)}
+    <div class="fiche-tete">
+      <h1>${nomHTML(s.genre, s.nom)}</h1>
+      <p class="capitales">${s.code ? `semis · code ${esc(s.code)}` : 'semis'}</p>
+    </div>
+    ${separateur}
+    ${s.a_verifier ? `<p class="alerte"><strong>À vérifier :</strong> ${esc(s.a_verifier)}</p>` : ''}
+    <section class="section"><h2>Dates de semis</h2>
+      ${d.length ? `<ul class="dates-semis">${d.map((x, i) => `<li><span>${formatValeur('date_semis', x)}</span><span class="petit">${d.length > 1 ? `${i + 1}<sup>${i ? 'e' : 'er'}</sup> semis` : ''}</span></li>`).join('')}</ul>`
+        : '<p class="petit">Pas encore de date.</p>'}
+      <form class="ajout-date" id="ajout-date">
+        <label class="cache-visuel" for="nouvelle-date">Nouvelle date de semis</label>
+        <input type="date" id="nouvelle-date" value="${auj()}" required>
+        <button class="bouton secondaire" type="submit">Ajouter cette date</button>
+      </form>
+    </section>
+    <section class="section"><h2>Photos</h2><div id="photos" class="photos"></div></section>
+    ${autres ? `<section class="section"><h2>Origine des graines</h2><dl class="champs">${autres}</dl></section>` : ''}
+    <p class="petit" style="text-align:center;margin-top:18px">Semis ${esc(s.id)}</p>`;
+  $('#ajout-date').addEventListener('submit', e => {
+    e.preventDefault();
+    const val = $('#nouvelle-date').value;
+    if (!val) return;
+    if (datesDe(s).includes(val)) { toast('Cette date est déjà notée'); return; }
+    s.dates = datesDe({ dates: [...datesDe(s), val] });
+    sauverSemis();
+    toast(`Semis du ${dateCourte(val)} ajouté`);
+    vueFicheSemis(id);
+  });
+  rendrePhotos(s, { sauver: sauverSemis, dates: true }).catch(() => { $('#photos').innerHTML = '<p class="petit">Les photos ne sont pas disponibles sur cet appareil.</p>'; });
+}
+
+function vueEditionSemis(id) {
+  const existant = id ? semis.find(x => x.id === id) : null;
+  const v = $('#view');
+  if (id && !existant) { v.innerHTML = `${entete('Semis introuvable')}<p class="vide">Ce semis n’existe plus.</p>`; return; }
+  const s = existant ? { ...existant } : { dates: [auj()] };
+  const genres = [...new Set([...GENRES_PRINCIPAUX, ...plantes.map(p => p.genre), ...semis.map(x => x.genre)].filter(Boolean))].sort(coll.compare);
+  const fournisseurs = [...new Set([...plantes, ...semis].map(x => x.fournisseur).filter(Boolean))].sort(coll.compare);
+  const ligneDate = val => `<div class="ligne-date"><input type="date" name="date" value="${esc(val)}" aria-label="Date de semis">
+    <button type="button" class="retirer" aria-label="Retirer cette date"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`;
+  v.innerHTML = `
+    ${entete(existant ? 'Modifier' : 'Nouveau semis', '<button class="lien-btn fort" type="submit" form="form-semis">Enregistrer</button>',
+      '<button class="lien-btn" type="button" id="annuler">Annuler</button>')}
+    <form class="edition" id="form-semis" novalidate>
+      <fieldset><legend>Graines</legend>
+        <label class="f" for="s-genre"><span>Genre</span><input id="s-genre" name="genre" value="${esc(s.genre || '')}" list="l-s-genre" autocomplete="off" autocapitalize="off">
+          <datalist id="l-s-genre">${genres.map(g => `<option value="${esc(g)}">`).join('')}</datalist></label>
+        <label class="f" for="s-nom"><span>Nom <b>*</b></span><input id="s-nom" name="nom" value="${esc(s.nom || '')}" required autocomplete="off" autocapitalize="off">
+          <div class="aide">Sans le genre, par exemple : filiformis ‘Red’</div><div class="erreur cache" id="err-s-nom">Le nom est obligatoire.</div></label>
+        <label class="f" for="s-code"><span>Code</span><input id="s-code" name="code" value="${esc(s.code || '')}" autocomplete="off" autocapitalize="characters">
+          <div class="aide">Votre repère : étiquette du pot, numéro de lot…</div></label>
+      </fieldset>
+      <fieldset><legend>Dates de semis</legend>
+        <div id="dates">${(datesDe(s).length ? datesDe(s) : ['']).map(ligneDate).join('')}</div>
+        <button type="button" class="lien-btn" id="plus-date">+ Ajouter une date</button>
+      </fieldset>
+      <fieldset><legend>Origine</legend>
+        <label class="f" for="s-fournisseur"><span>Fournisseur</span><input id="s-fournisseur" name="fournisseur" value="${esc(s.fournisseur || '')}" list="l-s-fourn" autocomplete="off">
+          <datalist id="l-s-fourn">${fournisseurs.map(g => `<option value="${esc(g)}">`).join('')}</datalist></label>
+        <label class="f" for="s-notes"><span>Notes</span><textarea id="s-notes" name="notes" rows="3">${esc(s.notes || '')}</textarea></label>
+      </fieldset>
+      <div class="actions">
+        <button class="bouton" type="submit">Enregistrer</button>
+        ${existant ? '<button class="bouton danger" type="button" id="supprimer">Supprimer ce semis</button>' : ''}
+      </div>
+    </form>`;
+  const form = $('#form-semis');
+  formModifie = false;
+  form.addEventListener('input', () => { formModifie = true; });
+  form.addEventListener('change', () => { formModifie = true; });
+  const brancherRetirer = () => form.querySelectorAll('.retirer').forEach(b => { b.onclick = () => { b.parentElement.remove(); formModifie = true; }; });
+  brancherRetirer();
+  $('#plus-date').addEventListener('click', () => {
+    $('#dates').insertAdjacentHTML('beforeend', ligneDate(auj()));
+    brancherRetirer();
+    formModifie = true;
+    $('#dates').lastElementChild.querySelector('input').focus();
+  });
+  $('#annuler').addEventListener('click', () => {
+    if (formModifie && !confirm(existant ? 'Abandonner les modifications de ce semis ?' : 'Abandonner ce nouveau semis ?')) return;
+    formModifie = false;
+    retour(existant ? `#/semis/${encodeURIComponent(existant.id)}` : '#/semis');
+  });
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const val = k => (form.elements[k].value || '').trim();
+    if (!val('nom')) { $('#err-s-nom').classList.remove('cache'); $('#s-nom').focus(); return; }
+    const donnees = { ...s };
+    for (const k of ['genre', 'nom', 'code', 'fournisseur', 'notes']) { if (val(k)) donnees[k] = val(k); else delete donnees[k]; }
+    donnees.dates = datesDe({ dates: [...form.querySelectorAll('input[name="date"]')].map(i => i.value) });
+    if (existant) semis[semis.indexOf(existant)] = donnees;
+    else { donnees.id = nouvelIdSemis(); semis.push(donnees); }
+    formModifie = false;
+    sauverSemis();
+    toast(existant ? 'Semis enregistré' : 'Semis ajouté');
+    location.replace(`#/semis/${encodeURIComponent(donnees.id)}`);
+  });
+  const sup = $('#supprimer');
+  if (sup) sup.addEventListener('click', () => {
+    if (!sup.dataset.confirme) {
+      sup.dataset.confirme = '1';
+      sup.textContent = 'Toucher encore pour confirmer la suppression';
+      sup.classList.remove('danger');
+      setTimeout(() => { if (sup.isConnected) { delete sup.dataset.confirme; sup.textContent = 'Supprimer ce semis'; sup.classList.add('danger'); } }, 4000);
+      return;
+    }
+    const pos = semis.indexOf(existant);
+    semis = semis.filter(x => x !== existant);
+    formModifie = false;
+    sauverSemis();
+    toast(`${nomComplet(existant)} supprimé`, { label: 'Annuler', fn: () => {
+      semis.splice(pos, 0, existant);
+      sauverSemis();
+      toast('Semis restauré');
+      location.hash = `#/semis/${encodeURIComponent(existant.id)}`;
+    } });
+    location.replace('#/semis');
+  });
 }
 
 /* ---------- Vue : fiche plante ---------- */
@@ -912,21 +1158,21 @@ function vueReglages() {
   const v = $('#view');
   const dateExport = meta.export ? new Date(meta.export).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : null;
   v.innerHTML = `
-    <div class="fiche-tete"><h1>Sauvegarde</h1><p class="capitales">export et import CSV</p></div>
+    <div class="fiche-tete"><h1>Sauvegarde</h1><p class="capitales">export et import</p></div>
     ${separateur}
     <div class="reglages">
-      <p>Vos ${plantes.length} plantes sont enregistrées uniquement sur ce téléphone. Exportez régulièrement (un zip si vous avez des photos, sinon un CSV) et rangez le fichier dans l’app Fichiers (iCloud Drive) : c’est votre seule sauvegarde.</p>
+      <p>Vos ${plantes.length} plantes et ${semis.length} semis sont enregistrés uniquement sur ce téléphone. Exportez régulièrement (un zip dès qu’il y a des semis ou des photos, sinon un CSV) et rangez le fichier dans l’app Fichiers (iCloud Drive) : c’est votre seule sauvegarde.</p>
       <p class="petit">${dateExport ? `Dernier export : ${dateExport}.` : 'Aucun export pour l’instant.'}${rappelSauvegarde() ? ' Des modifications ne sont pas encore sauvegardées.' : ''}</p>
-      <div class="actions"><button class="bouton" id="exporter" type="button">Exporter la collection</button></div>
+      <div class="actions"><button class="bouton" id="exporter" type="button">Exporter la collection et les semis</button></div>
 
       <section class="section"><h2>Importer un fichier</h2>
-        <p>Choisissez un fichier au format de l’export : le zip (collection et photos) ou un CSV seul. Vous pourrez ensuite l’ajouter à la collection ou remplacer toute la collection.</p>
+        <p>Choisissez un fichier au format de l’export : le zip (collection, semis et photos) ou un CSV seul. Vous pourrez ensuite l’ajouter à vos données ou les remplacer.</p>
         <label class="bouton secondaire" for="fichier">Choisir un fichier (CSV ou zip)</label>
         <input id="fichier" type="file" accept=".csv,.zip,text/csv,text/plain,application/zip" class="cache">
         <div id="import-resume"></div>
       </section>
 
-      ${localStorage.getItem(CLE_AVANT_IMPORT) ? `<p><button class="bouton secondaire" type="button" id="defaire-import">Revenir à la collection d’avant le dernier import</button></p>` : ''}
+      ${localStorage.getItem(CLE_AVANT_IMPORT) ? `<p><button class="bouton secondaire" type="button" id="defaire-import">Revenir aux données d’avant le dernier import</button></p>` : ''}
 
       <section class="section"><h2>À propos</h2>
         <p class="petit">La Belle Carnivore, version ${VERSION}. Collection importée le ${esc(meta.importe ? meta.importe.split('-').reverse().join('/') : '—')}.
@@ -938,112 +1184,184 @@ function vueReglages() {
   const defaire = $('#defaire-import');
   if (defaire) defaire.addEventListener('click', () => {
     if (!confirm('Remplacer la collection actuelle par celle d’avant le dernier import ?')) return;
-    annulerImport(JSON.parse(localStorage.getItem(CLE_AVANT_IMPORT)), meta.importe);
+    annulerImport(JSON.parse(localStorage.getItem(CLE_AVANT_IMPORT)), meta.importe, JSON.parse(localStorage.getItem(CLE_SEMIS_AVANT_IMPORT) || 'null'));
   });
   $('#fichier').addEventListener('change', async e => {
     const f = e.target.files[0];
     if (!f) return;
-    let lignes, entrees = null;
-    try {
-      const tete = new Uint8Array(await f.slice(0, 4).arrayBuffer());
-      if (tete[0] === 0x50 && tete[1] === 0x4b) {
-        entrees = await lireZip(f);
-        const csv = [...entrees.keys()].find(n => /\.csv$/i.test(n));
-        if (!csv) throw new Error('aucun fichier CSV dans le zip');
-        lignes = lireCSV(new TextDecoder().decode(await entrees.get(csv)()));
-      } else lignes = lireCSV(await f.text());
-    } catch (err) { $('#import-resume').innerHTML = `<p class="alerte">Fichier illisible : ${esc(err.message)}</p>`; return; }
-    const res = csvVersPlantes(lignes);
-    if (res.erreur) { $('#import-resume').innerHTML = `<p class="alerte">${esc(res.erreur)}</p>`; return; }
-    $('#import-resume').innerHTML = `<div class="encart"><p><strong>${esc(f.name)}</strong> : ${res.plantes.length} plante${res.plantes.length > 1 ? 's' : ''} trouvée${res.plantes.length > 1 ? 's' : ''}${res.ignorees ? `, ${res.ignorees} ligne${res.ignorees > 1 ? 's' : ''} sans nom ignorée${res.ignorees > 1 ? 's' : ''}` : ''}.</p>
-      ${(() => {
-        const nbPhotos = res.plantes.reduce((n, p) => n + photosDe(p).filter(x => !entrees || entrees.has(x)).length, 0);
-        return nbPhotos ? `<p class="petit" style="margin:2px 0 0">${nbPhotos} photo${nbPhotos > 1 ? 's' : ''} jointe${nbPhotos > 1 ? 's' : ''}.</p>` : '';
-      })()}
-      ${(() => {
-        const ids = new Set(plantes.map(p => p.id));
-        const maj = res.plantes.filter(p => !p._idGenere && ids.has(p.id)).length;
-        const nouv = res.plantes.length - maj;
-        const detail = [nouv ? `${nouv} nouvelle${nouv > 1 ? 's' : ''}` : '', maj ? `${maj} mise${maj > 1 ? 's' : ''} à jour` : ''].filter(Boolean).join(', ');
-        return `<p class="petit" style="margin:2px 0 0">Si vous l’ajoutez : ${detail}.</p><div class="actions" style="margin:12px 0 4px">
-          <button class="bouton" id="ajouter-import" type="button">Ajouter à la collection</button>
-          <button class="bouton danger" id="confirmer-import" type="button">Remplacer les ${plantes.length} plantes actuelles</button></div>
-          <p class="petit">Ajouter : une plante dont l’identifiant (P001…) existe déjà est mise à jour, les autres sont ajoutées. Rien n’est supprimé.</p>`;
-      })()}</div>`;
-    const appliquer = async (nouvelles, message) => {
-      document.querySelectorAll('#import-resume button').forEach(b => { b.disabled = true; });
-      for (const p of res.plantes) await resoudrePhotos(p, entrees);
-      const avant = plantes, importeAvant = meta.importe;
-      try { localStorage.setItem(CLE_AVANT_IMPORT, JSON.stringify(avant)); } catch (err) { /* place insuffisante : l'annulation immédiate reste possible */ }
-      plantes = nouvelles.map(({ _idGenere, ...p }) => p);
+    const zone = $('#import-resume');
+    let lu;
+    try { lu = await lireFichierImport(f); } catch (err) { zone.innerHTML = `<p class="alerte">Fichier illisible : ${esc(err.message)}</p>`; return; }
+    if (lu.erreur) { zone.innerHTML = `<p class="alerte">${esc(lu.erreur)}</p>`; return; }
+    const pl = lu.plantes || [], se = lu.semis || [];
+    const graines = pl.filter(p => p.forme === 'graines').length;
+    const nbPl = pl.length - graines, nbSe = se.length + graines;
+    const nbPhotos = [...pl, ...se].reduce((n, p) => n + photosDe(p).length, 0);
+    const pluriel = (n, un, plusieurs) => `${n} ${n > 1 ? plusieurs : un}`;
+    const contenu = [nbPl ? pluriel(nbPl, 'plante', 'plantes') : '', nbSe ? pluriel(nbSe, 'semis', 'semis') : '', nbPhotos ? pluriel(nbPhotos, 'photo', 'photos') : ''].filter(Boolean).join(', ');
+    const remplace = [lu.plantes ? `les ${plantes.length} plantes` : '', lu.semis ? `les ${semis.length} semis` : ''].filter(Boolean).join(' et ');
+    zone.innerHTML = `<div class="encart"><p><strong>${esc(f.name)}</strong> : ${contenu || 'rien à importer'}.${lu.ignorees ? ` ${pluriel(lu.ignorees, 'ligne sans nom ignorée', 'lignes sans nom ignorées')}.` : ''}</p>
+      ${graines ? `<p class="petit" style="margin:2px 0 0">Les ${pluriel(graines, 'lot', 'lots')} de graines iront dans Semis.</p>` : ''}
+      <div class="actions" style="margin:12px 0 4px">
+        <button class="bouton" id="ajouter-import" type="button">Ajouter à mes données</button>
+        <button class="bouton danger" id="confirmer-import" type="button">Remplacer ${remplace || 'mes données'}</button></div>
+      <p class="petit">Ajouter : une fiche dont l’identifiant (P001…, S001…) existe déjà est mise à jour, les autres sont ajoutées. Rien n’est supprimé.</p></div>`;
+    const appliquer = async remplacer => {
+      zone.querySelectorAll('button').forEach(b => { b.disabled = true; });
+      for (const p of pl) await resoudrePhotos(p, lu.entrees);
+      for (const s of se) await resoudrePhotos(s, lu.entrees);
+      const avant = plantes, semisAvant = semis, importeAvant = meta.importe;
+      try {
+        localStorage.setItem(CLE_AVANT_IMPORT, JSON.stringify(avant));
+        localStorage.setItem(CLE_SEMIS_AVANT_IMPORT, JSON.stringify(semisAvant));
+      } catch (err) { /* place insuffisante : l'annulation immédiate reste possible */ }
+      let nouvPl, nouvSe, bilan;
+      if (remplacer) {
+        nouvPl = lu.plantes ? pl : plantes;
+        nouvSe = lu.semis ? se : semis;
+        bilan = 'Import terminé';
+      } else {
+        const a = fusionner(plantes, pl, 'P'), b = fusionner(semis, se, 'S');
+        nouvPl = a.liste; nouvSe = b.liste;
+        const ajout = a.ajout + b.ajout, maj = a.maj + b.maj;
+        bilan = [ajout ? `${ajout} ajouté${ajout > 1 ? 's' : ''}` : '', maj ? `${maj} mis à jour` : ''].filter(Boolean).join(', ') || 'Rien à importer';
+      }
+      const mig = integrerGraines(nouvPl, nouvSe);
+      plantes = mig.plantes.map(({ _idGenere, ...p }) => p);
+      semis = mig.semis.map(({ _idGenere, ...p }) => p);
       meta.importe = auj();
-      sauver();
-      toast(message, { label: 'Annuler', fn: () => annulerImport(avant, importeAvant) });
+      sauver(); sauverSemis();
+      toast(bilan, { label: 'Annuler', fn: () => annulerImport(avant, importeAvant, semisAvant) });
       location.hash = '#/';
     };
-    $('#confirmer-import').addEventListener('click', () => appliquer(res.plantes, `${res.plantes.length} plantes importées`));
-    $('#ajouter-import').addEventListener('click', () => {
-      const fusion = plantes.slice();
-      let ajout = 0, maj = 0;
-      for (const p of res.plantes) {
-        const i = p._idGenere ? -1 : fusion.findIndex(x => x.id === p.id);
-        if (i >= 0) { if (!photosDe(p).length && photosDe(fusion[i]).length) p.photos = photosDe(fusion[i]); fusion[i] = p; maj++; continue; }
-        if (p._idGenere || fusion.some(x => x.id === p.id)) {
-          let max = 0;
-          fusion.forEach(x => { const m = /^P(\d+)$/.exec(x.id || ''); if (m) max = Math.max(max, +m[1]); });
-          p.id = 'P' + String(max + 1).padStart(3, '0');
-        }
-        fusion.push(p); ajout++;
-      }
-      appliquer(fusion, [ajout ? `${ajout} plante${ajout > 1 ? 's' : ''} ajoutée${ajout > 1 ? 's' : ''}` : '', maj ? `${maj} mise${maj > 1 ? 's' : ''} à jour` : ''].filter(Boolean).join(', ') || 'Rien à importer');
-    });
+    $('#confirmer-import').addEventListener('click', () => appliquer(true));
+    $('#ajouter-import').addEventListener('click', () => appliquer(false));
   });
 }
 
-/* Rattache les photos d'une plante importée : prises dans le zip, ou déjà présentes sur le téléphone */
-async function resoudrePhotos(p, entrees) {
-  const ids = [];
-  for (const nom of photosDe(p)) {
-    const base = nom.replace(/^.*\//, '').replace(/\.jpe?g$/i, '');
-    try {
-      if (await lirePhoto(base)) { ids.push(base); continue; }
-      if (entrees && entrees.has(nom)) {
-        const id = nouvelIdPhoto();
-        await enregistrerPhoto(id, new Blob([await entrees.get(nom)()], { type: 'image/jpeg' }));
-        ids.push(id);
-      }
-    } catch (e) { /* photo illisible : ignorée */ }
+/* Fusion « Ajouter » : même identifiant = mise à jour (les photos existantes restent si le fichier n'en a pas), sinon ajout */
+function fusionner(actuelle, importee, prefixe) {
+  const liste = actuelle.slice();
+  let ajout = 0, maj = 0;
+  const prochain = () => {
+    let max = 0;
+    liste.forEach(x => { const m = new RegExp(`^${prefixe}(\\d+)$`).exec(x.id || ''); if (m) max = Math.max(max, +m[1]); });
+    return prefixe + String(max + 1).padStart(3, '0');
+  };
+  for (const p of importee) {
+    const i = p._idGenere ? -1 : liste.findIndex(x => x.id === p.id);
+    if (i >= 0) {
+      if (!photosDe(p).length && photosDe(liste[i]).length) { p.photos = photosDe(liste[i]); if (liste[i].datesPhotos) p.datesPhotos = liste[i].datesPhotos; }
+      if (p.forme === 'graines') { liste.push(p); continue; } // ira dans Semis
+      liste[i] = p; maj++; continue;
+    }
+    if (p._idGenere || liste.some(x => x.id === p.id)) p.id = prochain();
+    liste.push(p); if (p.forme !== 'graines') ajout++;
   }
-  if (ids.length) p.photos = ids; else delete p.photos;
+  return { liste, ajout, maj };
 }
 
-function annulerImport(avant, importeAvant) {
+/* Lit un zip (collection.csv, semis.csv, photos/) ou un CSV seul */
+async function lireFichierImport(f) {
+  const tete = new Uint8Array(await f.slice(0, 4).arrayBuffer());
+  let entrees = null, texteCollection = null, texteSemis = null;
+  if (tete[0] === 0x50 && tete[1] === 0x4b) {
+    entrees = await lireZip(f);
+    const noms = [...entrees.keys()];
+    const nSemis = noms.find(n => /(^|\/)semis\.csv$/i.test(n));
+    const nColl = noms.find(n => /\.csv$/i.test(n) && n !== nSemis);
+    if (!nSemis && !nColl) throw new Error('aucun fichier CSV dans le zip');
+    if (nColl) texteCollection = new TextDecoder().decode(await entrees.get(nColl)());
+    if (nSemis) texteSemis = new TextDecoder().decode(await entrees.get(nSemis)());
+  } else {
+    const t = await f.text();
+    const entetes = (lireCSV(t)[0] || []).map(h => h.trim().toLowerCase());
+    if (entetes.includes('dates') || entetes.includes('code')) texteSemis = t; else texteCollection = t;
+  }
+  const res = { entrees, ignorees: 0 };
+  if (texteCollection !== null) {
+    const r = csvVersPlantes(lireCSV(texteCollection));
+    if (r.erreur && texteSemis === null) return r;
+    if (!r.erreur) { res.plantes = r.plantes; res.ignorees += r.ignorees; }
+  }
+  if (texteSemis !== null) {
+    const r = csvVersFiches(lireCSV(texteSemis), COLONNES_SEMIS, 'S');
+    if (r.erreur && !res.plantes) return r;
+    if (!r.erreur) {
+      r.plantes.forEach(s => {
+        s.dates = datesDe(s);
+        // photos : « photos/xxx.jpg@2026-09-29 » -> nom de fichier + date
+        const d = {};
+        s.photos = photosDe(s).map(x => { const [nom, date] = x.split('@'); if (date) d[nom] = date; return nom; });
+        if (!s.photos.length) delete s.photos;
+        s._datesNoms = d;
+      });
+      res.semis = r.plantes; res.ignorees += r.ignorees;
+    }
+  }
+  if (!res.plantes && !res.semis) return { erreur: 'Aucune fiche avec un nom dans ce fichier.' };
+  return res;
+}
+
+/* Rattache les photos importées : prises dans le zip, ou déjà présentes sur le téléphone */
+async function resoudrePhotos(p, entrees) {
+  const ids = [], dates = {};
+  for (const nom of photosDe(p)) {
+    const base = nom.replace(/^.*\//, '').replace(/\.jpe?g$/i, '');
+    let id = null;
+    try {
+      if (await lirePhoto(base)) id = base;
+      else if (entrees && entrees.has(nom)) {
+        id = nouvelIdPhoto();
+        await enregistrerPhoto(id, new Blob([await entrees.get(nom)()], { type: 'image/jpeg' }));
+      }
+    } catch (e) { /* photo illisible : ignorée */ }
+    if (id) { ids.push(id); if (p._datesNoms && p._datesNoms[nom]) dates[id] = p._datesNoms[nom]; }
+  }
+  delete p._datesNoms;
+  if (ids.length) p.photos = ids; else delete p.photos;
+  if (Object.keys(dates).length) p.datesPhotos = dates;
+}
+
+function annulerImport(avant, importeAvant, semisAvant) {
   plantes = avant;
+  if (semisAvant) semis = semisAvant;
   meta.importe = importeAvant;
-  sauver();
+  sauver(); sauverSemis();
   localStorage.removeItem(CLE_AVANT_IMPORT);
-  toast(`Collection d’avant l’import restaurée (${plantes.length} plantes)`);
+  localStorage.removeItem(CLE_SEMIS_AVANT_IMPORT);
+  toast(`Données d’avant l’import restaurées (${plantes.length} plantes, ${semis.length} semis)`);
   if (location.hash === '#/' || location.hash === '') route(); else location.hash = '#/';
 }
 
 /* ---------- CSV ---------- */
+const champCSV = v => {
+  const s = String(v ?? '');
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+};
 function versCSV() {
-  const q = v => {
-    const s = String(v ?? '');
-    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-  };
   const lignes = [COLONNES_CSV.join(',')];
   const tri = [...plantes].sort((a, b) => coll.compare(a.id || '', b.id || ''));
-  for (const p of tri) lignes.push(COLONNES_CSV.map(k => q(k === 'photos' ? photosDe(p).map(id => `photos/${id}.jpg`).join('|') : p[k])).join(','));
+  for (const p of tri) lignes.push(COLONNES_CSV.map(k => champCSV(k === 'photos' ? photosDe(p).map(id => `photos/${id}.jpg`).join('|') : p[k])).join(','));
+  return '﻿' + lignes.join('\r\n') + '\r\n';
+}
+function versCSVSemis() {
+  const lignes = [COLONNES_SEMIS.join(',')];
+  const tri = [...semis].sort((a, b) => coll.compare(a.id || '', b.id || ''));
+  for (const s of tri) lignes.push(COLONNES_SEMIS.map(k => champCSV(
+    k === 'photos' ? photosDe(s).map(id => `photos/${id}.jpg${(s.datesPhotos || {})[id] ? '@' + s.datesPhotos[id] : ''}`).join('|')
+      : k === 'dates' ? datesDe(s).join('|') : s[k])).join(','));
   return '﻿' + lignes.join('\r\n') + '\r\n';
 }
 
 async function exporter() {
-  const ids = plantes.flatMap(photosDe);
+  const ids = [...plantes, ...semis].flatMap(photosDe);
   let nom = `la-belle-carnivore-${auj()}.csv`, contenu = versCSV(), type = 'text/csv';
-  if (ids.length) {
-    toast('Préparation de l’export avec les photos…');
-    const fichiers = [{ nom: 'collection.csv', donnees: new TextEncoder().encode(contenu) }];
+  if (ids.length || semis.length) {
+    if (ids.length) toast('Préparation de l’export avec les photos…');
+    const enc = new TextEncoder();
+    const fichiers = [{ nom: 'collection.csv', donnees: enc.encode(contenu) }];
+    if (semis.length) fichiers.push({ nom: 'semis.csv', donnees: enc.encode(versCSVSemis()) });
     for (const id of ids) {
       const b = await lirePhoto(id).catch(() => null);
       if (b) fichiers.push({ nom: `photos/${id}.jpg`, donnees: new Uint8Array(await b.arrayBuffer()) });
@@ -1095,12 +1413,13 @@ function lireCSV(texte) {
   return lignes.filter(l => l.some(x => x.trim() !== ''));
 }
 
-function csvVersPlantes(lignes) {
+function csvVersPlantes(lignes) { return csvVersFiches(lignes, COLONNES_CSV, 'P'); }
+function csvVersFiches(lignes, colonnes, prefixe) {
   if (lignes.length < 1) return { erreur: 'Le fichier est vide.' };
   const entetes = lignes[0].map(h => h.trim().toLowerCase());
   const iNom = entetes.indexOf('nom');
   if (iNom < 0) return { erreur: 'Colonne « nom » introuvable : ce fichier ne vient pas de l’app.' };
-  const connues = new Set(COLONNES_CSV);
+  const connues = new Set(colonnes);
   const res = []; let ignorees = 0; const ids = new Set();
   for (const l of lignes.slice(1)) {
     const p = {};
@@ -1110,12 +1429,13 @@ function csvVersPlantes(lignes) {
   }
   // identifiants manquants ou en double : on en génère
   let max = 0;
-  res.forEach(p => { const m = /^P(\d+)$/.exec(p.id || ''); if (m) max = Math.max(max, +m[1]); });
+  const motif = new RegExp(`^${prefixe}(\\d+)$`);
+  res.forEach(p => { const m = motif.exec(p.id || ''); if (m) max = Math.max(max, +m[1]); });
   res.forEach(p => {
-    if (!p.id || ids.has(p.id)) { p.id = 'P' + String(++max).padStart(3, '0'); p._idGenere = true; }
+    if (!p.id || ids.has(p.id)) { p.id = prefixe + String(++max).padStart(3, '0'); p._idGenere = true; }
     ids.add(p.id);
   });
-  if (!res.length) return { erreur: 'Aucune plante avec un nom dans ce fichier.' };
+  if (!res.length) return { erreur: 'Aucune fiche avec un nom dans ce fichier.' };
   return { plantes: res, ignorees };
 }
 
