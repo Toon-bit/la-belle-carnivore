@@ -1,7 +1,7 @@
 /* La Belle Carnivore — application de collection (web app hors connexion) */
 'use strict';
 
-const VERSION = '1.7.1';
+const VERSION = '1.7.4';
 const CLE_PLANTES = 'lbc.plantes.v1';
 const CLE_META = 'lbc.meta.v1';
 const CLE_AVANT_IMPORT = 'lbc.plantes.avant-import';
@@ -689,9 +689,8 @@ const icoSemis = '<svg viewBox="0 0 24 24"><path d="M4 14h16l-1.6 6.5H5.6z"/><pa
 function vueSemis() {
   const v = $('#view');
   v.innerHTML = `
-    <div class="fiche-tete"><h1>Semis</h1><p class="capitales">graines semées</p></div>
+    <div class="fiche-tete"><h1>Semis</h1><p class="capitales">${semis.length} semis</p></div>
     ${separateur}
-    <p class="compteur capitales" id="compteur"></p>
     <div class="outils"><div class="recherche">${loupe}<input type="search" id="q" placeholder="Rechercher un semis ou un code" value="${esc(ui.qs)}" autocomplete="off" enterkeyhint="search"></div></div>
     <div id="liste"></div>
     <a class="flottant" href="#/semis/nouveau" aria-label="Ajouter un semis"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></a>`;
@@ -699,7 +698,6 @@ function vueSemis() {
     const q = normTexte(ui.qs).trim();
     const l = semis.filter(s => !q || normTexte([nomComplet(s), s.code, s.fournisseur, s.notes].join(' ')).includes(q))
       .sort((a, b) => derniereDate(b).localeCompare(derniereDate(a)) || coll.compare(nomComplet(a), nomComplet(b)));
-    $('#compteur').textContent = `${semis.length} semis`;
     if (!l.length) {
       $('#liste').innerHTML = `<p class="vide">${semis.length ? 'Aucun semis ne correspond.' : 'Aucun semis pour l’instant. Touchez + pour en ajouter un.'}</p>`;
       return;
@@ -731,7 +729,7 @@ function vueFicheSemis(id) {
     ${entete('', `<a class="lien-btn fort" href="#/semis/${encodeURIComponent(s.id)}/modifier">Modifier</a>`)}
     <div class="fiche-tete">
       <h1>${nomHTML(s.genre, s.nom)}</h1>
-      <p class="capitales">${s.code ? `semis · code ${esc(s.code)}` : 'semis'}</p>
+      <p class="capitales">${s.code ? esc(s.code) : 'semis'}</p>
     </div>
     ${separateur}
     ${s.a_verifier ? `<p class="alerte"><strong>À vérifier :</strong> ${esc(s.a_verifier)}</p>` : ''}
