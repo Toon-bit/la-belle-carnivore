@@ -9,6 +9,7 @@ export class AffichageService {
   readonly ui: EtatAffichage = {
     q: '', genre: 'Tous', qs: '',
     r: { q: '', genre: 'Tous', possede: 'tous', auteur: '', periode: '', tri: 'nom' },
+    e: { q: '', espece: 'Toutes' },
     defilement: {},
   };
 }

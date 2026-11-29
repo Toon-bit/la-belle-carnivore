@@ -52,3 +52,22 @@ export interface ConseilGenre {
   origine?: string;
   emplacement?: string;
 }
+
+/** Une espèce de Sarracenia et ses sous-espèces, variétés et formes (data/especes.json) */
+export interface EspeceSarracenia {
+  /** Nom de l'espèce, en minuscules (ex. « flava ») */
+  espece: string;
+  /** Note générale (hybrides les plus connus…), parfois vide */
+  note: string;
+  /** Lien vers une page de la source pour en savoir plus (facultatif) */
+  lien?: string;
+  /** Sous-espèces (ssp.), variétés (var.) et formes (f.) */
+  taxons: { nom: string; description: string }[];
+}
+
+/** Contenu de data/especes.json : la source citée et les espèces */
+export interface FichierEspeces {
+  /** Adresse du site d'où viennent les descriptions */
+  source: string;
+  especes: EspeceSarracenia[];
+}

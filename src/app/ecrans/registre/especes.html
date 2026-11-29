@@ -1,0 +1,22 @@
+<!-- Registre → Espèces de Sarracenia (voir especes.ts) -->
+    <nav lbc-sous-menu-registre actif="especes"></nav>
+    <div class="fiche-tete"><h1>Espèces de Sarracenia</h1><p class="capitales">sous-espèces, variétés et formes</p></div>
+    <div lbc-separateur></div>
+@if (erreur()) {
+    <p class="alerte">Impossible de lire les espèces (data/especes.json) : {{ erreur() }}. Vérifiez que le fichier est bien présent dans le dossier data.</p>
+} @else if (!especes.donnees()) {
+    <p class="vide">Chargement des espèces…</p>
+} @else {
+    <div class="outils">
+      <div class="recherche"><svg lbc-loupe></svg><input type="search" id="q" placeholder="Rechercher une variété ou une couleur" [value]="q()" (input)="chercher($event)" autocomplete="off" enterkeyhint="search"></div>
+      <div class="puces" role="group" aria-label="Filtrer par espèce" lbcPuces>
+        @for (f of filtres(); track f) {<button class="puce" [attr.aria-pressed]="choix() === f" (click)="filtrer(f)">@if (f === 'Toutes') {Toutes}@else{<i>{{ f }}</i>}</button>}
+      </div>
+    </div>
+    @for (x of liste(); track x.e.espece) {<section class="espece"><h3 class="groupe-titre"><i>Sarracenia {{ x.e.espece }}</i> <span class="compte" [attr.aria-label]="x.e.taxons.length + ' taxons'">{{ x.e.taxons.length }}</span></h3>
+      @if (x.e.note) {<p class="note-espece">{{ x.e.note }}@if (x.e.lien; as lien) { <a [href]="lien" target="_blank" rel="noopener">Voir la page</a>}</p>}
+      <dl class="champs">@for (l of x.lignes; track l.label) {<div lbc-champ [ligne]="l"></div>}</dl>
+      @if (x.miennes.length) {<p class="petit possede-espece"><span class="pastille oui">je l’ai</span> @for (p of x.miennes; track p.id; let dernier = $last) {<a [routerLink]="['/plante', p.id]"><lbc-nom [nom]="p.nom" /></a>@if (!dernier) { · }}</p>}
+    </section>}@empty {<p class="vide">Aucune espèce ne correspond.</p>}
+    <p class="note-legende">Descriptions d’après <a [href]="source()" target="_blank" rel="noopener">sarracenia.fr</a>.</p>
+}

@@ -12,6 +12,7 @@
      Fiche tourbière           #/tourbieres/ID             FicheTourbiere
      Ajouter / modifier        #/tourbieres/nouvelle, …/ID/modifier   EditionTourbiere
      Registre ICPS             #/registre                  ListeRegistre
+     Espèces de Sarracenia     #/registre/especes          Especes
      Fiche cultivar ICPS       #/registre/N                FicheCultivar
      Sauvegarde                #/reglages                  Sauvegarde
    Une adresse inconnue affiche la Collection. */
@@ -19,6 +20,7 @@ import { Routes } from '@angular/router';
 import { EditionPlante } from './ecrans/collection/edition-plante';
 import { FichePlante } from './ecrans/collection/fiche-plante';
 import { ListeCollection } from './ecrans/collection/liste-collection';
+import { Especes } from './ecrans/registre/especes';
 import { FicheCultivar } from './ecrans/registre/fiche-cultivar';
 import { ListeRegistre } from './ecrans/registre/liste-registre';
 import { Sauvegarde } from './ecrans/sauvegarde/sauvegarde';
@@ -44,6 +46,7 @@ export const routes: Routes = [
   { path: 'tourbieres/:id/modifier', component: EditionTourbiere },
   { path: 'tourbieres/:id', component: FicheTourbiere },
   { path: 'registre', component: ListeRegistre },
+  { path: 'registre/especes', component: Especes },
   { path: 'registre/:i', component: FicheCultivar },
   { path: 'reglages', component: Sauvegarde },
   { path: '**', component: ListeCollection },

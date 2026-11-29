@@ -4,6 +4,7 @@
 } @else if (!registre.registre()) {
   <p class="vide">Chargement du registre…</p>
 } @else {
+    <nav lbc-sous-menu-registre actif="icps"></nav>
     <div class="fiche-tete"><h1>Registre ICPS</h1><p class="capitales">cultivars enregistrés</p></div>
     <div lbc-separateur></div>
     <p class="compteur capitales" id="compteur">{{ liste().length }} cultivar{{ liste().length > 1 ? 's' : '' }} sur {{ reg().length }} · {{ nbPossedes() }} dans ma collection</p>
