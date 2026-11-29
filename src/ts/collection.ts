@@ -1,4 +1,4 @@
-/* collection.js — Onglet « Collection »
+/* collection.ts (compilé en js/collection.js) — Onglet « Collection »
    La liste des plantes, la fiche d'une plante et son formulaire
    Ajouter / Modifier.
 */
@@ -175,12 +175,12 @@ function valeursConnues(k) {
 
 // Formulaire d'une plante, construit à partir de SECTIONS.
 // « Annuler » demande confirmation si quelque chose a changé.
-async function vueEdition(id, depuisCultivar) {
+async function vueEdition(id: string | null, depuisCultivar?: string) {
   if (depuisCultivar !== undefined) await chargerRegistre().catch(() => {});
   const existante = id ? plantes.find(x => x.id === id) : null;
   const v = $('#view');
   if (id && !existante) { v.innerHTML = `${entete('Plante introuvable')}<p class="vide">Cette plante n’existe plus.</p>`; return; }
-  let p = existante ? { ...existante } : { categorie: 'carnivore', forme: 'plant' };
+  let p: Fiche = existante ? { ...existante } : { categorie: 'carnivore', forme: 'plant' };
   if (!existante && depuisCultivar !== undefined && registre && registre[+depuisCultivar]) {
     const e = registre[+depuisCultivar];
     Object.assign(p, { genre: e.genre, nom: e.cultivar, icps_statut: 'enregistré', icps_nom: `${e.genre} ${e.cultivar}`,
@@ -236,7 +236,7 @@ async function vueEdition(id, depuisCultivar) {
   });
   form.addEventListener('submit', e => {
     e.preventDefault();
-    const donnees = {};
+    const donnees: Fiche = {};
     for (const c of CHAMPS) {
       const val = (form.elements[c.k].value || '').trim();
       if (val) donnees[c.k] = val;

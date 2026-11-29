@@ -1,4 +1,4 @@
-/* navigation.js — Passage d'un écran à l'autre
+/* navigation.ts (compilé en js/navigation.js) — Passage d'un écran à l'autre
    route() lit l'adresse après le « # » et appelle l'écran demandé ;
    entete() dessine la barre du haut avec le bouton « ‹ Retour ».
 */

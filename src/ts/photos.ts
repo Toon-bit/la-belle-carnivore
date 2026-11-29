@@ -1,4 +1,4 @@
-/* photos.js — Photos (plantes, semis, tourbières)
+/* photos.ts (compilé en js/photos.js) — Photos (plantes, semis, tourbières)
    Stockage dans IndexedDB, réduction à 1600 px, miniatures,
    bandeau de photos d'une fiche et visionneuse plein écran.
 */
@@ -7,10 +7,10 @@
 /* ---------- Photos (IndexedDB : trop lourdes pour le localStorage) ---------- */
 /* Chaque plante garde la liste de ses photos dans p.photos (identifiants) ;
    les images elles-mêmes sont dans la base « lbc-photos ». */
-let basePhotos = null;
+let basePhotos: Promise<IDBDatabase> | null = null;
 // Ouvre (ou crée) la base de photos « lbc-photos » du navigateur.
 function ouvrirPhotos() {
-  if (!basePhotos) basePhotos = new Promise((ok, ko) => {
+  if (!basePhotos) basePhotos = new Promise<IDBDatabase>((ok, ko) => {
     const r = indexedDB.open('lbc-photos', 1);
     r.onupgradeneeded = () => r.result.createObjectStore('photos');
     r.onsuccess = () => ok(r.result);
@@ -19,34 +19,34 @@ function ouvrirPhotos() {
   return basePhotos;
 }
 // Lit, écrit ou efface une photo dans la base.
-async function opPhotos(mode, fn) {
+async function opPhotos<T = any>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest | void): Promise<T> {
   const db = await ouvrirPhotos();
-  return new Promise((ok, ko) => {
+  return new Promise<T>((ok, ko) => {
     const tx = db.transaction('photos', mode);
     const req = fn(tx.objectStore('photos'));
-    tx.oncomplete = () => ok(req && req.result);
+    tx.oncomplete = () => ok(req ? req.result : undefined);
     tx.onerror = () => ko(tx.error);
   });
 }
-const lirePhoto = id => opPhotos('readonly', s => s.get(id));
-const ecrirePhoto = (id, blob) => opPhotos('readwrite', s => s.put(blob, id));
-const effacerPhoto = id => opPhotos('readwrite', s => s.delete(id));
-const clesPhotos = () => opPhotos('readonly', s => s.getAllKeys());
+const lirePhoto = (id: string) => opPhotos<Blob | undefined>('readonly', s => s.get(id));
+const ecrirePhoto = (id: string, blob: Blob) => opPhotos('readwrite', s => s.put(blob, id));
+const effacerPhoto = (id: string) => opPhotos('readwrite', s => s.delete(id));
+const clesPhotos = () => opPhotos<string[]>('readonly', s => s.getAllKeys());
 // Identifiant unique d'une nouvelle photo (ex. « phm1x2y3abcd »).
 const nouvelIdPhoto = () => 'ph' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 // Liste des identifiants de photos d'une fiche (plante, semis ou tourbière).
-const photosDe = p => Array.isArray(p.photos) ? p.photos : (p.photos ? String(p.photos).split('|').filter(Boolean) : []);
+const photosDe = (p: Fiche): string[] => Array.isArray(p.photos) ? p.photos : (p.photos ? String(p.photos).split('|').filter(Boolean) : []);
 
 /* Réduit la photo (1600 px de côté au plus, JPEG) pour ménager la place sur le téléphone */
 async function reduirePhoto(fichier, max = 1600, qualite = 0.82) {
   const url = URL.createObjectURL(fichier);
   try {
-    const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ko(new Error('image illisible')); i.src = url; });
+    const img = await new Promise<HTMLImageElement>((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ko(new Error('image illisible')); i.src = url; });
     const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
     const c = document.createElement('canvas');
     c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-    return await new Promise(ok => c.toBlob(ok, 'image/jpeg', qualite));
+    return await new Promise<Blob>(ok => c.toBlob(ok, 'image/jpeg', qualite));
   } finally { URL.revokeObjectURL(url); }
 }
 
@@ -60,7 +60,7 @@ async function nettoyerPhotos() {
 }
 
 // Adresses temporaires des photos affichées, libérées en changeant d'écran.
-let urlsPhotos = [];
+let urlsPhotos: string[] = [];
 function libererUrls() { urlsPhotos.forEach(u => URL.revokeObjectURL(u)); urlsPhotos = []; }
 // Adresse affichable d'une photo en grand.
 async function urlPhoto(id) {
@@ -106,7 +106,7 @@ const icoAppareil = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3
 /* opts.sauver : fonction d'enregistrement (plantes ou semis) ; opts.dates : photos datées, dans l'ordre chronologique */
 // Bandeau de photos d'une fiche (plante ou semis) avec le bouton « Ajouter une photo ».
 // Chaque nouvelle photo reçoit automatiquement sa date de prise de vue.
-async function rendrePhotos(p, opts = {}) {
+async function rendrePhotos(p: Fiche, opts: OptionsPhotos = {}) {
   const zone = $('#photos');
   if (!zone) return;
   const enreg = opts.sauver || sauver;
@@ -147,12 +147,12 @@ async function rendrePhotos(p, opts = {}) {
 
 // Photo en plein écran : date en haut, glisser pour passer à la suivante,
 // boutons « Supprimer » et « Définir comme principale » (la miniature de la liste).
-function visionneuse(p, depart, urls, opts = {}) {
+function visionneuse(p: Fiche, depart: number, urls: string[], opts: OptionsPhotos = {}) {
   const enreg = opts.sauver || sauver;
   const dateDe = id => (p.datesPhotos || {})[id] || '';
   const rerendre = opts.rendre || (() => rendrePhotos(p, opts));
   const ids = photosDe(p);
-  const v = document.createElement('div');
+  const v: any = document.createElement('div');
   v.className = 'visionneuse';
   v.setAttribute('role', 'dialog');
   v.setAttribute('aria-label', opts.dates ? 'Photos du semis' : 'Photos de la plante');

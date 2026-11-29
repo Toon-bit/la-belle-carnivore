@@ -1,4 +1,4 @@
-/* semis.js — Onglet « Semis »
+/* semis.ts (compilé en js/semis.js) — Onglet « Semis »
    Liste des semis, fiche d'un semis, formulaire Nouveau / Modifier.
 */
 'use strict';
@@ -12,7 +12,7 @@ const CLE_SEMIS_AVANT_IMPORT = 'lbc.semis.avant-import';
 const COLONNES_SEMIS = ['id', 'genre', 'nom', 'code', 'dates', 'groupe', 'fournisseur', 'canal', 'date_acquisition', 'url', 'titre_fiche',
   'notes', 'infos_completees', 'a_verifier', 'categorie', 'icps_statut', 'icps_nom', 'icps_obtenteur', 'icps_annee', 'icps_remarque',
   'origine_geo', 'temperature', 'exposition', 'arrosage', 'substrat', 'emplacement', 'rusticite_c', 'prix_eur', 'id_plante', 'photos'];
-let semis = [];
+let semis: Fiche[] = [];
 
 // Enregistre la liste des semis dans le localStorage.
 function sauverSemis() {
@@ -25,7 +25,7 @@ function sauverSemis() {
   }
 }
 // Dates de semis d'un semis, sans doublon et dans l'ordre.
-const datesDe = s => [...new Set((Array.isArray(s.dates) ? s.dates : String(s.dates || '').split('|')).map(d => String(d).trim()).filter(Boolean))].sort();
+const datesDe = (s: Fiche): string[] => [...new Set((Array.isArray(s.dates) ? s.dates : String(s.dates || '').split('|')).map(d => String(d).trim()).filter(Boolean))].sort();
 const derniereDate = s => datesDe(s).slice(-1)[0] || '';
 // Prochain identifiant libre : S001, S002…
 function nouvelIdSemis(liste = semis) {
@@ -139,7 +139,7 @@ function vueEditionSemis(id) {
   const existant = id ? semis.find(x => x.id === id) : null;
   const v = $('#view');
   if (id && !existant) { v.innerHTML = `${entete('Semis introuvable')}<p class="vide">Ce semis n’existe plus.</p>`; return; }
-  const s = existant ? { ...existant } : { dates: [auj()] };
+  const s: Fiche = existant ? { ...existant } : { dates: [auj()] };
   const genres = [...new Set([...GENRES_PRINCIPAUX, ...plantes.map(p => p.genre), ...semis.map(x => x.genre)].filter(Boolean))].sort(coll.compare);
   const fournisseurs = [...new Set([...plantes, ...semis].map(x => x.fournisseur).filter(Boolean))].sort(coll.compare);
   const ligneDate = val => `<div class="ligne-date"><input type="date" name="date" value="${esc(val)}" aria-label="Date de semis">

@@ -1,4 +1,4 @@
-/* sauvegarde.js — Onglet « Sauvegarde »
+/* sauvegarde.ts (compilé en js/sauvegarde.js) — Onglet « Sauvegarde »
    Écran d'export / import, fusion des données, annulation,
    fabrication et lecture du zip, conversion en CSV.
 */
@@ -138,13 +138,13 @@ async function lireFichierImport(f) {
     else if (!entetes.includes('genre') && entetes.every(h => COLONNES_TOURB.includes(h))) texteTourb = t;
     else texteCollection = t;
   }
-  const res = { entrees, ignorees: 0 };
+  const res: any = { entrees, ignorees: 0 };
   if (texteCollection !== null) {
     const r = csvVersPlantes(lireCSV(texteCollection));
     if (r.erreur && texteSemis === null && texteTourb === null) return r;
     if (!r.erreur) {
       r.plantes.forEach(p => {
-        const d = {};
+        const d: Fiche = {};
         p.photos = photosDe(p).map(x => { const [nom, date] = x.split('@'); if (date) d[nom] = date; return nom; });
         if (!p.photos.length) delete p.photos;
         p._datesNoms = d;
@@ -159,7 +159,7 @@ async function lireFichierImport(f) {
       r.plantes.forEach(s => {
         s.dates = datesDe(s);
         // photos : « photos/xxx.jpg@2026-09-29 » -> nom de fichier + date
-        const d = {};
+        const d: Fiche = {};
         s.photos = photosDe(s).map(x => { const [nom, date] = x.split('@'); if (date) d[nom] = date; return nom; });
         if (!s.photos.length) delete s.photos;
         s._datesNoms = d;
@@ -171,7 +171,7 @@ async function lireFichierImport(f) {
     const r = csvVersFiches(lireCSV(texteTourb), COLONNES_TOURB, 'T');
     if (!r.erreur) {
       r.plantes.forEach(t => {
-        const d = {};
+        const d: Fiche = {};
         t.photos = photosDe(t).map(x => { const [nom, date] = x.split('@'); if (date) d[nom] = date; return nom; });
         if (!t.photos.length) delete t.photos;
         t._datesNoms = d;
@@ -314,7 +314,7 @@ function versCSVSemis() {
 // Fabrique le zip de sauvegarde et le propose au téléchargement / partage.
 async function exporter() {
   const ids = [...plantes, ...semis, ...tourbieres].flatMap(photosDe);
-  let nom = `la-belle-carnivore-${auj()}.csv`, contenu = versCSV(), type = 'text/csv';
+  let nom = `la-belle-carnivore-${auj()}.csv`, contenu: string | Blob = versCSV(), type = 'text/csv';
   if (ids.length || semis.length || tourbieres.length) {
     if (ids.length) toast('Préparation de l’export avec les photos…');
     const enc = new TextEncoder();
@@ -383,7 +383,7 @@ function csvVersFiches(lignes, colonnes, prefixe) {
   const connues = new Set(colonnes);
   const res = []; let ignorees = 0; const ids = new Set();
   for (const l of lignes.slice(1)) {
-    const p = {};
+    const p: Fiche = {};
     entetes.forEach((h, i) => { if (connues.has(h) && l[i] && l[i].trim()) p[h] = l[i].trim(); });
     if (!p.nom) { ignorees++; continue; }
     res.push(p);

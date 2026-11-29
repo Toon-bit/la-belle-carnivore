@@ -1,20 +1,13 @@
 /* Service worker : l'app fonctionne hors connexion une fois ouverte une première fois.
    Il garde une copie des fichiers de l'app sur le téléphone et la sert à la place d'internet. */
 
-// Nom de la copie. À changer à chaque version (avec VERSION dans js/commun.js) :
-// c'est ce qui fait télécharger la nouvelle version aux téléphones.
-const CACHE = 'lbc-v1.9.0';
-// Fichiers copiés sur le téléphone à l'installation (penser à ajouter ici tout nouveau fichier).
-const FICHIERS = [
-  './', 'index.html', 'manifest.webmanifest',
-  'style.css', 'css/photos.css', 'css/collection.css', 'css/semis.css', 'css/tourbieres.css', 'css/registre.css', 'css/sauvegarde.css',
-  'js/commun.js', 'js/navigation.js', 'js/photos.js', 'js/collection.js', 'js/semis.js', 'js/tourbieres.js',
-  'js/registre.js', 'js/sauvegarde.js', 'js/demarrage.js',
-  'data/collection.json', 'data/registre.json', 'data/conseils.json',
-  'icons/logo.jpg', 'icons/orn.png', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png',
-  'fonts/CormorantGaramond-500.woff2', 'fonts/CormorantGaramond-500i.woff2',
-  'fonts/EBGaramond-400.woff2', 'fonts/EBGaramond-400i.woff2',
-];
+// Nom de la copie. Rempli à la compilation avec la version de package.json :
+// une nouvelle version change ce nom, ce qui fait télécharger la mise à jour aux téléphones.
+const CACHE = 'lbc-v__VERSION__';
+// Fichiers copiés sur le téléphone à l'installation. La liste est fabriquée
+// automatiquement à la compilation (scripts/build.mjs) à partir du dossier dist/ :
+// tout nouveau fichier y est donc ajouté sans rien faire.
+const FICHIERS = __FICHIERS__;
 // Installation : télécharge tous les fichiers et prend la main tout de suite.
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHIERS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));

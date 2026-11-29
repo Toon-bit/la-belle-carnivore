@@ -1,0 +1,48 @@
+# Publication automatique de La Belle Carnivore.
+# À chaque envoi sur la branche main, GitHub compile l'app (SCSS → CSS,
+# TypeScript → JavaScript, voir scripts/build.mjs) puis met le dossier dist/
+# en ligne sur GitHub Pages. Rien à installer sur votre ordinateur.
+name: Publier l'app
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # bouton « Run workflow » pour relancer à la main
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Une seule publication à la fois ; la plus récente gagne.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  compiler:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Installer les outils (TypeScript, Sass)
+        run: npm ci
+      - name: Compiler l'app
+        run: npm run build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  publier:
+    needs: compiler
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - id: deploiement
+        uses: actions/deploy-pages@v4

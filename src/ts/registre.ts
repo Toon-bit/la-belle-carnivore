@@ -1,4 +1,4 @@
-/* registre.js — Onglet « Registre »
+/* registre.ts (compilé en js/registre.js) — Onglet « Registre »
    Liste des cultivars du registre ICPS et fiche d'un cultivar.
 */
 'use strict';

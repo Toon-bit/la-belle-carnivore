@@ -1,5 +1,5 @@
 /* =====================================================================
-   La Belle Carnivore — js/commun.js (socle commun à toute l'app)
+   La Belle Carnivore — src/ts/commun.ts, compilé en js/commun.js (socle commun à toute l'app)
    =====================================================================
 
    Comment ça marche, en bref
@@ -17,6 +17,10 @@
 
    Plan des fichiers (chargés dans cet ordre par index.html)
    ---------------------------------------------------------
+   Les sources sont écrites en TypeScript dans src/ts/*.ts ; la compilation
+   (npm run build, faite automatiquement par GitHub à chaque envoi) produit
+   les fichiers js/*.js ci-dessous, ceux que charge le téléphone.
+   src/ts/types.d.ts décrit la forme des données (fiches, réglages).
      js/commun.js ....... CE FICHIER : réglages fixes (champs des fiches,
                           colonnes CSV), données en mémoire, outils, dates,
                           lecture / écriture de la collection sur le téléphone
@@ -47,15 +51,16 @@
      Fiche cultivar ICPS       #/registre/N               vueCultivar(n)
      Sauvegarde                #/reglages                 vueReglages()
 
-   Le style est dans style.css (commun) et css/ (un fichier par onglet),
-   la mise en cache hors connexion dans sw.js.
+   Le style est écrit en SCSS dans src/scss/ : style.scss (commun) et un
+   fichier par onglet, compilés en style.css et css/*.css. La mise en cache
+   hors connexion est dans public/sw.js.
    ===================================================================== */
 'use strict';
 
 /* ---------- Réglages et listes fixes ---------- */
-// Numéro affiché dans l'onglet Sauvegarde. À changer à chaque nouvelle version,
-// avec le nom du cache dans sw.js, pour que les téléphones prennent la mise à jour.
-const VERSION = '1.9.0';
+// Numéro affiché dans l'onglet Sauvegarde. Ne pas le modifier ici : la compilation
+// remplace __VERSION__ par le champ « version » de package.json (voir scripts/build.mjs).
+const VERSION = '__VERSION__';
 // Noms des « tiroirs » du localStorage où sont rangées les données.
 const CLE_PLANTES = 'lbc.plantes.v1';
 const CLE_META = 'lbc.meta.v1';
@@ -67,7 +72,7 @@ const STATUTS_ICPS = ['enregistré', 'probable', 'à vérifier', 'non vérifié'
 
 /* Champs de la fiche, dans l'ordre d'affichage et d'édition.
    Les clés sont celles du fichier collection.csv (et de l'export). */
-const SECTIONS = [
+const SECTIONS: Section[] = [
   { titre: 'Identité', champs: [
     { k: 'genre', label: 'Genre', liste: true },
     { k: 'nom', label: 'Nom', requis: true, aide: 'Sans le genre, par exemple : capensis ‘Bainskloof’' },
@@ -122,9 +127,9 @@ const PERIODES = [
 
 
 /* ---------- État : les données gardées en mémoire pendant que l'app est ouverte ---------- */
-let plantes = [];
-let meta = {};
-let registre = null;          // chargé à la demande
+let plantes: Fiche[] = [];
+let meta: Meta = {};
+let registre: any[] | null = null;          // chargé à la demande
 let conseils = [];
 // Préférences d'affichage : recherche, filtres, position de défilement de chaque écran.
 const ui = {
@@ -136,7 +141,7 @@ const ui = {
 let routePrecedente = '';
 
 /* ---------- Outils : petites fonctions utilisées partout ---------- */
-const $ = (s, el = document) => el.querySelector(s);
+const $ = (s: string, el: ParentNode = document): any => el.querySelector(s);
 // Neutralise les caractères spéciaux avant d'insérer un texte dans la page (sécurité).
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Versions simplifiées d'un texte (sans accents ni majuscules) pour comparer et chercher.
@@ -148,7 +153,9 @@ const nomComplet = p => [p.genre, p.nom].filter(Boolean).join(' ');
 const auj = () => new Date().toISOString().slice(0, 10);
 
 // Petit message en bas de l'écran, avec un bouton facultatif (ex. « Annuler »).
-function toast(msg, action) {
+// Minuteur qui fait disparaître le message temporaire
+let minuteurToast: ReturnType<typeof setTimeout> | undefined;
+function toast(msg: string, action?: ActionToast) {
   const t = $('#toast');
   t.textContent = msg;
   if (action) {
@@ -159,8 +166,8 @@ function toast(msg, action) {
     t.appendChild(b);
   }
   t.classList.add('visible');
-  clearTimeout(toast.h);
-  toast.h = setTimeout(() => t.classList.remove('visible'), action ? 6000 : 2600);
+  clearTimeout(minuteurToast);
+  minuteurToast = setTimeout(() => t.classList.remove('visible'), action ? 6000 : 2600);
 }
 
 /* Nom botanique : genre et épithète en italique, le reste (cultivar, codes) en romain */

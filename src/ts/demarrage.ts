@@ -1,4 +1,4 @@
-/* demarrage.js — Démarrage de l'app
+/* demarrage.ts (compilé en js/demarrage.js) — Démarrage de l'app
    Chargé en dernier : charge les données et affiche le premier écran.
 */
 'use strict';

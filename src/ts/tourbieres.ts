@@ -1,4 +1,4 @@
-/* tourbieres.js — Onglet « Tourbières »
+/* tourbieres.ts (compilé en js/tourbieres.js) — Onglet « Tourbières »
    Liste des tourbières, fiche avec le suivi photo daté, formulaire.
 */
 'use strict';
@@ -7,7 +7,7 @@
 const CLE_TOURB = 'lbc.tourbieres.v1';
 const CLE_TOURB_AVANT_IMPORT = 'lbc.tourbieres.avant-import';
 const COLONNES_TOURB = ['id', 'nom', 'emplacement', 'notes', 'photos'];
-let tourbieres = [];
+let tourbieres: Fiche[] = [];
 // Enregistre la liste des tourbières dans le localStorage.
 function sauverTourb() {
   try {
