@@ -1,7 +1,7 @@
 /* La Belle Carnivore — application de collection (web app hors connexion) */
 'use strict';
 
-const VERSION = '1.5.4';
+const VERSION = '1.6.0';
 const CLE_PLANTES = 'lbc.plantes.v1';
 const CLE_META = 'lbc.meta.v1';
 const CLE_AVANT_IMPORT = 'lbc.plantes.avant-import';
@@ -598,7 +598,7 @@ async function vueFiche(id) {
   await chargerRegistre().catch(() => {});
   const fourn = champsFournisseur(p);
   let aMarque = false;
-  const ORDRE_FICHE = ['Culture', 'Acquisition', 'Identité', 'Registre ICPS', 'Liens et notes'];
+  const ORDRE_FICHE = ['Acquisition', 'Identité', 'Registre ICPS', 'Liens et notes'];
   // genre, catégorie et forme sont déjà dans le titre et le sous-titre ; le groupe aussi quand le nom commence par lui
   const redit = c => c.k === 'genre' || c.k === 'categorie' || c.k === 'forme' ||
     (c.k === 'groupe' && normTexte(p.nom || '').startsWith(normTexte(p.groupe || '')));
@@ -611,6 +611,31 @@ async function vueFiche(id) {
   }).join('');
   const cultivar = cultivarDePlante(p);
   const conseil = conseils.find(c => c.genre && c.genre === p.genre);
+  /* Culture : une seule section en bas. Une valeur saisie sur la fiche remplace le conseil général du genre. */
+  const LIGNES_CULTURE = [
+    { label: 'Croissance', c: 'croissance' },
+    { label: 'Dormance', c: 'dormance' },
+    { label: 'Emplacement', k: 'emplacement', c: 'emplacement' },
+    { label: 'Exposition', k: 'exposition', c: 'exposition' },
+    { label: 'Arrosage', k: 'arrosage', c: 'arrosage' },
+    { label: 'Substrat', k: 'substrat', c: 'substrat' },
+    { label: 'Température', k: 'temperature', c: 'temperature' },
+    { label: 'Rusticité', k: 'rusticite_c' },
+    { label: 'Origine', k: 'origine_geo', c: 'origine' },
+  ];
+  let ligneGenre = false;
+  const culture = LIGNES_CULTURE.map(l => {
+    const propre = l.k && p[l.k] !== undefined && String(p[l.k]).trim() !== '';
+    if (propre) {
+      const marque = fourn.has(l.k) ? (aMarque = true, '<span class="f-marque" title="Repris de la fiche du fournisseur">❦ fournisseur</span>') : '';
+      return `<div class="champ"><dt>${l.label}</dt><dd>${formatValeur(l.k, String(p[l.k]))}${marque}</dd></div>`;
+    }
+    if (l.c && conseil && conseil[l.c]) {
+      ligneGenre = true;
+      return `<div class="champ"><dt>${l.label}</dt><dd>${esc(conseil[l.c].replace(/^[^:]{3,12}:\s*/, ''))}</dd></div>`;
+    }
+    return '';
+  }).join('');
   const sousTitre = [p.categorie === 'accompagnement' ? 'plante d’accompagnement' : 'plante carnivore', p.forme === 'graines' ? 'graines' : ''].filter(Boolean).join(' · ');
 
   v.innerHTML = `
@@ -622,14 +647,13 @@ async function vueFiche(id) {
     ${separateur}
     <div id="photos" class="photos"></div>
     ${p.a_verifier ? `<p class="alerte"><strong>À vérifier :</strong> ${esc(p.a_verifier)}</p>` : ''}
-    ${sections || '<p class="vide">Seul le nom est renseigné. Touchez Modifier pour compléter la fiche.</p>'}
+    ${sections || (culture ? '' : '<p class="vide">Seul le nom est renseigné. Touchez Modifier pour compléter la fiche.</p>')}
     ${cultivar ? `<p><a class="bouton secondaire" href="#/registre/${cultivar.i}">Voir le détail ICPS de ${esc(cultivar.cultivar)}</a></p>` : ''}
+    ${culture ? `<section class="encart culture"><h2>Culture${conseil ? ` <span class="petit">des ${esc(conseil.genre)}</span>` : ''}</h2>
+      <dl class="champs">${culture}</dl>
+      ${ligneGenre ? `<p class="petit">Conseils généraux pour le genre : <a href="${esc(conseil.source)}" target="_blank" rel="noopener">Les Dents de la Terre</a>. Une valeur saisie sur cette fiche les remplace.</p>` : ''}</section>` : ''}
     ${aMarque ? '<p class="note-legende"><span class="f-marque">❦ fournisseur</span> : information reprise de la fiche du fournisseur le 29/11/2026, pas saisie par vous.</p>' : ''}
     ${p.infos_completees && !fourn.size ? `<p class="note-legende">${esc(p.infos_completees)}</p>` : ''}
-    ${conseil ? `<details class="encart"><summary>Conseils pour les ${esc(conseil.genre)}</summary>
-      <dl class="champs">${['croissance', 'dormance', 'exposition', 'arrosage', 'substrat', 'temperature', 'origine', 'emplacement']
-        .filter(k => conseil[k]).map(k => `<div class="champ"><dt>${k === 'temperature' ? 'température' : k}</dt><dd>${esc(conseil[k].replace(/^[^:]{3,12}:\s*/, ''))}</dd></div>`).join('')}</dl>
-      <p class="petit">Source : <a href="${esc(conseil.source)}" target="_blank" rel="noopener">Les Dents de la Terre</a></p></details>` : ''}
     <p class="petit" style="text-align:center;margin-top:18px">Fiche ${esc(p.id)}</p>`;
   rendrePhotos(p).catch(() => { $('#photos').innerHTML = '<p class="petit">Les photos ne sont pas disponibles sur cet appareil.</p>'; });
 }

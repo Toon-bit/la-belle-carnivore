@@ -219,3 +219,10 @@ body.sans-defilement{overflow:hidden}
 .case .petit{font-size:15px}
 .ligne .pastille + .chevron{margin-left:-2px}
 .pastille.muette{width:12px;height:12px;padding:0;border-radius:50%}
+
+/* Fiche : section Culture unique, en bas */
+.encart.culture{margin:22px 0 10px;padding:4px 14px 12px}
+.encart.culture h2{font-size:22px;font-style:italic;font-weight:500;margin:10px 0 4px;display:flex;align-items:baseline;gap:8px}
+.encart.culture h2 .petit{font-family:var(--corps);font-style:normal;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+.encart.culture dl.champs .champ:last-child{border-bottom:0}
+.encart.culture .petit{margin:8px 0 0}
