@@ -1,7 +1,7 @@
 /* La Belle Carnivore — application de collection (web app hors connexion) */
 'use strict';
 
-const VERSION = '1.4.0';
+const VERSION = '1.5.0';
 const CLE_PLANTES = 'lbc.plantes.v1';
 const CLE_META = 'lbc.meta.v1';
 const CLE_AVANT_IMPORT = 'lbc.plantes.avant-import';
@@ -23,7 +23,6 @@ const SECTIONS = [
     { k: 'canal', label: 'Canal d’achat', liste: true },
     { k: 'date_acquisition', label: 'Date d’achat', type: 'month', demi: true },
     { k: 'date_semis', label: 'Date de semis', type: 'date', demi: true },
-    { k: 'prix_eur', label: 'Prix (€)', type: 'number', step: '0.01', demi: true },
   ]},
   { titre: 'Culture', champs: [
     { k: 'emplacement', label: 'Emplacement', liste: true, demi: true },
@@ -735,6 +734,7 @@ async function vueEdition(id, depuisCultivar) {
       }
       if (infos) donnees.infos_completees = infos;
       if (photosDe(existante).length) donnees.photos = photosDe(existante);
+      if (existante.prix_eur) donnees.prix_eur = existante.prix_eur; // plus affiché, mais conservé dans l'export
       donnees.id = existante.id;
       plantes[plantes.indexOf(existante)] = donnees;
     } else {
