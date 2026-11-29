@@ -1,7 +1,7 @@
 /* La Belle Carnivore — application de collection (web app hors connexion) */
 'use strict';
 
-const VERSION = '1.7.5';
+const VERSION = '1.8.1';
 const CLE_PLANTES = 'lbc.plantes.v1';
 const CLE_META = 'lbc.meta.v1';
 const CLE_AVANT_IMPORT = 'lbc.plantes.avant-import';
@@ -161,6 +161,7 @@ async function charger() {
     sauverMeta();
   }
   semis = JSON.parse(localStorage.getItem(CLE_SEMIS) || '[]');
+  tourbieres = JSON.parse(localStorage.getItem(CLE_TOURB) || '[]');
   const mig = integrerGraines(plantes, semis);
   if (mig.n) {
     plantes = mig.plantes; semis = mig.semis;
@@ -240,7 +241,7 @@ function route() {
   routePrecedente = cle;
 
   document.querySelectorAll('.tabbar a').forEach(a => a.classList.remove('actif'));
-  const onglet = ['registre', 'reglages', 'semis'].includes(parts[0]) ? parts[0] : 'collection';
+  const onglet = ['registre', 'reglages', 'semis', 'tourbieres'].includes(parts[0]) ? parts[0] : 'collection';
   document.querySelector(`.tabbar a[data-tab="${onglet}"]`).classList.add('actif');
 
   const vis = document.querySelector('.visionneuse');
@@ -248,7 +249,8 @@ function route() {
   document.body.classList.remove('sans-defilement');
   libererUrls();
   const edition = parts[0] === 'nouvelle' || (parts[0] === 'plante' && parts[2] === 'modifier') ||
-    (parts[0] === 'semis' && (parts[1] === 'nouveau' || parts[2] === 'modifier'));
+    (parts[0] === 'semis' && (parts[1] === 'nouveau' || parts[2] === 'modifier')) ||
+    (parts[0] === 'tourbieres' && (parts[1] === 'nouvelle' || parts[2] === 'modifier'));
   document.body.classList.toggle('en-edition', edition);
   if (!edition) formModifie = false;
   majPointSauvegarde();
@@ -265,6 +267,10 @@ function route() {
   else if (parts[0] === 'semis' && parts[2] === 'modifier') rendu = vueEditionSemis(parts[1]);
   else if (parts[0] === 'semis' && parts[1]) rendu = vueFicheSemis(parts[1]);
   else if (parts[0] === 'semis') rendu = vueSemis();
+  else if (parts[0] === 'tourbieres' && parts[1] === 'nouvelle') rendu = vueEditionTourb(null);
+  else if (parts[0] === 'tourbieres' && parts[2] === 'modifier') rendu = vueEditionTourb(parts[1]);
+  else if (parts[0] === 'tourbieres' && parts[1]) rendu = vueFicheTourb(parts[1]);
+  else if (parts[0] === 'tourbieres') rendu = vueTourbieres();
   else rendu = vueCollection();
 
   Promise.resolve(rendu).then(() => {
@@ -412,8 +418,8 @@ async function reduirePhoto(fichier, max = 1600, qualite = 0.82) {
 
 /* Supprime les images qui ne sont plus rattachées à aucune plante (ni à la copie d'avant import) */
 async function nettoyerPhotos() {
-  const utiles = new Set([...plantes, ...semis].flatMap(photosDe));
-  for (const cle of [CLE_AVANT_IMPORT, CLE_SEMIS_AVANT_IMPORT]) {
+  const utiles = new Set([...plantes, ...semis, ...tourbieres].flatMap(photosDe));
+  for (const cle of [CLE_AVANT_IMPORT, CLE_SEMIS_AVANT_IMPORT, CLE_TOURB_AVANT_IMPORT]) {
     try { JSON.parse(localStorage.getItem(cle) || '[]').forEach(p => photosDe(p).forEach(id => utiles.add(id))); } catch (e) { /* copie illisible */ }
   }
   for (const id of await clesPhotos()) if (!utiles.has(id.replace(/-m$/, ''))) await effacerPhoto(id);
@@ -486,7 +492,7 @@ async function rendrePhotos(p, opts = {}) {
         await enregistrerPhoto(id, f);
         nouveaux.push(id);
         // Date automatique : celle du fichier (photo prise ou choisie), sinon aujourd'hui
-        if (opts.dates) p.datesPhotos = { ...(p.datesPhotos || {}), [id]: dateLocale(f.lastModified || Date.now()) };
+        p.datesPhotos = { ...(p.datesPhotos || {}), [id]: dateLocale(f.lastModified || Date.now()) };
       } catch (err) { toast(`Photo non ajoutée : ${err.message}`); }
     }
     if (!nouveaux.length) return;
@@ -502,6 +508,7 @@ async function rendrePhotos(p, opts = {}) {
 function visionneuse(p, depart, urls, opts = {}) {
   const enreg = opts.sauver || sauver;
   const dateDe = id => (p.datesPhotos || {})[id] || '';
+  const rerendre = opts.rendre || (() => rendrePhotos(p, opts));
   const ids = photosDe(p);
   const v = document.createElement('div');
   v.className = 'visionneuse';
@@ -516,7 +523,7 @@ function visionneuse(p, depart, urls, opts = {}) {
   const d = v.querySelector('.v-defile');
   const courant = () => Math.round(d.scrollLeft / d.clientWidth);
   const majPos = () => {
-    const dt = opts.dates && dateDe(ids[courant()]) ? dateCourte(dateDe(ids[courant()])) : '';
+    const dt = dateDe(ids[courant()]) ? dateCourte(dateDe(ids[courant()])) : '';
     v.querySelector('#v-pos').textContent = [dt, ids.length > 1 ? `${courant() + 1} / ${ids.length}` : ''].filter(Boolean).join(' · ');
     const b = v.querySelector('#v-principale');
     const est = courant() === 0;
@@ -536,7 +543,7 @@ function visionneuse(p, depart, urls, opts = {}) {
     const l = ids.slice(); const [ph] = l.splice(i, 1); l.unshift(ph);
     p.photos = l;
     enreg();
-    fermer(); libererUrls(); rendrePhotos(p, opts);
+    fermer(); libererUrls(); rerendre();
     toast('Photo principale choisie : elle apparaît dans la liste');
   });
   const sup = v.querySelector('#v-suppr');
@@ -554,10 +561,10 @@ function visionneuse(p, depart, urls, opts = {}) {
     enreg();
     fermer();
     libererUrls();
-    rendrePhotos(p, opts);
+    rerendre();
     toast('Photo supprimée', { label: 'Annuler', fn: () => {
       const l = photosDe(p); l.splice(i, 0, retiree); p.photos = l;
-      enreg(); libererUrls(); rendrePhotos(p, opts);
+      enreg(); libererUrls(); rerendre();
     } });
   });
 }
@@ -850,6 +857,181 @@ function vueEditionSemis(id) {
   });
 }
 
+/* ---------- Tourbières : suivi photo dans le temps ---------- */
+const CLE_TOURB = 'lbc.tourbieres.v1';
+const CLE_TOURB_AVANT_IMPORT = 'lbc.tourbieres.avant-import';
+const COLONNES_TOURB = ['id', 'nom', 'emplacement', 'notes', 'photos'];
+let tourbieres = [];
+function sauverTourb() {
+  try {
+    localStorage.setItem(CLE_TOURB, JSON.stringify(tourbieres));
+    meta.modifie = Date.now();
+    localStorage.setItem(CLE_META, JSON.stringify(meta));
+  } catch (e) {
+    toast('Enregistrement impossible : stockage du téléphone plein ou bloqué');
+  }
+}
+function nouvelIdTourb() {
+  let max = 0;
+  tourbieres.forEach(t => { const m = /^T(\d+)$/.exec(t.id || ''); if (m) max = Math.max(max, +m[1]); });
+  return 'T' + String(max + 1).padStart(3, '0');
+}
+const icoTourb = '<svg viewBox="0 0 24 24"><path d="M3 17.5c1.5 0 1.5-1.2 3-1.2s1.5 1.2 3 1.2 1.5-1.2 3-1.2 1.5 1.2 3 1.2 1.5-1.2 3-1.2 1.5 1.2 3 1.2M5 21c1.5 0 1.5-1 3-1s1.5 1 3 1 1.5-1 3-1 1.5 1 3 1 1.5-1 3-1"/><path d="M8 15V7.5M8 10C6.6 9.6 5.7 8.4 5.4 6.8M13 15V5M13 8.5c1.5-.4 2.6-1.6 2.9-3.4M17.5 15v-4.5"/></svg>';
+const dateDePhoto = (t, id) => (t.datesPhotos || {})[id] || '';
+
+function vueTourbieres() {
+  const v = $('#view');
+  const l = tourbieres.slice().sort((a, b) => {
+    const da = photosDe(a).map(id => dateDePhoto(a, id)).sort().pop() || '', db = photosDe(b).map(id => dateDePhoto(b, id)).sort().pop() || '';
+    return db.localeCompare(da) || coll.compare(a.nom, b.nom);
+  });
+  v.innerHTML = `
+    <div class="fiche-tete"><h1>Tourbières</h1><p class="capitales">${tourbieres.length} tourbière${tourbieres.length > 1 ? 's' : ''}</p></div>
+    ${separateur}
+    ${l.length ? `<ul class="liste">${l.map(t => {
+      const ph = photosDe(t);
+      const derniere = ph[ph.length - 1];
+      const quand = ph.length ? `${ph.length} photo${ph.length > 1 ? 's' : ''}${dateDePhoto(t, derniere) ? ` · dernière le ${dateCourte(dateDePhoto(t, derniere))}` : ''}` : 'pas encore de photo';
+      return `<li><a class="ligne" href="#/tourbieres/${encodeURIComponent(t.id)}">
+        <span class="mini"${derniere ? ` data-photo="${esc(derniere)}"` : ''} aria-hidden="true">${icoTourb}</span>
+        <div class="corps"><div class="nom">${esc(t.nom)}</div><div class="sous">${[t.emplacement ? esc(t.emplacement) : '', quand].filter(Boolean).join(' · ')}</div></div>${chevron}</a></li>`;
+    }).join('')}</ul>` : '<p class="vide">Aucune tourbière pour l’instant. Touchez + pour en ajouter une, puis prenez-la en photo régulièrement.</p>'}
+    <a class="flottant" href="#/tourbieres/nouvelle" aria-label="Ajouter une tourbière"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></a>`;
+  remplirMinis(v);
+}
+
+function vueFicheTourb(id) {
+  const t = tourbieres.find(x => x.id === id);
+  const v = $('#view');
+  if (!t) { v.innerHTML = `${entete('Tourbière introuvable')}<p class="vide">Cette tourbière n’existe plus.</p>`; return; }
+  const ph = photosDe(t);
+  const premiere = ph.length ? dateDePhoto(t, ph[0]) : '';
+  v.innerHTML = `
+    ${entete('', `<a class="lien-btn fort" href="#/tourbieres/${encodeURIComponent(t.id)}/modifier">Modifier</a>`)}
+    <div class="fiche-tete">
+      <h1>${esc(t.nom)}</h1>
+      <p class="capitales">${ph.length ? `${ph.length} photo${ph.length > 1 ? 's' : ''}${premiere ? ` depuis le ${dateCourte(premiere)}` : ''}` : 'tourbière'}</p>
+    </div>
+    ${separateur}
+    <div class="prise">
+      <label class="bouton" for="t-camera">${icoAppareil}Prendre une photo</label>
+      <input id="t-camera" type="file" accept="image/*" capture="environment" class="cache-visuel">
+      <label class="lien-btn" for="t-biblio">ou choisir dans la photothèque</label>
+      <input id="t-biblio" type="file" accept="image/*" multiple class="cache-visuel">
+    </div>
+    <div id="suivi"></div>
+    ${t.emplacement || t.notes ? `<section class="section"><h2>Notes</h2><dl class="champs">
+      ${t.emplacement ? `<div class="champ"><dt>Emplacement</dt><dd>${esc(t.emplacement)}</dd></div>` : ''}
+      ${t.notes ? `<div class="champ"><dt>Notes</dt><dd>${esc(t.notes)}</dd></div>` : ''}</dl></section>` : ''}`;
+  const ajouter = async fichiers => {
+    if (!fichiers.length) return;
+    toast(fichiers.length > 1 ? `Ajout de ${fichiers.length} photos…` : 'Ajout de la photo…');
+    let n = 0;
+    for (const f of fichiers) {
+      try {
+        const pid = nouvelIdPhoto();
+        await enregistrerPhoto(pid, f);
+        t.datesPhotos = { ...(t.datesPhotos || {}), [pid]: dateLocale(f.lastModified || Date.now()) };
+        t.photos = [...photosDe(t), pid];
+        n++;
+      } catch (err) { toast(`Photo non ajoutée : ${err.message}`); }
+    }
+    if (!n) return;
+    t.photos.sort((a, b) => dateDePhoto(t, a).localeCompare(dateDePhoto(t, b)));
+    sauverTourb();
+    libererUrls();
+    vueFicheTourb(id);
+    toast(n > 1 ? `${n} photos ajoutées` : 'Photo ajoutée');
+  };
+  $('#t-camera').addEventListener('change', e => ajouter([...e.target.files]));
+  $('#t-biblio').addEventListener('change', e => ajouter([...e.target.files]));
+  rendreSuivi(t).catch(() => { $('#suivi').innerHTML = '<p class="petit">Les photos ne sont pas disponibles sur cet appareil.</p>'; });
+}
+
+/* Photos de la plus récente à la plus ancienne, chacune avec sa date */
+async function rendreSuivi(t) {
+  const zone = $('#suivi');
+  if (!zone) return;
+  const ids = photosDe(t);
+  if (!ids.length) { zone.innerHTML = '<p class="vide">Prenez une première photo : les suivantes s’afficheront ici, datées, pour voir la tourbière évoluer.</p>'; return; }
+  const urls = await Promise.all(ids.map(urlPhoto));
+  const ordre = ids.map((id, i) => i).reverse();
+  let html = '<div class="grille-suivi">';
+  for (const i of ordre) {
+    if (!urls[i]) continue;
+    const d = dateDePhoto(t, ids[i]);
+    html += `<button class="vignette suivi" type="button" data-i="${i}" aria-label="Voir la photo${d ? ` du ${dateCourte(d)}` : ''}"><img src="${urls[i]}" alt="">${d ? `<span class="badge-principale">${dateCourte(d)}</span>` : ''}</button>`;
+  }
+  zone.innerHTML = html + '</div>';
+  const opts = { sauver: sauverTourb, dates: true, rendre: () => vueFicheTourb(t.id) };
+  zone.querySelectorAll('button.vignette').forEach(b => b.addEventListener('click', () => visionneuse(t, +b.dataset.i, urls, opts)));
+}
+
+function vueEditionTourb(id) {
+  const existante = id ? tourbieres.find(x => x.id === id) : null;
+  const v = $('#view');
+  if (id && !existante) { v.innerHTML = `${entete('Tourbière introuvable')}<p class="vide">Cette tourbière n’existe plus.</p>`; return; }
+  const t = existante ? { ...existante } : {};
+  v.innerHTML = `
+    ${entete(existante ? 'Modifier' : 'Nouvelle tourbière', '<button class="lien-btn fort" type="submit" form="form-tourb">Enregistrer</button>',
+      '<button class="lien-btn" type="button" id="annuler">Annuler</button>')}
+    <form class="edition" id="form-tourb" novalidate>
+      <fieldset><legend>Tourbière</legend>
+        <label class="f" for="t-nom"><span>Nom <b>*</b></span><input id="t-nom" name="nom" value="${esc(t.nom || '')}" required autocomplete="off">
+          <div class="aide">Par exemple : grande tourbière, bac à Sarracenia…</div><div class="erreur cache" id="err-t-nom">Le nom est obligatoire.</div></label>
+        <label class="f" for="t-emplacement"><span>Emplacement</span><input id="t-emplacement" name="emplacement" value="${esc(t.emplacement || '')}" autocomplete="off"></label>
+        <label class="f" for="t-notes"><span>Notes</span><textarea id="t-notes" name="notes" rows="3">${esc(t.notes || '')}</textarea></label>
+      </fieldset>
+      <div class="actions">
+        <button class="bouton" type="submit">Enregistrer</button>
+        ${existante ? '<button class="bouton danger" type="button" id="supprimer">Supprimer cette tourbière</button>' : ''}
+      </div>
+    </form>`;
+  const form = $('#form-tourb');
+  formModifie = false;
+  form.addEventListener('input', () => { formModifie = true; });
+  $('#annuler').addEventListener('click', () => {
+    if (formModifie && !confirm('Abandonner les modifications ?')) return;
+    formModifie = false;
+    retour(existante ? `#/tourbieres/${encodeURIComponent(existante.id)}` : '#/tourbieres');
+  });
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const val = k => (form.elements[k].value || '').trim();
+    if (!val('nom')) { $('#err-t-nom').classList.remove('cache'); $('#t-nom').focus(); return; }
+    const donnees = { ...t };
+    for (const k of ['nom', 'emplacement', 'notes']) { if (val(k)) donnees[k] = val(k); else delete donnees[k]; }
+    if (existante) tourbieres[tourbieres.indexOf(existante)] = donnees;
+    else { donnees.id = nouvelIdTourb(); tourbieres.push(donnees); }
+    formModifie = false;
+    sauverTourb();
+    toast(existante ? 'Tourbière enregistrée' : 'Tourbière ajoutée');
+    if (existante) revenirA(`#/tourbieres/${encodeURIComponent(donnees.id)}`);
+    else { remplacement = true; location.replace(`#/tourbieres/${encodeURIComponent(donnees.id)}`); } // nouvelle : directement sur sa fiche, pour la première photo
+  });
+  const sup = $('#supprimer');
+  if (sup) sup.addEventListener('click', () => {
+    if (!sup.dataset.confirme) {
+      sup.dataset.confirme = '1';
+      sup.textContent = 'Toucher encore pour confirmer la suppression';
+      sup.classList.remove('danger');
+      setTimeout(() => { if (sup.isConnected) { delete sup.dataset.confirme; sup.textContent = 'Supprimer cette tourbière'; sup.classList.add('danger'); } }, 4000);
+      return;
+    }
+    const pos = tourbieres.indexOf(existante);
+    tourbieres = tourbieres.filter(x => x !== existante);
+    formModifie = false;
+    sauverTourb();
+    toast(`${existante.nom} supprimée`, { label: 'Annuler', fn: () => {
+      tourbieres.splice(pos, 0, existante);
+      sauverTourb();
+      toast('Tourbière restaurée');
+      location.hash = `#/tourbieres/${encodeURIComponent(existante.id)}`;
+    } });
+    revenirA('#/tourbieres');
+  });
+}
+
 /* ---------- Vue : fiche plante ---------- */
 function champsFournisseur(p) {
   const m = /fiche fournisseur[^:]*:\s*(.+)$/.exec(p.infos_completees || '');
@@ -1035,7 +1217,7 @@ async function vueEdition(id, depuisCultivar) {
         infos = fourn.size ? `${prefixe} ${[...fourn].join(', ')}` : '';
       }
       if (infos) donnees.infos_completees = infos;
-      if (photosDe(existante).length) donnees.photos = photosDe(existante);
+      if (photosDe(existante).length) { donnees.photos = photosDe(existante); if (existante.datesPhotos) donnees.datesPhotos = existante.datesPhotos; }
       if (existante.prix_eur) donnees.prix_eur = existante.prix_eur; // plus affiché, mais conservé dans l'export
       donnees.id = existante.id;
       plantes[plantes.indexOf(existante)] = donnees;
@@ -1180,12 +1362,12 @@ function vueReglages() {
     <div class="fiche-tete"><h1>Sauvegarde</h1><p class="capitales">export et import</p></div>
     ${separateur}
     <div class="reglages">
-      <p>Vos ${plantes.length} plantes et ${semis.length} semis sont enregistrés uniquement sur ce téléphone. Exportez régulièrement (un zip dès qu’il y a des semis ou des photos, sinon un CSV) et rangez le fichier dans l’app Fichiers (iCloud Drive) : c’est votre seule sauvegarde.</p>
+      <p>Vos ${plantes.length} plantes, ${semis.length} semis et ${tourbieres.length} tourbière${tourbieres.length > 1 ? 's' : ''} sont enregistrés uniquement sur ce téléphone. Exportez régulièrement (un zip dès qu’il y a des semis, des tourbières ou des photos, sinon un CSV) et rangez le fichier dans l’app Fichiers (iCloud Drive) : c’est votre seule sauvegarde.</p>
       <p class="petit">${dateExport ? `Dernier export : ${dateExport}.` : 'Aucun export pour l’instant.'}${rappelSauvegarde() ? ' Des modifications ne sont pas encore sauvegardées.' : ''}</p>
-      <div class="actions"><button class="bouton" id="exporter" type="button">Exporter la collection et les semis</button></div>
+      <div class="actions"><button class="bouton" id="exporter" type="button">Exporter toutes mes données</button></div>
 
       <section class="section"><h2>Importer un fichier</h2>
-        <p>Choisissez un fichier au format de l’export : le zip (collection, semis et photos) ou un CSV seul. Vous pourrez ensuite l’ajouter à vos données ou les remplacer.</p>
+        <p>Choisissez un fichier au format de l’export : le zip (collection, semis, tourbières et photos) ou un CSV seul. Vous pourrez ensuite l’ajouter à vos données ou les remplacer.</p>
         <label class="bouton secondaire" for="fichier">Choisir un fichier (CSV ou zip)</label>
         <input id="fichier" type="file" accept=".csv,.zip,text/csv,text/plain,application/zip" class="cache">
         <div id="import-resume"></div>
@@ -1203,7 +1385,7 @@ function vueReglages() {
   const defaire = $('#defaire-import');
   if (defaire) defaire.addEventListener('click', () => {
     if (!confirm('Remplacer la collection actuelle par celle d’avant le dernier import ?')) return;
-    annulerImport(JSON.parse(localStorage.getItem(CLE_AVANT_IMPORT)), meta.importe, JSON.parse(localStorage.getItem(CLE_SEMIS_AVANT_IMPORT) || 'null'));
+    annulerImport(JSON.parse(localStorage.getItem(CLE_AVANT_IMPORT)), meta.importe, JSON.parse(localStorage.getItem(CLE_SEMIS_AVANT_IMPORT) || 'null'), JSON.parse(localStorage.getItem(CLE_TOURB_AVANT_IMPORT) || 'null'));
   });
   $('#fichier').addEventListener('change', async e => {
     const f = e.target.files[0];
@@ -1212,13 +1394,13 @@ function vueReglages() {
     let lu;
     try { lu = await lireFichierImport(f); } catch (err) { zone.innerHTML = `<p class="alerte">Fichier illisible : ${esc(err.message)}</p>`; return; }
     if (lu.erreur) { zone.innerHTML = `<p class="alerte">${esc(lu.erreur)}</p>`; return; }
-    const pl = lu.plantes || [], se = lu.semis || [];
+    const pl = lu.plantes || [], se = lu.semis || [], to = lu.tourbieres || [];
     const graines = pl.filter(p => p.forme === 'graines').length;
     const nbPl = pl.length - graines, nbSe = se.length + graines;
-    const nbPhotos = [...pl, ...se].reduce((n, p) => n + photosDe(p).length, 0);
+    const nbPhotos = [...pl, ...se, ...to].reduce((n, p) => n + photosDe(p).length, 0);
     const pluriel = (n, un, plusieurs) => `${n} ${n > 1 ? plusieurs : un}`;
-    const contenu = [nbPl ? pluriel(nbPl, 'plante', 'plantes') : '', nbSe ? pluriel(nbSe, 'semis', 'semis') : '', nbPhotos ? pluriel(nbPhotos, 'photo', 'photos') : ''].filter(Boolean).join(', ');
-    const remplace = [lu.plantes ? `les ${plantes.length} plantes` : '', lu.semis ? `les ${semis.length} semis` : ''].filter(Boolean).join(' et ');
+    const contenu = [nbPl ? pluriel(nbPl, 'plante', 'plantes') : '', nbSe ? pluriel(nbSe, 'semis', 'semis') : '', to.length ? pluriel(to.length, 'tourbière', 'tourbières') : '', nbPhotos ? pluriel(nbPhotos, 'photo', 'photos') : ''].filter(Boolean).join(', ');
+    const remplace = [lu.plantes ? `les ${plantes.length} plantes` : '', lu.semis ? `les ${semis.length} semis` : '', lu.tourbieres ? `les ${tourbieres.length} tourbières` : ''].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' et $1');
     zone.innerHTML = `<div class="encart"><p><strong>${esc(f.name)}</strong> : ${contenu || 'rien à importer'}.${lu.ignorees ? ` ${pluriel(lu.ignorees, 'ligne sans nom ignorée', 'lignes sans nom ignorées')}.` : ''}</p>
       ${graines ? `<p class="petit" style="margin:2px 0 0">Les ${pluriel(graines, 'lot', 'lots')} de graines iront dans Semis.</p>` : ''}
       <div class="actions" style="margin:12px 0 4px">
@@ -1228,29 +1410,32 @@ function vueReglages() {
     const appliquer = async remplacer => {
       zone.querySelectorAll('button').forEach(b => { b.disabled = true; });
       for (const p of pl) await resoudrePhotos(p, lu.entrees);
-      for (const s of se) await resoudrePhotos(s, lu.entrees);
-      const avant = plantes, semisAvant = semis, importeAvant = meta.importe;
+      for (const s of [...se, ...to]) await resoudrePhotos(s, lu.entrees);
+      const avant = plantes, semisAvant = semis, tourbAvant = tourbieres, importeAvant = meta.importe;
       try {
         localStorage.setItem(CLE_AVANT_IMPORT, JSON.stringify(avant));
         localStorage.setItem(CLE_SEMIS_AVANT_IMPORT, JSON.stringify(semisAvant));
+        localStorage.setItem(CLE_TOURB_AVANT_IMPORT, JSON.stringify(tourbAvant));
       } catch (err) { /* place insuffisante : l'annulation immédiate reste possible */ }
-      let nouvPl, nouvSe, bilan;
+      let nouvPl, nouvSe, nouvTo, bilan;
       if (remplacer) {
         nouvPl = lu.plantes ? pl : plantes;
         nouvSe = lu.semis ? se : semis;
+        nouvTo = lu.tourbieres ? to : tourbieres;
         bilan = 'Import terminé';
       } else {
-        const a = fusionner(plantes, pl, 'P'), b = fusionner(semis, se, 'S');
-        nouvPl = a.liste; nouvSe = b.liste;
-        const ajout = a.ajout + b.ajout, maj = a.maj + b.maj;
+        const a = fusionner(plantes, pl, 'P'), b = fusionner(semis, se, 'S'), c = fusionner(tourbieres, to, 'T');
+        nouvPl = a.liste; nouvSe = b.liste; nouvTo = c.liste;
+        const ajout = a.ajout + b.ajout + c.ajout, maj = a.maj + b.maj + c.maj;
         bilan = [ajout ? `${ajout} ajouté${ajout > 1 ? 's' : ''}` : '', maj ? `${maj} mis à jour` : ''].filter(Boolean).join(', ') || 'Rien à importer';
       }
       const mig = integrerGraines(nouvPl, nouvSe);
       plantes = mig.plantes.map(({ _idGenere, ...p }) => p);
       semis = mig.semis.map(({ _idGenere, ...p }) => p);
+      tourbieres = nouvTo.map(({ _idGenere, ...p }) => p);
       meta.importe = auj();
-      sauver(); sauverSemis();
-      toast(bilan, { label: 'Annuler', fn: () => annulerImport(avant, importeAvant, semisAvant) });
+      sauver(); sauverSemis(); sauverTourb();
+      toast(bilan, { label: 'Annuler', fn: () => annulerImport(avant, importeAvant, semisAvant, tourbAvant) });
       location.hash = '#/';
     };
     $('#confirmer-import').addEventListener('click', () => appliquer(true));
@@ -1283,29 +1468,41 @@ function fusionner(actuelle, importee, prefixe) {
 /* Lit un zip (collection.csv, semis.csv, photos/) ou un CSV seul */
 async function lireFichierImport(f) {
   const tete = new Uint8Array(await f.slice(0, 4).arrayBuffer());
-  let entrees = null, texteCollection = null, texteSemis = null;
+  let entrees = null, texteCollection = null, texteSemis = null, texteTourb = null;
   if (tete[0] === 0x50 && tete[1] === 0x4b) {
     entrees = await lireZip(f);
     const noms = [...entrees.keys()];
     const nSemis = noms.find(n => /(^|\/)semis\.csv$/i.test(n));
-    const nColl = noms.find(n => /\.csv$/i.test(n) && n !== nSemis);
-    if (!nSemis && !nColl) throw new Error('aucun fichier CSV dans le zip');
+    const nTourb = noms.find(n => /(^|\/)tourbieres\.csv$/i.test(n));
+    const nColl = noms.find(n => /\.csv$/i.test(n) && n !== nSemis && n !== nTourb);
+    if (!nSemis && !nColl && !nTourb) throw new Error('aucun fichier CSV dans le zip');
+    if (nTourb) texteTourb = new TextDecoder().decode(await entrees.get(nTourb)());
     if (nColl) texteCollection = new TextDecoder().decode(await entrees.get(nColl)());
     if (nSemis) texteSemis = new TextDecoder().decode(await entrees.get(nSemis)());
   } else {
     const t = await f.text();
     const entetes = (lireCSV(t)[0] || []).map(h => h.trim().toLowerCase());
-    if (entetes.includes('dates') || entetes.includes('code')) texteSemis = t; else texteCollection = t;
+    if (entetes.includes('dates') || entetes.includes('code')) texteSemis = t;
+    else if (!entetes.includes('genre') && entetes.every(h => COLONNES_TOURB.includes(h))) texteTourb = t;
+    else texteCollection = t;
   }
   const res = { entrees, ignorees: 0 };
   if (texteCollection !== null) {
     const r = csvVersPlantes(lireCSV(texteCollection));
-    if (r.erreur && texteSemis === null) return r;
-    if (!r.erreur) { res.plantes = r.plantes; res.ignorees += r.ignorees; }
+    if (r.erreur && texteSemis === null && texteTourb === null) return r;
+    if (!r.erreur) {
+      r.plantes.forEach(p => {
+        const d = {};
+        p.photos = photosDe(p).map(x => { const [nom, date] = x.split('@'); if (date) d[nom] = date; return nom; });
+        if (!p.photos.length) delete p.photos;
+        p._datesNoms = d;
+      });
+      res.plantes = r.plantes; res.ignorees += r.ignorees;
+    }
   }
   if (texteSemis !== null) {
     const r = csvVersFiches(lireCSV(texteSemis), COLONNES_SEMIS, 'S');
-    if (r.erreur && !res.plantes) return r;
+    if (r.erreur && !res.plantes && texteTourb === null) return r;
     if (!r.erreur) {
       r.plantes.forEach(s => {
         s.dates = datesDe(s);
@@ -1318,7 +1515,19 @@ async function lireFichierImport(f) {
       res.semis = r.plantes; res.ignorees += r.ignorees;
     }
   }
-  if (!res.plantes && !res.semis) return { erreur: 'Aucune fiche avec un nom dans ce fichier.' };
+  if (texteTourb !== null) {
+    const r = csvVersFiches(lireCSV(texteTourb), COLONNES_TOURB, 'T');
+    if (!r.erreur) {
+      r.plantes.forEach(t => {
+        const d = {};
+        t.photos = photosDe(t).map(x => { const [nom, date] = x.split('@'); if (date) d[nom] = date; return nom; });
+        if (!t.photos.length) delete t.photos;
+        t._datesNoms = d;
+      });
+      res.tourbieres = r.plantes; res.ignorees += r.ignorees;
+    }
+  }
+  if (!res.plantes && !res.semis && !res.tourbieres) return { erreur: 'Aucune fiche avec un nom dans ce fichier.' };
   return res;
 }
 
@@ -1342,13 +1551,15 @@ async function resoudrePhotos(p, entrees) {
   if (Object.keys(dates).length) p.datesPhotos = dates;
 }
 
-function annulerImport(avant, importeAvant, semisAvant) {
+function annulerImport(avant, importeAvant, semisAvant, tourbAvant) {
   plantes = avant;
   if (semisAvant) semis = semisAvant;
+  if (tourbAvant) tourbieres = tourbAvant;
   meta.importe = importeAvant;
-  sauver(); sauverSemis();
+  sauver(); sauverSemis(); sauverTourb();
   localStorage.removeItem(CLE_AVANT_IMPORT);
   localStorage.removeItem(CLE_SEMIS_AVANT_IMPORT);
+  localStorage.removeItem(CLE_TOURB_AVANT_IMPORT);
   toast(`Données d’avant l’import restaurées (${plantes.length} plantes, ${semis.length} semis)`);
   if (location.hash === '#/' || location.hash === '') route(); else location.hash = '#/';
 }
@@ -1361,8 +1572,14 @@ const champCSV = v => {
 function versCSV() {
   const lignes = [COLONNES_CSV.join(',')];
   const tri = [...plantes].sort((a, b) => coll.compare(a.id || '', b.id || ''));
-  for (const p of tri) lignes.push(COLONNES_CSV.map(k => champCSV(k === 'photos' ? photosDe(p).map(id => `photos/${id}.jpg`).join('|') : p[k])).join(','));
+  for (const p of tri) lignes.push(COLONNES_CSV.map(k => champCSV(k === 'photos' ? photosDe(p).map(id => `photos/${id}.jpg${(p.datesPhotos || {})[id] ? '@' + p.datesPhotos[id] : ''}`).join('|') : p[k])).join(','));
   return '﻿' + lignes.join('\r\n') + '\r\n';
+}
+function versCSVTourb() {
+  const lignes = [COLONNES_TOURB.join(',')];
+  for (const t of [...tourbieres].sort((a, b) => coll.compare(a.id || '', b.id || ''))) lignes.push(COLONNES_TOURB.map(k => champCSV(
+    k === 'photos' ? photosDe(t).map(id => `photos/${id}.jpg${dateDePhoto(t, id) ? '@' + dateDePhoto(t, id) : ''}`).join('|') : t[k])).join(','));
+  return '\ufeff' + lignes.join('\r\n') + '\r\n';
 }
 function versCSVSemis() {
   const lignes = [COLONNES_SEMIS.join(',')];
@@ -1374,13 +1591,14 @@ function versCSVSemis() {
 }
 
 async function exporter() {
-  const ids = [...plantes, ...semis].flatMap(photosDe);
+  const ids = [...plantes, ...semis, ...tourbieres].flatMap(photosDe);
   let nom = `la-belle-carnivore-${auj()}.csv`, contenu = versCSV(), type = 'text/csv';
-  if (ids.length || semis.length) {
+  if (ids.length || semis.length || tourbieres.length) {
     if (ids.length) toast('Préparation de l’export avec les photos…');
     const enc = new TextEncoder();
     const fichiers = [{ nom: 'collection.csv', donnees: enc.encode(contenu) }];
     if (semis.length) fichiers.push({ nom: 'semis.csv', donnees: enc.encode(versCSVSemis()) });
+    if (tourbieres.length) fichiers.push({ nom: 'tourbieres.csv', donnees: enc.encode(versCSVTourb()) });
     for (const id of ids) {
       const b = await lirePhoto(id).catch(() => null);
       if (b) fichiers.push({ nom: `photos/${id}.jpg`, donnees: new Uint8Array(await b.arrayBuffer()) });

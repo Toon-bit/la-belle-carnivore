@@ -241,3 +241,17 @@ body.sans-defilement{overflow:hidden}
 .retirer{flex:none;width:44px;height:44px;border:0;background:none;color:var(--bordeaux);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .retirer svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round}
 .cache-visuel{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Barre à 5 onglets */
+.tabbar a{font-size:10px;letter-spacing:.03em;min-width:0}
+.tabbar a span{white-space:nowrap}
+
+/* Tourbières : suivi photo */
+.prise{display:flex;flex-direction:column;align-items:center;gap:2px;margin:6px 0 4px}
+.prise .bouton{display:flex;align-items:center;justify-content:center;gap:10px}
+.prise .bouton svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linejoin:round}
+.mois-suivi{font-family:var(--titre);font-style:italic;font-weight:500;font-size:21px;margin:20px 0 8px;display:flex;align-items:center;gap:10px;text-transform:capitalize}
+.mois-suivi::after{content:"";flex:1;height:1px;background:var(--filet)}
+.grille-suivi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.vignette.suivi{width:100%;height:auto;aspect-ratio:1}
+.ligne .mini svg path{stroke-linecap:round}
