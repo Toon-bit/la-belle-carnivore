@@ -1,7 +1,7 @@
 /* La Belle Carnivore — application de collection (web app hors connexion) */
 'use strict';
 
-const VERSION = '1.6.0';
+const VERSION = '1.6.1';
 const CLE_PLANTES = 'lbc.plantes.v1';
 const CLE_META = 'lbc.meta.v1';
 const CLE_AVANT_IMPORT = 'lbc.plantes.avant-import';
@@ -28,7 +28,7 @@ const SECTIONS = [
     { k: 'emplacement', label: 'Emplacement', liste: true, demi: true },
     { k: 'rusticite_c', label: 'Rusticité (°C)', type: 'number', step: '1', demi: true, aide: 'Température minimale supportée' },
     { k: 'origine_geo', label: 'Origine', liste: true },
-    { k: 'temperature', label: 'Température' },
+    { k: 'temperature', label: 'Températures acceptées', aide: 'Par exemple : 5 à 40 °C' },
     { k: 'exposition', label: 'Exposition', type: 'textarea' },
     { k: 'arrosage', label: 'Arrosage', type: 'textarea' },
     { k: 'substrat', label: 'Substrat', type: 'textarea' },
@@ -619,20 +619,33 @@ async function vueFiche(id) {
     { label: 'Exposition', k: 'exposition', c: 'exposition' },
     { label: 'Arrosage', k: 'arrosage', c: 'arrosage' },
     { label: 'Substrat', k: 'substrat', c: 'substrat' },
-    { label: 'Température', k: 'temperature', c: 'temperature' },
-    { label: 'Rusticité', k: 'rusticite_c' },
+    { label: 'Rusticité', k: 'rusticite_c', c: 'rusticite' },
+    { label: 'Températures acceptées', k: 'temperature', c: 'temperature' },
     { label: 'Origine', k: 'origine_geo', c: 'origine' },
   ];
   let ligneGenre = false;
+  // Rusticité du genre : le minimum de la plage de températures des conseils (ex. « -15 à 45 °C » -> −15 °C)
+  const valeurConseil = c => {
+    if (!conseil) return '';
+    if (c === 'rusticite') {
+      const m = /^\s*(-?\d+)/.exec(conseil.temperature || '');
+      return m ? `${m[1].replace('-', '−')} °C` : '';
+    }
+    return (conseil[c] || '').replace(/^[^:]{3,12}:\s*/, '').replace(/(^|\s)-(\d)/g, '$1−$2');
+  };
   const culture = LIGNES_CULTURE.map(l => {
     const propre = l.k && p[l.k] !== undefined && String(p[l.k]).trim() !== '';
     if (propre) {
       const marque = fourn.has(l.k) ? (aMarque = true, '<span class="f-marque" title="Repris de la fiche du fournisseur">❦ fournisseur</span>') : '';
-      return `<div class="champ"><dt>${l.label}</dt><dd>${formatValeur(l.k, String(p[l.k]))}${marque}</dd></div>`;
+      // Températures et rusticité : on garde aussi la valeur du genre en repère quand elle diffère
+      const genre = (l.c === 'temperature' || l.c === 'rusticite') ? valeurConseil(l.c) : '';
+      const repere = genre && norm(genre) !== norm(p[l.k]) ? (ligneGenre = true, `<span class="repere-genre">genre : ${esc(genre)}</span>`) : '';
+      return `<div class="champ"><dt>${l.label}</dt><dd>${formatValeur(l.k, String(p[l.k]))}${marque}${repere}</dd></div>`;
     }
-    if (l.c && conseil && conseil[l.c]) {
+    const v = l.c ? valeurConseil(l.c) : '';
+    if (v) {
       ligneGenre = true;
-      return `<div class="champ"><dt>${l.label}</dt><dd>${esc(conseil[l.c].replace(/^[^:]{3,12}:\s*/, ''))}</dd></div>`;
+      return `<div class="champ"><dt>${l.label}</dt><dd>${esc(v)}</dd></div>`;
     }
     return '';
   }).join('');

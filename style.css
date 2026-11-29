@@ -226,3 +226,4 @@ body.sans-defilement{overflow:hidden}
 .encart.culture h2 .petit{font-family:var(--corps);font-style:normal;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
 .encart.culture dl.champs .champ:last-child{border-bottom:0}
 .encart.culture .petit{margin:8px 0 0}
+.repere-genre{display:block;font-size:14px;color:var(--texte-2);margin-top:2px}
