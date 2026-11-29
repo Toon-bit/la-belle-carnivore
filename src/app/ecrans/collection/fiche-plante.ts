@@ -10,7 +10,7 @@ import { Entete } from '../../partage/entete';
 import { NomBotanique } from '../../partage/nom-botanique';
 import { Separateur } from '../../partage/separateur';
 import { SECTIONS } from '../../outils/constantes';
-import { formatValeur, lienDe, norm, normTexte } from '../../outils/texte';
+import { formatValeur, lienDe, norm } from '../../outils/texte';
 import { DonneesService } from '../../services/donnees.service';
 import { RegistreService } from '../../services/registre.service';
 
@@ -56,9 +56,8 @@ export class FichePlante {
     if (!p) return null;
     const fourn = champsFournisseur(p);
     let aMarque = false;
-    // genre, catégorie et forme sont déjà dans le titre et le sous-titre ; le groupe aussi quand le nom commence par lui
-    const redit = (c: Champ): boolean => c.k === 'genre' || c.k === 'categorie' || c.k === 'forme' ||
-      (c.k === 'groupe' && normTexte(p.nom || '').startsWith(normTexte(p.groupe || '')));
+    // genre, catégorie, espèce ou groupe et forme sont déjà dans le titre et le sous-titre
+    const redit = (c: Champ): boolean => c.k === 'genre' || c.k === 'categorie' || c.k === 'forme' || c.k === 'groupe';
     // Une ligne de la fiche, avec la mention « ❦ fournisseur » si la valeur vient du site du fournisseur
     const ligne = (label: string, k: string, repere = ''): LigneFiche => {
       const marque = fourn.has(k);
@@ -100,7 +99,8 @@ export class FichePlante {
     const cultivar = this.registre.cultivarDePlante(p);
     return {
       p,
-      sousTitre: [p.categorie === 'accompagnement' ? 'plante d’accompagnement' : 'plante carnivore', p.forme === 'graines' ? 'graines' : ''].filter(Boolean).join(' · '),
+      // Sous-titre : catégorie · espèce ou groupe (ex. « plante carnivore · purpurea ssp. venosa »)
+      sousTitre: [p.categorie === 'accompagnement' ? 'plante d’accompagnement' : 'plante carnivore', p.groupe || '', p.forme === 'graines' ? 'graines' : ''].filter(Boolean).join(' · '),
       sections,
       cultivar,
       lignesCulture,
