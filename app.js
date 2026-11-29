@@ -1,7 +1,7 @@
 /* La Belle Carnivore — application de collection (web app hors connexion) */
 'use strict';
 
-const VERSION = '1.5.3';
+const VERSION = '1.5.4';
 const CLE_PLANTES = 'lbc.plantes.v1';
 const CLE_META = 'lbc.meta.v1';
 const CLE_AVANT_IMPORT = 'lbc.plantes.avant-import';
