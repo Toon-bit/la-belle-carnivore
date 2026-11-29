@@ -1,7 +1,7 @@
 /* La Belle Carnivore — application de collection (web app hors connexion) */
 'use strict';
 
-const VERSION = '1.8.2';
+const VERSION = '1.8.3';
 const CLE_PLANTES = 'lbc.plantes.v1';
 const CLE_META = 'lbc.meta.v1';
 const CLE_AVANT_IMPORT = 'lbc.plantes.avant-import';
@@ -942,10 +942,8 @@ function vueFicheTourb(id) {
     </div>
     ${separateur}
     <div class="prise">
-      <label class="bouton" for="t-camera">${icoAppareil}Prendre une photo</label>
-      <input id="t-camera" type="file" accept="image/*" capture="environment" class="cache-visuel">
-      <label class="lien-btn" for="t-biblio">ou choisir dans la photothèque</label>
-      <input id="t-biblio" type="file" accept="image/*" multiple class="cache-visuel">
+      <label class="bouton" for="t-photo">${icoAppareil}Ajouter une photo</label>
+      <input id="t-photo" type="file" accept="image/*" multiple class="cache-visuel">
     </div>
     <div id="suivi"></div>
     ${t.emplacement || t.notes ? `<section class="section"><h2>Notes</h2><dl class="champs">
@@ -971,8 +969,8 @@ function vueFicheTourb(id) {
     vueFicheTourb(id);
     toast(n > 1 ? `${n} photos ajoutées` : 'Photo ajoutée');
   };
-  $('#t-camera').addEventListener('change', e => ajouter([...e.target.files]));
-  $('#t-biblio').addEventListener('change', e => ajouter([...e.target.files]));
+  // Sans « capture », l'iPhone propose lui-même : Prendre une photo / Photothèque / Fichiers
+  $('#t-photo').addEventListener('change', e => ajouter([...e.target.files]));
   rendreSuivi(t).catch(() => { $('#suivi').innerHTML = '<p class="petit">Les photos ne sont pas disponibles sur cet appareil.</p>'; });
 }
 
