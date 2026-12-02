@@ -24,3 +24,17 @@
 // texte long : nom du taxon au-dessus, description sur toute la largeur
 .espece dl.champs .champ{grid-template-columns:1fr;gap:2px}
 .espece dl.champs dt{text-transform:none;letter-spacing:0;font-family:var(--titre);font-size:20px;font-weight:600;font-style:italic;color:var(--sapin);padding-top:1px}
+
+/* En vente : une ligne par offre, prix et disponibilité à droite */
+.en-vente .groupe-titre .cv{font-style:normal}
+.en-vente .groupe-titre .pastille{font-family:var(--corps);font-style:normal;font-weight:400;font-size:12.5px;text-decoration:none;margin-left:auto}
+.en-vente .ligne .prix{flex:none;display:flex;flex-direction:column;align-items:flex-end;text-align:right;font-variant-numeric:lining-nums tabular-nums}
+.en-vente .ligne .prix b{font-weight:500;font-size:18px}
+.en-vente .ligne .prix span{font-size:13px;letter-spacing:.06em;color:var(--mousse)}
+.en-vente .rupture .corps,.en-vente .rupture .prix b{opacity:.55}
+.en-vente .rupture .prix span{color:var(--texte-2)}
+.etiquette.moins-chere{border-color:var(--bordeaux);background:var(--bordeaux);color:var(--creme)}
+.etiquette.je-l-ai{border-color:var(--bordeaux);color:var(--bordeaux)}
+.filtres .capitales{font-size:11px}
+/* Trois sous-menus : textes plus serrés pour tenir sur la largeur d'un iPhone */
+.sous-menu a{font-size:15px;line-height:1.15;padding:4px 6px}

@@ -71,3 +71,28 @@ export interface FichierEspeces {
   source: string;
   especes: EspeceSarracenia[];
 }
+
+/** Une offre de vente d'un cultivar sur un site (data/en-vente.json) */
+export interface OffreVente {
+  /** Nom ICPS du cultivar, ex. « Sarracenia 'Bella' » */
+  icps: string;
+  /** Nom tel qu'écrit sur le site */
+  nom: string;
+  /** Nom du site (pépinière) */
+  site: string;
+  /** Taille ou variante (« Moyenne », « 2 points de pousse »…), parfois vide */
+  taille: string;
+  /** Prix en euros (null si le site n'affiche pas de prix) */
+  prix: number | null;
+  /** Vrai si en stock au moment du relevé */
+  stock: boolean;
+  /** Adresse de la page du produit */
+  url: string;
+  remarque?: string;
+}
+
+/** Contenu de data/en-vente.json : date du relevé (AAAA-MM-JJ) et offres */
+export interface FichierEnVente {
+  releve: string;
+  offres: OffreVente[];
+}
