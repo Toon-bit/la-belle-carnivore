@@ -1,7 +1,7 @@
 # La Belle Carnivore
 
 Web app (installable sur l'iPhone) pour gérer une collection de plantes carnivores :
-collection, semis, tourbières, registre des cultivars ICPS et sauvegarde CSV / zip.
+collection, semis et pollinisations, tourbières, registre des cultivars ICPS et sauvegarde CSV / zip.
 Les données restent sur le téléphone ; rien n'est envoyé sur internet.
 
 Adresse : https://toon-bit.github.io/la-belle-carnivore/
@@ -14,7 +14,7 @@ L'app est écrite avec **Angular** (version 22), en TypeScript strict.
 |---|---|
 | `src/app/app.ts`, `app.html` | Le cadre de l'app (écran en cours, barre d'onglets, messages, visionneuse). Le plan détaillé est en tête de `app.ts`. |
 | `src/app/app.routes.ts` | Quelle adresse (`#/plante/P012`…) affiche quel écran. |
-| `src/app/ecrans/` | Un dossier par onglet (`collection`, `semis`, `tourbieres`, `registre`, `sauvegarde`), un composant par écran : un fichier `.ts` (ce que fait l'écran) et un fichier `.html` (ce qu'il affiche). |
+| `src/app/ecrans/` | Un dossier par onglet (`collection`, `semis`, `tourbieres`, `registre`, `sauvegarde`, plus `pollinisations` pour le sous-menu Semis → Pollinisation), un composant par écran : un fichier `.ts` (ce que fait l'écran) et un fichier `.html` (ce qu'il affiche). |
 | `src/app/partage/` | Morceaux réutilisés : barre du haut, bandeau de photos, visionneuse, miniatures, icônes… |
 | `src/app/services/` | Données partagées par tous les écrans : fiches (`donnees`), photos, registre ICPS, navigation, messages, export / import (`sauvegarde`). |
 | `src/app/modeles/` | Forme des données (`Plante`, `Semis`, `Tourbiere`, `Cultivar`, réglages…) : la compilation refuse tout code, y compris dans les `.html`, qui ne les respecte pas. |
@@ -25,6 +25,7 @@ L'app est écrite avec **Angular** (version 22), en TypeScript strict.
 | `scripts/releve-en-vente.mjs` | Relevé mensuel des offres « En vente » (voir plus bas) ; `scripts/releve/sites.mjs` lit chaque site, `scripts/releve/rapprochement.mjs` applique les règles de rapprochement avec l'ICPS. |
 | `public/data/especes.json` | Espèces, sous-espèces, variétés et formes de Sarracenia (Registre → Espèces), d'après http://www.sarracenia.fr/. |
 | `public/data/en-vente.json` | Cultivars de Sarracenia en vente sur les sites des pépinières (Registre → En vente) : nom ICPS, nom sur le site, site, taille, prix, disponibilité, lien. Relevé automatique chaque mois (voir plus bas). |
+| Journal des plantes | Observations datées de chaque plante (fleurs, urnes ou pièges, notes), sur sa fiche. Rangées à part (localStorage `lbc.journal.v1`) et exportées dans `journal.csv` du zip ; chaque ligne porte l'identifiant de sa plante (`plante` = P012…). Champs selon le genre : `src/app/outils/journal.ts`. |
 | `docs/format-nouvelles-plantes.md` | Format du CSV « Nouvelles plantes » (onglet Sauvegarde). |
 | `.github/workflows/publier.yml` | Compilation et mise en ligne automatiques à chaque envoi. |
 | `.github/workflows/releve-en-vente.yml` | Relevé des offres en vente le 1er de chaque mois, puis publication. |

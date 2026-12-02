@@ -8,6 +8,10 @@
      Semis (liste)             #/semis                     ListeSemis
      Fiche semis               #/semis/ID                  FicheSemis
      Ajouter / modifier semis  #/semis/nouveau, #/semis/ID/modifier   EditionSemis
+     Semer une pollinisation   #/semis/nouveau/X003                  EditionSemis
+     Pollinisation (liste)     #/semis/pollinisations                ListePollinisations
+     Fiche pollinisation       #/semis/pollinisations/ID             FichePollinisation
+     Ajouter / modifier        #/semis/pollinisations/nouvelle, …/ID/modifier   EditionPollinisation
      Tourbières (liste)        #/tourbieres                ListeTourbieres
      Fiche tourbière           #/tourbieres/ID             FicheTourbiere
      Ajouter / modifier        #/tourbieres/nouvelle, …/ID/modifier   EditionTourbiere
@@ -21,6 +25,9 @@ import { Routes } from '@angular/router';
 import { EditionPlante } from './ecrans/collection/edition-plante';
 import { FichePlante } from './ecrans/collection/fiche-plante';
 import { ListeCollection } from './ecrans/collection/liste-collection';
+import { EditionPollinisation } from './ecrans/pollinisations/edition-pollinisation';
+import { FichePollinisation } from './ecrans/pollinisations/fiche-pollinisation';
+import { ListePollinisations } from './ecrans/pollinisations/liste-pollinisations';
 import { EnVente } from './ecrans/registre/en-vente';
 import { Especes } from './ecrans/registre/especes';
 import { FicheCultivar } from './ecrans/registre/fiche-cultivar';
@@ -40,7 +47,12 @@ export const routes: Routes = [
   { path: 'nouvelle', component: EditionPlante },
   { path: 'nouvelle/:cultivar', component: EditionPlante },
   { path: 'semis', component: ListeSemis },
+  { path: 'semis/pollinisations', component: ListePollinisations },
+  { path: 'semis/pollinisations/nouvelle', component: EditionPollinisation },
+  { path: 'semis/pollinisations/:id/modifier', component: EditionPollinisation },
+  { path: 'semis/pollinisations/:id', component: FichePollinisation },
   { path: 'semis/nouveau', component: EditionSemis },
+  { path: 'semis/nouveau/:pollinisation', component: EditionSemis },
   { path: 'semis/:id/modifier', component: EditionSemis },
   { path: 'semis/:id', component: FicheSemis },
   { path: 'tourbieres', component: ListeTourbieres },

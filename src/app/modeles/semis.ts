@@ -17,4 +17,6 @@ export interface Semis extends FicheBase {
   a_verifier?: string;
   /** Identifiant de la plante « graines » d'origine, pour éviter les doublons à l'import */
   id_plante?: string;
+  /** Identifiant de la pollinisation dont viennent les graines (ex. « X003 ») */
+  id_pollinisation?: string;
 }

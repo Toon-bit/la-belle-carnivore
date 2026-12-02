@@ -1,6 +1,6 @@
 /* outils/csv.ts — conversion fiches ⇄ tableau CSV (lisible dans Excel ou Numbers) */
-import { FicheBase, Plante, ResultatCSV, Semis, Tourbiere } from '../modeles';
-import { COLONNES_CSV, COLONNES_SEMIS, COLONNES_TOURB } from './constantes';
+import { FicheBase, Observation, Plante, Pollinisation, ResultatCSV, Semis, Tourbiere } from '../modeles';
+import { COLONNES_CSV, COLONNES_JOURNAL, COLONNES_POLLIN, COLONNES_SEMIS, COLONNES_TOURB } from './constantes';
 import { dateDePhoto, datesDe, photosDe } from './fiches';
 import { coll } from './texte';
 
@@ -17,10 +17,12 @@ function fichesVersCSV<T extends FicheBase>(fiches: T[], colonnes: string[], val
   for (const f of [...fiches].sort((a, b) => coll.compare(a.id || '', b.id || ''))) lignes.push(colonnes.map(k => champCSV(valeur(f, k))).join(','));
   return '﻿' + lignes.join('\r\n') + '\r\n';
 }
-// Une fonction par fichier : collection.csv, semis.csv, tourbieres.csv.
+// Une fonction par fichier : collection.csv, semis.csv, tourbieres.csv, journal.csv, pollinisations.csv.
 export const versCSV = (plantes: Plante[]): string => fichesVersCSV(plantes, COLONNES_CSV, (p, k) => k === 'photos' ? colonnePhotos(p) : p[k]);
 export const versCSVSemis = (semis: Semis[]): string => fichesVersCSV(semis, COLONNES_SEMIS, (s, k) => k === 'photos' ? colonnePhotos(s) : k === 'dates' ? datesDe(s).join('|') : s[k]);
 export const versCSVTourb = (tourbieres: Tourbiere[]): string => fichesVersCSV(tourbieres, COLONNES_TOURB, (t, k) => k === 'photos' ? colonnePhotos(t) : t[k]);
+export const versCSVJournal = (journal: Observation[]): string => fichesVersCSV(journal, COLONNES_JOURNAL, (o, k) => o[k]);
+export const versCSVPollin = (pollinisations: Pollinisation[]): string => fichesVersCSV(pollinisations, COLONNES_POLLIN, (x, k) => x[k]);
 
 // Découpe le texte d'un CSV en lignes et colonnes (séparateur virgule ou point-virgule).
 export function lireCSV(texte: string): string[][] {
@@ -45,18 +47,19 @@ export function lireCSV(texte: string): string[][] {
 }
 
 // Transforme les lignes du CSV en fiches (plantes, semis ou tourbières).
-export function csvVersFiches<T extends FicheBase>(lignes: string[][], colonnes: string[], prefixe: string): ResultatCSV<T> {
+// « requis » : la colonne sans laquelle une ligne est ignorée (« nom », ou « mere » pour les pollinisations).
+export function csvVersFiches<T extends FicheBase>(lignes: string[][], colonnes: string[], prefixe: string, requis = 'nom'): ResultatCSV<T> {
   if (lignes.length < 1) return { erreur: 'Le fichier est vide.' };
   const entetes = lignes[0].map(h => h.trim().toLowerCase());
-  const iNom = entetes.indexOf('nom');
-  if (iNom < 0) return { erreur: 'Colonne « nom » introuvable : ce fichier ne vient pas de l’app.' };
+  const iNom = entetes.indexOf(requis);
+  if (iNom < 0) return { erreur: `Colonne « ${requis} » introuvable : ce fichier ne vient pas de l’app.` };
   const connues = new Set(colonnes);
   const res: T[] = []; let ignorees = 0; const ids = new Set<string>();
   for (const l of lignes.slice(1)) {
     // (l'identifiant manquant est ajouté plus bas, le nom est vérifié juste après)
     const p = {} as FicheBase;
     entetes.forEach((h, i) => { if (connues.has(h) && l[i] && l[i].trim()) p[h] = l[i].trim(); });
-    if (!p['nom']) { ignorees++; continue; }
+    if (!p[requis]) { ignorees++; continue; }
     res.push(p as T);
   }
   // identifiants manquants ou en double : on en génère

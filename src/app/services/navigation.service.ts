@@ -56,6 +56,7 @@ export class NavigationService {
     this.onglet.set(['registre', 'reglages', 'semis', 'tourbieres'].includes(parts[0]) ? parts[0] : 'collection');
     const edition = parts[0] === 'nouvelle' || (parts[0] === 'plante' && parts[2] === 'modifier') ||
       (parts[0] === 'semis' && (parts[1] === 'nouveau' || parts[2] === 'modifier')) ||
+      (parts[0] === 'semis' && parts[1] === 'pollinisations' && (parts[2] === 'nouvelle' || parts[3] === 'modifier')) ||
       (parts[0] === 'tourbieres' && (parts[1] === 'nouvelle' || parts[2] === 'modifier'));
     document.body.classList.toggle('en-edition', edition);
     if (!edition) this.formModifie = false;

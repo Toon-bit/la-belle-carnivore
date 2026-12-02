@@ -16,6 +16,7 @@
       </form>
     </section>
     <section class="section"><h2>Photos</h2><div id="photos" class="photos"><lbc-bande-photos [fiche]="v.s" sorte="semis" [dates]="true" /></div></section>
+    @if (v.pollinisation; as po) {<section class="section"><h2>Pollinisation</h2><ul class="liste"><li><a class="ligne" [routerLink]="['/semis/pollinisations', po.id]"><span class="symbole" aria-hidden="true">×</span><div class="corps"><div class="nom"><lbc-nom [genre]="po.mere.genre" [nom]="po.mere.nom" /> <span class="croix">×</span> <lbc-nom [genre]="po.pere.genre" [nom]="po.pere.nom" /></div><div class="sous">{{ po.sous }}</div></div><svg lbc-chevron></svg></a></li></ul></section>}
     @if (v.autres.length) {<section class="section"><h2>Origine des graines</h2><dl class="champs">@for (l of v.autres; track l.label) {<div lbc-champ [ligne]="l"></div>}</dl></section>}
     <p class="petit" style="text-align:center;margin-top:18px">Semis {{ v.s.id }}</p>
 } @else {
