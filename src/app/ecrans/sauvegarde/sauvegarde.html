@@ -2,12 +2,12 @@
     <div class="fiche-tete"><h1>Sauvegarde</h1><p class="capitales">export et import</p></div>
     <div lbc-separateur></div>
     <div class="reglages">
-      <p>Vos {{ donnees.plantes().length }} plantes, {{ donnees.semis().length }} semis et {{ tourbieres() }} sont enregistrés uniquement sur ce téléphone. Exportez régulièrement (un zip dès qu’il y a des semis, des tourbières ou des photos, sinon un CSV) et rangez le fichier dans l’app Fichiers (iCloud Drive) : c’est votre seule sauvegarde.</p>
+      <p>Vos {{ donnees.plantes().length }} plantes, {{ donnees.semis().length }} semis, {{ pollinisations() }} et {{ tourbieres() }} sont enregistrés uniquement sur ce téléphone. Exportez régulièrement (un zip dès qu’il y a des semis, des pollinisations, des tourbières ou des photos, sinon un CSV) et rangez le fichier dans l’app Fichiers (iCloud Drive) : c’est votre seule sauvegarde.</p>
       <p class="petit">@if (dateExport()) {Dernier export : {{ dateExport() }}.}@else{Aucun export pour l’instant.}@if (donnees.rappelSauvegarde()) { Des modifications ne sont pas encore sauvegardées.}</p>
       <div class="actions"><button class="bouton" id="exporter" type="button" (click)="exporter()">Exporter toutes mes données</button></div>
 
       <section class="section"><h2>Importer un fichier</h2>
-        <p>Choisissez un fichier au format de l’export : le zip (collection, semis, tourbières et photos) ou un CSV seul. Vous pourrez ensuite l’ajouter à vos données ou les remplacer.</p>
+        <p>Choisissez un fichier au format de l’export : le zip (collection, semis, pollinisations, tourbières et photos) ou un CSV seul. Vous pourrez ensuite l’ajouter à vos données ou les remplacer.</p>
         <label class="bouton secondaire" for="fichier">Choisir un fichier (CSV ou zip)</label>
         <input id="fichier" type="file" accept=".csv,.zip,text/csv,text/plain,application/zip" class="cache" (change)="choisir($event)">
         <div id="import-resume">@if (erreurImport()) {<p class="alerte">{{ erreurImport() }}</p>}@if (resume(); as r) {<div class="encart"><p><strong>{{ r.fichier }}</strong> : {{ r.contenu }}.@if (r.ignorees) { {{ r.ignorees }}.}</p>
@@ -15,7 +15,7 @@
       <div class="actions" style="margin:12px 0 4px">
         <button class="bouton" id="ajouter-import" type="button" [disabled]="enCours()" (click)="appliquer(false)">Ajouter à mes données</button>
         <button class="bouton danger" id="confirmer-import" type="button" [disabled]="enCours()" (click)="appliquer(true)">Remplacer {{ r.remplace }}</button></div>
-      <p class="petit">Ajouter : une fiche dont l’identifiant (P001…, S001…) existe déjà est mise à jour, les autres sont ajoutées. Rien n’est supprimé.</p></div>}</div>
+      <p class="petit">Ajouter : une fiche dont l’identifiant (P001…, S001…, X001…) existe déjà est mise à jour, les autres sont ajoutées. Rien n’est supprimé.</p></div>}</div>
       </section>
 
       <section class="section"><h2>Nouvelles plantes</h2>

@@ -5,7 +5,7 @@
    données, champs des fiches, colonnes des fichiers CSV, mois, périodes.
    Ne pas changer les noms des tiroirs : ce sont eux qui retrouvent les
    données déjà enregistrées sur l'iPhone. */
-import { Periode, Section } from '../modeles';
+import { Periode, Section, StatutPollinisation } from '../modeles';
 import paquet from '../../../package.json';
 
 // Numéro affiché dans l'onglet Sauvegarde : le champ « version » de package.json.
@@ -19,6 +19,11 @@ export const CLE_SEMIS = 'lbc.semis.v1';
 export const CLE_SEMIS_AVANT_IMPORT = 'lbc.semis.avant-import';
 export const CLE_TOURB = 'lbc.tourbieres.v1';
 export const CLE_TOURB_AVANT_IMPORT = 'lbc.tourbieres.avant-import';
+export const CLE_POLLIN = 'lbc.pollinisations.v1';
+export const CLE_POLLIN_AVANT_IMPORT = 'lbc.pollinisations.avant-import';
+
+// Étapes d'une pollinisation, dans l'ordre (la dernière est un abandon).
+export const STATUTS_POLLINISATION: StatutPollinisation[] = ['prévue', 'réalisée', 'graines récoltées', 'échouée'];
 
 // Genres qui ont leurs propres puces de filtre et leurs conseils de culture.
 export const GENRES_PRINCIPAUX: string[] = ['Sarracenia', 'Drosera', 'Pinguicula', 'Dionaea'];
@@ -72,8 +77,9 @@ export const COLONNES_CSV: string[] = ['id', 'categorie', 'genre', 'nom', 'group
   'temperature', 'exposition', 'arrosage', 'substrat', 'url', 'titre_fiche', 'notes', 'infos_completees', 'a_verifier', 'photos'];
 export const COLONNES_SEMIS: string[] = ['id', 'genre', 'nom', 'code', 'dates', 'groupe', 'fournisseur', 'canal', 'date_acquisition', 'url', 'titre_fiche',
   'notes', 'infos_completees', 'a_verifier', 'categorie', 'icps_statut', 'icps_nom', 'icps_obtenteur', 'icps_annee', 'icps_remarque',
-  'origine_geo', 'temperature', 'exposition', 'arrosage', 'substrat', 'emplacement', 'rusticite_c', 'prix_eur', 'id_plante', 'photos'];
+  'origine_geo', 'temperature', 'exposition', 'arrosage', 'substrat', 'emplacement', 'rusticite_c', 'prix_eur', 'id_plante', 'id_pollinisation', 'photos'];
 export const COLONNES_TOURB: string[] = ['id', 'nom', 'emplacement', 'notes', 'photos'];
+export const COLONNES_POLLIN: string[] = ['id', 'statut', 'date', 'mere', 'mere_nom', 'pere', 'pere_nom', 'date_recolte', 'notes'];
 
 export const MOIS: string[] = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 // Périodes d'obtention des cultivars (registre ICPS).

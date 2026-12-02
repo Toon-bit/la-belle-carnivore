@@ -1,4 +1,5 @@
-/* ecrans/semis/liste-semis.ts — écran « Semis » (#/semis)
+/* ecrans/semis/liste-semis.ts — écran « Semis » → « Semis » (#/semis)
+   L'autre sous-menu de l'onglet, « Pollinisation », est dans ecrans/pollinisations/.
    Liste des semis, la plus récente date de semis en premier, avec recherche. */
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -6,6 +7,7 @@ import { IcoChevron, IcoLoupe, IcoPlus, IcoPot } from '../../partage/icones';
 import { Mini } from '../../partage/mini';
 import { NomBotanique } from '../../partage/nom-botanique';
 import { Separateur } from '../../partage/separateur';
+import { SousMenuSemis } from '../../partage/sous-menu-semis';
 import { dateCourte } from '../../outils/dates';
 import { datesDe, derniereDate, photosDe } from '../../outils/fiches';
 import { coll, nomComplet, normTexte } from '../../outils/texte';
@@ -14,7 +16,7 @@ import { DonneesService } from '../../services/donnees.service';
 
 @Component({
   selector: 'lbc-liste-semis',
-  imports: [RouterLink, IcoChevron, IcoLoupe, IcoPlus, IcoPot, Mini, NomBotanique, Separateur],
+  imports: [RouterLink, IcoChevron, IcoLoupe, IcoPlus, IcoPot, Mini, NomBotanique, Separateur, SousMenuSemis],
   templateUrl: './liste-semis.html',
 })
 export class ListeSemis {

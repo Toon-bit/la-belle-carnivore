@@ -1,0 +1,31 @@
+<!-- Formulaire Nouvelle pollinisation / Modifier (voir edition-pollinisation.ts) -->
+@if (introuvable) {
+    <div lbc-entete titre="Pollinisation introuvable" retourDefaut="/semis/pollinisations"></div><p class="vide">Cette pollinisation n’existe plus.</p>
+} @else {
+    <div lbc-entete [titre]="existante ? 'Modifier' : 'Nouvelle pollinisation'" [annuler]="true" enregistrer="form-pollin" (annule)="annuler()"></div>
+    <form class="edition" id="form-pollin" novalidate (input)="saisie($event)" (change)="saisie($event)" (submit)="enregistrer($event)">
+      <fieldset><legend>Croisement</legend>
+        @for (c of [{ k: 'mere', label: 'Mère', aide: 'La plante qui portera les graines' }, { k: 'pere', label: 'Père', aide: 'La plante qui donne le pollen' }]; track c.k) {
+        <label class="f" [attr.for]="'po-' + c.k"><span>{{ c.label }} <b>*</b></span>
+          <select [id]="'po-' + c.k" [name]="c.k" required>
+            <option value="" [selected]="!valeur(c.k)">Choisir dans la collection…</option>
+            @for (a of absents; track a.id) {<option [value]="a.id" [selected]="valeur(c.k) === a.id">{{ a.nom }} (plus dans la collection)</option>}
+            @for (g of groupes; track g.genre) {<optgroup [label]="g.genre">@for (p of g.plantes; track p.id) {<option [value]="p.id" [selected]="valeur(c.k) === p.id">{{ p.nom }}</option>}</optgroup>}
+          </select>
+          <div class="aide">{{ c.aide }}</div><div class="erreur" [class.cache]="!erreurs()[c.k]">Choisissez {{ c.k === 'mere' ? 'la mère' : 'le père' }}.</div></label>
+        }
+      </fieldset>
+      <fieldset><legend>Suivi</legend>
+        <label class="f" for="po-statut"><span>Statut</span><select id="po-statut" name="statut">
+          @for (s of statuts; track s) {<option [value]="s" [selected]="statut() === s">{{ s }}</option>}</select></label>
+        <label class="f" for="po-date"><span>{{ statut() === 'prévue' ? 'Date prévue' : 'Date de pollinisation' }}</span><input id="po-date" name="date" type="date" [value]="valeur('date')"></label>
+        @if (statut() === 'graines récoltées') {<label class="f" for="po-date_recolte"><span>Récolte des graines</span><input id="po-date_recolte" name="date_recolte" type="date" [value]="valeur('date_recolte')"></label>}
+        <label class="f" for="po-notes"><span>Notes</span><textarea id="po-notes" name="notes" rows="3" [value]="valeur('notes')"></textarea>
+          <div class="aide">Fleurs pollinisées, nombre de capsules, météo…</div></label>
+      </fieldset>
+      <div class="actions">
+        <button class="bouton" type="submit">Enregistrer</button>
+        @if (existante) {<button class="bouton" [class.danger]="!confirmeSup()" type="button" id="supprimer" (click)="supprimer()">{{ confirmeSup() ? 'Toucher encore pour confirmer la suppression' : 'Supprimer cette pollinisation' }}</button>}
+      </div>
+    </form>
+}

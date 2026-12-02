@@ -1,12 +1,15 @@
 /* ecrans/semis/edition-semis.ts — formulaire « Nouveau semis » / « Modifier »
    (#/semis/nouveau, #/semis/ID/modifier) : genre, nom, code, plusieurs dates,
-   fournisseur, canal et date d'achat, notes. Enregistrer ramène à la liste. */
+   fournisseur, canal et date d'achat, notes. Enregistrer ramène à la liste.
+   Depuis une pollinisation (#/semis/nouveau/X003, bouton « Semer ces graines ») : le genre
+   et le nom du croisement sont préremplis, et le semis garde le lien (id_pollinisation). */
 import { Component, OnInit, inject, input, signal } from '@angular/core';
-import { Semis } from '../../modeles';
+import { Pollinisation, Semis } from '../../modeles';
 import { Entete } from '../../partage/entete';
 import { IcoCroix } from '../../partage/icones';
 import { GENRES_PRINCIPAUX } from '../../outils/constantes';
 import { datesDe, nouvelId } from '../../outils/fiches';
+import { nomCroisement, parentDe } from '../../outils/pollinisations';
 import { auj, coll, nomComplet } from '../../outils/texte';
 import { DonneesService } from '../../services/donnees.service';
 import { NavigationService } from '../../services/navigation.service';
@@ -27,6 +30,10 @@ export class EditionSemis implements OnInit {
 
   /** Identifiant du semis à modifier (rien pour un nouveau semis) */
   readonly id = input<string>();
+  /** Pollinisation dont viennent les graines (nouveau semis depuis « Semer ces graines ») */
+  readonly pollinisation = input<string>();
+  /** Pollinisation reliée au semis, et son nom (« Sarracenia flava × purpurea ») */
+  protected origine: { po: Pollinisation; nom: string } | null = null;
 
   protected existant: Semis | null = null;
   protected introuvable = false;
@@ -48,6 +55,18 @@ export class EditionSemis implements OnInit {
     if (id && !this.existant) { this.introuvable = true; return; }
     this.s = this.existant ? { ...this.existant } : { dates: [auj()] };
     const plantes = this.donnees.plantes(), semis = this.donnees.semis();
+    const idPo = this.existant ? this.existant.id_pollinisation : this.pollinisation();
+    const po = idPo ? this.donnees.pollinisations().find(x => x.id === idPo) : undefined;
+    if (po) {
+      this.origine = { po, nom: nomCroisement(po, plantes) };
+      if (!this.existant) {
+        // Nouveau semis : genre de la mère, nom « mère × père » (sans répéter le genre)
+        const m = parentDe(po, 'mere', plantes), p = parentDe(po, 'pere', plantes);
+        this.s.id_pollinisation = po.id;
+        if (m.genre) this.s.genre = m.genre;
+        this.s.nom = `${m.nom} × ${p.genre && p.genre !== m.genre ? `${p.genre} ` : ''}${p.nom}`;
+      }
+    }
     this.genres = [...new Set([...GENRES_PRINCIPAUX, ...plantes.map(p => p.genre), ...semis.map(x => x.genre)].filter((g): g is string => !!g))].sort(coll.compare);
     this.fournisseurs = [...new Set([...plantes, ...semis].map(x => x.fournisseur).filter((f): f is string => !!f))].sort(coll.compare);
     this.canaux = this.donnees.valeursConnues('canal');
@@ -101,8 +120,16 @@ export class EditionSemis implements OnInit {
     this.nav.formModifie = false;
     this.donnees.semis.set(semis);
     this.donnees.sauverSemis();
+    // Graines semées : la pollinisation d'origine passe à « graines récoltées » si ce n'était pas fait
+    const po = !ex && this.origine ? this.origine.po : null;
+    if (po && (po.statut === 'prévue' || po.statut === 'réalisée' || !po.statut)) {
+      po.statut = 'graines récoltées';
+      if (!po.date_recolte) po.date_recolte = auj();
+      this.donnees.sauverPollinisations();
+    }
     this.toast.afficher(ex ? 'Semis enregistré' : 'Semis ajouté');
-    this.nav.revenirA('/semis');
+    // (un semis fait depuis une pollinisation ramène à la fiche de celle-ci)
+    this.nav.revenirA(!ex && this.origine ? `/semis/pollinisations/${this.origine.po.id}` : '/semis');
   }
 
   supprimer(): void {

@@ -1,5 +1,5 @@
 /* ecrans/sauvegarde/sauvegarde.ts — onglet « Sauvegarde » (#/reglages)
-   « Exporter » crée un zip (collection, semis, tourbières, photos) ;
+   « Exporter » crée un zip (collection, semis, pollinisations, tourbières, photos) ;
    « Importer » lit un zip ou un CSV, puis propose « Ajouter à mes données » ou « Remplacer… » ;
    « Nouvelles plantes » ajoute à la collection les plantes d'un CSV préparé à part.
    Le travail lui-même est fait par services/sauvegarde.service.ts. */
@@ -27,6 +27,7 @@ export class Sauvegarde {
   private readonly sauvegarde = inject(SauvegardeService);
   protected readonly version = VERSION;
 
+  protected readonly pollinisations = computed(() => pluriel(this.donnees.pollinisations().length, 'pollinisation', 'pollinisations'));
   protected readonly tourbieres = computed(() => pluriel(this.donnees.tourbieres().length, 'tourbière', 'tourbières'));
   protected readonly dateExport = computed(() => { const e = this.donnees.meta().export; return e ? new Date(e).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : ''; });
   protected readonly importe = computed(() => { const i = this.donnees.meta().importe; return i ? i.split('-').reverse().join('/') : '—'; });
@@ -58,13 +59,13 @@ export class Sauvegarde {
     let lu: LectureImport;
     try { lu = await this.sauvegarde.lireFichier(f); } catch (err) { this.erreurImport.set(`Fichier illisible : ${(err as Error).message}`); return; }
     if (lu.erreur) { this.erreurImport.set(lu.erreur); return; }
-    const pl = lu.plantes || [], se = lu.semis || [], to = lu.tourbieres || [];
+    const pl = lu.plantes || [], se = lu.semis || [], to = lu.tourbieres || [], po = lu.pollinisations || [];
     const d = this.donnees;
     const graines = pl.filter(p => p.forme === 'graines').length;
     const nbPl = pl.length - graines, nbSe = se.length + graines;
     const nbPhotos = [...pl, ...se, ...to].reduce((n, p) => n + photosDe(p).length, 0);
-    const contenu = [nbPl ? pluriel(nbPl, 'plante', 'plantes') : '', nbSe ? pluriel(nbSe, 'semis', 'semis') : '', to.length ? pluriel(to.length, 'tourbière', 'tourbières') : '', nbPhotos ? pluriel(nbPhotos, 'photo', 'photos') : ''].filter(Boolean).join(', ');
-    const remplace = [lu.plantes ? `les ${d.plantes().length} plantes` : '', lu.semis ? `les ${d.semis().length} semis` : '', lu.tourbieres ? `les ${d.tourbieres().length} tourbières` : ''].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' et $1');
+    const contenu = [nbPl ? pluriel(nbPl, 'plante', 'plantes') : '', nbSe ? pluriel(nbSe, 'semis', 'semis') : '', po.length ? pluriel(po.length, 'pollinisation', 'pollinisations') : '', to.length ? pluriel(to.length, 'tourbière', 'tourbières') : '', nbPhotos ? pluriel(nbPhotos, 'photo', 'photos') : ''].filter(Boolean).join(', ');
+    const remplace = [lu.plantes ? `les ${d.plantes().length} plantes` : '', lu.semis ? `les ${d.semis().length} semis` : '', lu.pollinisations ? `les ${d.pollinisations().length} pollinisations` : '', lu.tourbieres ? `les ${d.tourbieres().length} tourbières` : ''].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' et $1');
     this.resume.set({
       fichier: f.name,
       contenu: contenu || 'rien à importer',

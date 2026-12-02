@@ -4,6 +4,7 @@
 } @else {
     <div lbc-entete [titre]="existant ? 'Modifier' : 'Nouveau semis'" [annuler]="true" enregistrer="form-semis" (annule)="annuler()"></div>
     <form class="edition" id="form-semis" novalidate (input)="saisie($event)" (change)="saisie($event)" (submit)="enregistrer($event)">
+      @if (origine; as o) {<p class="encart origine-pollin">Graines de la pollinisation <strong>{{ o.nom }}</strong> ({{ o.po.id }})</p>}
       <fieldset><legend>Graines</legend>
         <label class="f" for="s-genre"><span>Genre</span><input id="s-genre" name="genre" [value]="valeur('genre')" list="l-s-genre" autocomplete="off" autocapitalize="off">
           <datalist id="l-s-genre">@for (g of genres; track g) {<option [value]="g"></option>}</datalist></label>

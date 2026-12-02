@@ -1,4 +1,5 @@
 <!-- Écran Semis (voir liste-semis.ts) : titre, recherche, liste des semis -->
+    <nav lbc-sous-menu-semis actif="semis"></nav>
     <div class="fiche-tete"><h1>Semis</h1><p class="capitales">{{ donnees.semis().length }} semis</p></div>
     <div lbc-separateur></div>
     <div class="outils"><div class="recherche"><svg lbc-loupe></svg><input type="search" id="q" placeholder="Rechercher un semis ou un code" [value]="q()" (input)="chercher($event)" autocomplete="off" enterkeyhint="search"></div></div>
