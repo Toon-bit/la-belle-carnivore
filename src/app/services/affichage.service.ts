@@ -10,6 +10,7 @@ export class AffichageService {
     q: '', genre: 'Tous', qs: '',
     r: { q: '', genre: 'Tous', possede: 'tous', auteur: '', periode: '', tri: 'nom' },
     e: { q: '', espece: 'Toutes' },
+    v: { q: '', site: 'Tous', tri: 'cultivar', stock: 'toutes' },
     defilement: {},
   };
 }
