@@ -1,0 +1,51 @@
+# Relevé mensuel des Sarracenia en vente (onglet Registre → En vente).
+# Le 1er de chaque mois, GitHub lance scripts/releve-en-vente.mjs : un programme
+# ordinaire (sans IA) qui lit les sites des cinq pépinières et réécrit
+# public/data/en-vente.json. Si le fichier a changé, il est enregistré sur main,
+# puis la publication de l'app est lancée. Un site en panne garde ses anciennes offres.
+# Bouton « Run workflow » (onglet Actions) pour le lancer à la main.
+name: Relevé des offres en vente
+
+on:
+  schedule:
+    - cron: '17 4 1 * *' # le 1er du mois vers 5 h (heure de Paris en hiver)
+  workflow_dispatch:
+
+permissions:
+  contents: write # enregistrer le nouveau fichier
+  actions: write # lancer la publication
+
+# Jamais deux relevés en même temps
+concurrency:
+  group: releve-en-vente
+  cancel-in-progress: false
+
+jobs:
+  releve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Relever les offres des cinq sites
+        run: node scripts/releve-en-vente.mjs
+      - name: Enregistrer et publier si le fichier a changé
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- public/data/en-vente.json; then
+            echo "Aucun changement : rien à enregistrer."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/en-vente.json
+          git commit -m "Relevé mensuel des offres en vente ($(date -u +%Y-%m-%d))"
+          git push origin HEAD:main
+          # Un envoi fait par GitHub lui-même ne relance pas les autres tâches :
+          # on lance donc la publication explicitement.
+          gh workflow run publier.yml --ref main
