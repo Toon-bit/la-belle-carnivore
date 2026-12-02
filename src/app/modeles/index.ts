@@ -7,6 +7,7 @@ export * from './fiche';
 export * from './plante';
 export * from './semis';
 export * from './tourbiere';
+export * from './journal';
 export * from './registre';
 export * from './app';
 

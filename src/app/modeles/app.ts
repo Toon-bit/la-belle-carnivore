@@ -1,5 +1,6 @@
 /* modeles/app.ts — réglages de l'app, formulaires, messages, photos, import */
 import type { Fiche, SorteFiche } from './index';
+import type { Observation } from './journal';
 import type { Plante } from './plante';
 import type { Semis } from './semis';
 import type { Tourbiere } from './tourbiere';
@@ -114,6 +115,8 @@ export interface LectureImport {
   plantes?: Plante[];
   semis?: Semis[];
   tourbieres?: Tourbiere[];
+  /** Observations du journal des plantes (journal.csv) */
+  journal?: Observation[];
   erreur?: string;
 }
 
