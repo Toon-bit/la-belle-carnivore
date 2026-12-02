@@ -1,7 +1,10 @@
 /* ecrans/collection/fiche-plante.ts — fiche d'une plante (#/plante/ID)
-   Photos, informations, journal d'observation (journal-plante.ts), puis l'encart
-   « Culture » en bas, qui réunit les valeurs propres à la plante et les conseils de son genre. */
-import { Component, computed, inject, input } from '@angular/core';
+   Photos, puis trois onglets pour garder la page courte :
+     Fiche ..... identité, acquisition, registre ICPS, liens et notes ;
+     Journal ... observations datées (journal-plante.ts) ;
+     Culture ... valeurs propres à la plante et conseils de son genre.
+   L'onglet choisi est gardé d'une fiche à l'autre tant que l'app est ouverte. */
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Champ, ConseilGenre, LigneFiche, Plante } from '../../modeles';
 import { BandePhotos } from '../../partage/bande-photos';
@@ -33,6 +36,11 @@ const LIGNES_CULTURE: { label: string; k?: string; c: keyof ConseilGenre | 'rust
   { label: 'Températures acceptées', k: 'temperature', c: 'temperature' },
   { label: 'Origine', k: 'origine_geo', c: 'origine' },
 ];
+/** Les trois onglets de la fiche */
+type OngletFiche = 'fiche' | 'journal' | 'culture';
+// Dernier onglet choisi (gardé quand on passe à une autre fiche ou qu'on revient de Modifier)
+let dernierOnglet: OngletFiche = 'fiche';
+
 // Ordre des sections sur la fiche (différent du formulaire)
 const ORDRE_FICHE = ['Acquisition', 'Identité', 'Registre ICPS', 'Liens et notes'];
 
@@ -49,6 +57,11 @@ export class FichePlante {
 
   constructor() { this.registre.charger().catch(() => {}); }
 
+  protected readonly onglet = signal<OngletFiche>(dernierOnglet);
+  choisirOnglet(o: OngletFiche): void { this.onglet.set(o); dernierOnglet = o; }
+  /** Nombre d'observations, affiché sur l'onglet Journal */
+  protected readonly nbObservations = computed(() => this.donnees.journal().filter(o => o.plante === this.id()).length);
+
   protected readonly plante = computed(() => this.donnees.plantes().find(x => x.id === this.id()) || null);
 
   // Tout ce qu'affiche la fiche, recalculé quand la plante ou les conseils changent
@@ -56,7 +69,7 @@ export class FichePlante {
     const p = this.plante();
     if (!p) return null;
     const fourn = champsFournisseur(p);
-    let aMarque = false;
+    let aMarque = false, marqueFiche = false;
     // genre, catégorie, espèce ou groupe et forme sont déjà dans le titre et le sous-titre
     const redit = (c: Champ): boolean => c.k === 'genre' || c.k === 'categorie' || c.k === 'forme' || c.k === 'groupe';
     // Une ligne de la fiche, avec la mention « ❦ fournisseur » si la valeur vient du site du fournisseur
@@ -72,6 +85,7 @@ export class FichePlante {
       lignes: s.champs.filter(c => c.k !== 'nom' && c.k !== 'a_verifier' && !redit(c) && !(c.k === 'icps_statut' && p[c.k] === 'sans objet') && rempli(c.k))
         .map(c => ligne(c.label, c.k)),
     })).filter(s => s.lignes.length);
+    marqueFiche = aMarque; aMarque = false;
 
     const conseil = this.donnees.conseils().find(c => c.genre && c.genre === p.genre) || null;
     let ligneGenre = false;
@@ -107,7 +121,8 @@ export class FichePlante {
       lignesCulture,
       conseil,
       ligneGenre,
-      aMarque,
+      marqueFiche,
+      marqueCulture: aMarque,
       infos: p.infos_completees && !fourn.size ? p.infos_completees : '',
     };
   });

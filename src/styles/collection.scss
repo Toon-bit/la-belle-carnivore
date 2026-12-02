@@ -13,7 +13,7 @@
 .f-marque{color:var(--mousse);font-size:13px;margin-left:5px;white-space:nowrap}
 
 /* Fiche : section Culture unique, en bas */
-.encart.culture{margin:22px 0 10px;padding:4px 14px 12px}
+.encart.culture{margin:12px 0 10px;padding:4px 14px 12px}
 .encart.culture h2{font-size:22px;font-style:italic;font-weight:500;margin:10px 0 4px;display:flex;align-items:baseline;gap:8px}
 .encart.culture h2 .petit{font-family:var(--corps);font-style:normal;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
 .encart.culture dl.champs .champ:last-child{border-bottom:0}
@@ -21,7 +21,14 @@
 .repere-genre{display:block;font-size:14px;color:var(--texte-2);margin-top:2px}
 
 /* Fiche : journal d'observation (journal-plante.ts) */
-.journal > .bouton{margin:10px 0 4px}
+.journal > .bouton{margin:12px 0 4px}
+
+/* Fiche : onglets Fiche / Journal / Culture (même dessin que les sous-menus du Registre) */
+.onglets-fiche{display:flex;margin:12px 0 6px;border:1px solid var(--sapin);border-radius:10px;overflow:hidden}
+.onglets-fiche button{flex:1;border:0;background:transparent;color:var(--sapin);font-size:16px;min-height:42px;padding:0 6px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.onglets-fiche button + button{border-left:1px solid var(--sapin)}
+.onglets-fiche button.actif{background:var(--sapin);color:var(--creme)}
+.onglets-fiche small{font-size:12.5px;opacity:.8;font-variant-numeric:lining-nums tabular-nums}
 .journal-liste{list-style:none;margin:8px 0 0;padding:0}
 .journal-liste > li{border-bottom:1px solid var(--filet);padding:4px 0 8px}
 .journal-liste > li:last-child{border-bottom:0}

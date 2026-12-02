@@ -8,15 +8,28 @@
     <div lbc-separateur></div>
     <div id="photos" class="photos"><lbc-bande-photos [fiche]="v.p" sorte="plante" /></div>
     @if (v.p.a_verifier) {<p class="alerte"><strong>À vérifier :</strong> {{ v.p.a_verifier }}</p>}
-    @for (s of v.sections; track s.titre) {<section class="section"><h2>{{ s.titre }}</h2><dl class="champs">@for (l of s.lignes; track l.label) {<div lbc-champ [ligne]="l"></div>}</dl></section>}
-    @if (!v.sections.length && !v.lignesCulture.length) {<p class="vide">Seul le nom est renseigné. Touchez Modifier pour compléter la fiche.</p>}
-    @if (v.cultivar; as c) {<p><a class="bouton secondaire" [routerLink]="['/registre', c.i]">Voir le détail ICPS de {{ c.cultivar }}</a></p>}
-    <section lbc-journal [plante]="v.p"></section>
+    <nav class="sous-menu onglets-fiche" aria-label="Partie de la fiche">
+      <button type="button" [class.actif]="onglet() === 'fiche'" [attr.aria-pressed]="onglet() === 'fiche'" (click)="choisirOnglet('fiche')">Fiche</button>
+      <button type="button" id="onglet-journal" [class.actif]="onglet() === 'journal'" [attr.aria-pressed]="onglet() === 'journal'" (click)="choisirOnglet('journal')">Journal@if (nbObservations()) {<small>{{ nbObservations() }}</small>}</button>
+      <button type="button" id="onglet-culture" [class.actif]="onglet() === 'culture'" [attr.aria-pressed]="onglet() === 'culture'" (click)="choisirOnglet('culture')">Culture</button>
+    </nav>
+    @switch (onglet()) {
+    @case ('journal') {<section lbc-journal [plante]="v.p"></section>}
+    @case ('culture') {
     @if (v.lignesCulture.length) {<section class="encart culture"><h2>Culture@if (v.conseil; as c) { <span class="petit">des {{ c.genre }}</span>}</h2>
       <dl class="champs">@for (l of v.lignesCulture; track l.label) {<div lbc-champ [ligne]="l"></div>}</dl>
       @if (v.ligneGenre) {<p class="petit">Conseils généraux pour le genre : <a [href]="v.conseil?.source" target="_blank" rel="noopener">Les Dents de la Terre</a>. Une valeur saisie sur cette fiche les remplace.</p>}</section>}
-    @if (v.aMarque) {<p class="note-legende"><span class="f-marque">❦ fournisseur</span> : information reprise de la fiche du fournisseur le 29/11/2026, pas saisie par vous.</p>}
+    @else {<p class="vide">Pas d’indication de culture pour cette plante. Touchez Modifier pour en saisir.</p>}
+    @if (v.marqueCulture) {<p class="note-legende"><span class="f-marque">❦ fournisseur</span> : information reprise de la fiche du fournisseur le 29/11/2026, pas saisie par vous.</p>}
+    }
+    @default {
+    @for (s of v.sections; track s.titre) {<section class="section"><h2>{{ s.titre }}</h2><dl class="champs">@for (l of s.lignes; track l.label) {<div lbc-champ [ligne]="l"></div>}</dl></section>}
+    @if (!v.sections.length) {<p class="vide">Seul le nom est renseigné. Touchez Modifier pour compléter la fiche.</p>}
+    @if (v.cultivar; as c) {<p><a class="bouton secondaire" [routerLink]="['/registre', c.i]">Voir le détail ICPS de {{ c.cultivar }}</a></p>}
+    @if (v.marqueFiche) {<p class="note-legende"><span class="f-marque">❦ fournisseur</span> : information reprise de la fiche du fournisseur le 29/11/2026, pas saisie par vous.</p>}
     @if (v.infos) {<p class="note-legende">{{ v.infos }}</p>}
+    }
+    }
     <p class="petit" style="text-align:center;margin-top:18px">Fiche {{ v.p.id }}</p>
 } @else {
     <div lbc-entete titre="Plante introuvable"></div><p class="vide">Cette plante n’existe plus.</p>

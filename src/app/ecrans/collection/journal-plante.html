@@ -1,5 +1,4 @@
 <!-- Section « Journal » de la fiche plante (voir journal-plante.ts) -->
-<h2>Journal</h2>
 @if (ouvert() === '') {<ng-container *ngTemplateOutlet="formulaire" />}
 @else if (ouvert() === null) {<button class="bouton secondaire" type="button" id="ajouter-observation" (click)="ouvrir()">Ajouter une observation</button>}
 @if (entrees().length) {
