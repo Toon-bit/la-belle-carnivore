@@ -3,8 +3,8 @@
    (Fichier JavaScript simple, copié tel quel par Angular puis complété par
    scripts/apres-compilation.mjs.) */
 
-// Nom de la copie. Rempli à la compilation avec la version de package.json :
-// une nouvelle version change ce nom, ce qui fait télécharger la mise à jour aux téléphones.
+// Nom de la copie. Rempli à la compilation avec la version de package.json et la date du
+// relevé des offres en vente : un changement de l'une ou de l'autre fait télécharger la mise à jour.
 const CACHE = 'lbc-v__VERSION__';
 // Fichiers copiés sur le téléphone à l'installation. La liste est fabriquée
 // automatiquement à la compilation à partir du dossier dist/ :

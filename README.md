@@ -21,11 +21,13 @@ L'app est écrite avec **Angular** (version 22), en TypeScript strict.
 | `src/app/outils/` | Réglages fixes (champs, colonnes CSV) et petites fonctions (textes, dates, CSV, zip). |
 | `src/styles/` | Styles en SCSS : `style.scss` pour le commun, puis un fichier par onglet ; polices dans `fonts/`. |
 | `public/` | Fichiers copiés tels quels : `sw.js` (hors connexion), `manifest.webmanifest`, `data/`, `icons/`. |
-| `scripts/apres-compilation.mjs` | Après la compilation Angular : version et liste des fichiers hors connexion dans `dist/sw.js`. |
+| `scripts/apres-compilation.mjs` | Après la compilation Angular : version, date du relevé des offres et liste des fichiers hors connexion dans `dist/sw.js`. |
+| `scripts/releve-en-vente.mjs` | Relevé mensuel des offres « En vente » (voir plus bas) ; `scripts/releve/sites.mjs` lit chaque site, `scripts/releve/rapprochement.mjs` applique les règles de rapprochement avec l'ICPS. |
 | `public/data/especes.json` | Espèces, sous-espèces, variétés et formes de Sarracenia (Registre → Espèces), d'après http://www.sarracenia.fr/. |
-| `public/data/en-vente.json` | Cultivars de Sarracenia en vente sur les sites des pépinières (Registre → En vente) : nom ICPS, nom sur le site, site, taille, prix, disponibilité, lien. Relevé du 2 décembre 2026. |
+| `public/data/en-vente.json` | Cultivars de Sarracenia en vente sur les sites des pépinières (Registre → En vente) : nom ICPS, nom sur le site, site, taille, prix, disponibilité, lien. Relevé automatique chaque mois (voir plus bas). |
 | `docs/format-nouvelles-plantes.md` | Format du CSV « Nouvelles plantes » (onglet Sauvegarde). |
 | `.github/workflows/publier.yml` | Compilation et mise en ligne automatiques à chaque envoi. |
+| `.github/workflows/releve-en-vente.yml` | Relevé des offres en vente le 1er de chaque mois, puis publication. |
 
 Les données du téléphone (localStorage `lbc.*` et base de photos IndexedDB
 `lbc-photos`) sont les mêmes qu'avant le passage à Angular : rien à refaire
@@ -38,6 +40,28 @@ après la mise à jour.
    C'est lui qui fait télécharger la mise à jour aux téléphones.
 3. Envoyer les modifications sur la branche `main` : GitHub compile et met en ligne
    tout seul (onglet **Actions** du dépôt pour suivre).
+
+## Relevé mensuel des offres en vente
+
+Le 1er de chaque mois, GitHub lance `node scripts/releve-en-vente.mjs` (bouton
+**Run workflow** de « Relevé des offres en vente », onglet **Actions**, pour le lancer
+à la main). C'est un programme ordinaire, sans IA, qui suit toujours les mêmes règles :
+
+1. il lit les Sarracenia de chaque pépinière : Carnivore de Sologne et Carniflore
+   (boutiques Shopify, `products.json`), Les Dents de la Terre (WooCommerce, API publique),
+   Plantecarnivore33 (Wix, plan du site puis fiche de chaque produit) et Cédric Carnivores
+   (PrestaShop, liste de la catégorie puis chaque taille des cultivars retenus) ;
+2. il garde un produit seulement si son nom correspond à un cultivar enregistré à l'ICPS
+   (`public/data/registre.json`) : ni croisement, ni semis ou graines, ni OP, ni description
+   de forme (« 'Giant' »), ni homonyme d'une autre espèce (« leucophylla 'Burgundy' »),
+   ni nom absent du registre ;
+3. il réécrit `public/data/en-vente.json` (avec, dans `sites`, la date du dernier relevé
+   réussi de chaque site), l'enregistre sur `main` s'il a changé et lance la publication.
+
+Si un site est en panne ou a changé de présentation (aucune offre trouvée alors qu'il
+en avait), ses offres du relevé précédent sont gardées et le journal de la tâche le signale.
+Le nom du cache hors connexion contient la date du relevé : les téléphones reçoivent les
+nouvelles offres sans changer la version.
 
 ## Compiler sur un ordinateur (facultatif)
 
