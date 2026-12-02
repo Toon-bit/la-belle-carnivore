@@ -19,6 +19,8 @@ export const CLE_SEMIS = 'lbc.semis.v1';
 export const CLE_SEMIS_AVANT_IMPORT = 'lbc.semis.avant-import';
 export const CLE_TOURB = 'lbc.tourbieres.v1';
 export const CLE_TOURB_AVANT_IMPORT = 'lbc.tourbieres.avant-import';
+export const CLE_JOURNAL = 'lbc.journal.v1';
+export const CLE_JOURNAL_AVANT_IMPORT = 'lbc.journal.avant-import';
 
 // Genres qui ont leurs propres puces de filtre et leurs conseils de culture.
 export const GENRES_PRINCIPAUX: string[] = ['Sarracenia', 'Drosera', 'Pinguicula', 'Dionaea'];
@@ -74,6 +76,7 @@ export const COLONNES_SEMIS: string[] = ['id', 'genre', 'nom', 'code', 'dates', 
   'notes', 'infos_completees', 'a_verifier', 'categorie', 'icps_statut', 'icps_nom', 'icps_obtenteur', 'icps_annee', 'icps_remarque',
   'origine_geo', 'temperature', 'exposition', 'arrosage', 'substrat', 'emplacement', 'rusticite_c', 'prix_eur', 'id_plante', 'photos'];
 export const COLONNES_TOURB: string[] = ['id', 'nom', 'emplacement', 'notes', 'photos'];
+export const COLONNES_JOURNAL: string[] = ['id', 'plante', 'nom', 'date', 'nb_fleurs', 'couleur_fleurs', 'nb_pieges', 'taille_pieges', 'couleur_pieges', 'nervures', 'opercule', 'notes'];
 
 export const MOIS: string[] = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 // Périodes d'obtention des cultivars (registre ICPS).

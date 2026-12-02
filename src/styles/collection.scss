@@ -19,3 +19,17 @@
 .encart.culture dl.champs .champ:last-child{border-bottom:0}
 .encart.culture .petit{margin:8px 0 0}
 .repere-genre{display:block;font-size:14px;color:var(--texte-2);margin-top:2px}
+
+/* Fiche : journal d'observation (journal-plante.ts) */
+.journal > .bouton{margin:10px 0 4px}
+.journal-liste{list-style:none;margin:8px 0 0;padding:0}
+.journal-liste > li{border-bottom:1px solid var(--filet);padding:4px 0 8px}
+.journal-liste > li:last-child{border-bottom:0}
+.journal-date{display:flex;justify-content:space-between;align-items:center;font-family:var(--titre);font-size:20px;font-weight:600;color:var(--bordeaux)}
+.journal-date .lien-btn{font-family:var(--corps);font-weight:400;font-size:16px;padding:6px 2px}
+.journal-liste dl.champs .champ{grid-template-columns:96px 1fr;padding:5px 0}
+.journal-liste dl.champs .champ:last-child{border-bottom:0}
+.journal-form{background:var(--papier);border:1px solid var(--filet);border-radius:10px;padding:2px 14px 4px;margin:10px 0}
+.journal-form legend{font-size:19px!important;margin-top:10px!important}
+.journal-form .f input,.journal-form .f textarea{background:#fff}
+.journal-form .actions{margin-top:14px}

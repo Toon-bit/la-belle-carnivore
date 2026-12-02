@@ -1,6 +1,6 @@
 /* ecrans/collection/fiche-plante.ts — fiche d'une plante (#/plante/ID)
-   Photos, informations, puis l'encart « Culture » en bas, qui réunit les valeurs
-   propres à la plante et les conseils de son genre. */
+   Photos, informations, journal d'observation (journal-plante.ts), puis l'encart
+   « Culture » en bas, qui réunit les valeurs propres à la plante et les conseils de son genre. */
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Champ, ConseilGenre, LigneFiche, Plante } from '../../modeles';
@@ -9,6 +9,7 @@ import { ChampFiche } from '../../partage/champ';
 import { Entete } from '../../partage/entete';
 import { NomBotanique } from '../../partage/nom-botanique';
 import { Separateur } from '../../partage/separateur';
+import { JournalPlante } from './journal-plante';
 import { SECTIONS } from '../../outils/constantes';
 import { formatValeur, lienDe, norm } from '../../outils/texte';
 import { DonneesService } from '../../services/donnees.service';
@@ -37,7 +38,7 @@ const ORDRE_FICHE = ['Acquisition', 'Identité', 'Registre ICPS', 'Liens et note
 
 @Component({
   selector: 'lbc-fiche-plante',
-  imports: [RouterLink, BandePhotos, ChampFiche, Entete, NomBotanique, Separateur],
+  imports: [RouterLink, BandePhotos, ChampFiche, Entete, JournalPlante, NomBotanique, Separateur],
   templateUrl: './fiche-plante.html',
 })
 export class FichePlante {
