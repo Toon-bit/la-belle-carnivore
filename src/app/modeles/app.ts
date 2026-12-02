@@ -2,6 +2,7 @@
 import type { Fiche, SorteFiche } from './index';
 import type { Observation } from './journal';
 import type { Plante } from './plante';
+import type { Pollinisation } from './pollinisation';
 import type { Semis } from './semis';
 import type { Tourbiere } from './tourbiere';
 
@@ -22,6 +23,8 @@ export interface EtatAffichage {
   genre: string;
   /** Recherche des Semis */
   qs: string;
+  /** Statut choisi dans Semis → Pollinisation */
+  po: string;
   /** Recherche et filtres du Registre */
   r: { q: string; genre: string; possede: string; auteur: string; periode: string; tri: string };
   /** Recherche et espèce choisie du Registre → Espèces */
@@ -117,6 +120,7 @@ export interface LectureImport {
   tourbieres?: Tourbiere[];
   /** Observations du journal des plantes (journal.csv) */
   journal?: Observation[];
+  pollinisations?: Pollinisation[];
   erreur?: string;
 }
 

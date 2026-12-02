@@ -1,14 +1,18 @@
 /* ecrans/semis/fiche-semis.ts — fiche d'un semis (#/semis/ID)
-   Dates de semis (avec ajout d'une date), photos datées, origine des graines. */
+   Dates de semis (avec ajout d'une date), photos datées, origine des graines
+   (dont la pollinisation d'où elles viennent, avec un lien vers sa fiche). */
 import { Component, computed, inject, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { LigneFiche } from '../../modeles';
 import { BandePhotos } from '../../partage/bande-photos';
 import { ChampFiche } from '../../partage/champ';
 import { Entete } from '../../partage/entete';
+import { IcoChevron } from '../../partage/icones';
 import { NomBotanique } from '../../partage/nom-botanique';
 import { Separateur } from '../../partage/separateur';
 import { dateCourte } from '../../outils/dates';
 import { datesDe } from '../../outils/fiches';
+import { parentsDe, resumeStatut } from '../../outils/pollinisations';
 import { auj, formatValeur, lienDe } from '../../outils/texte';
 import { DonneesService } from '../../services/donnees.service';
 import { ToastService } from '../../services/toast.service';
@@ -19,7 +23,7 @@ const AUTRES: [string, string][] = [['groupe', 'Espèce ou groupe'], ['fournisse
 
 @Component({
   selector: 'lbc-fiche-semis',
-  imports: [BandePhotos, ChampFiche, Entete, NomBotanique, Separateur],
+  imports: [RouterLink, BandePhotos, ChampFiche, Entete, IcoChevron, NomBotanique, Separateur],
   templateUrl: './fiche-semis.html',
 })
 export class FicheSemis {
@@ -33,8 +37,10 @@ export class FicheSemis {
     const s = this.donnees.semis().find(x => x.id === this.id());
     if (!s) return null;
     const d = datesDe(s);
+    const po = s.id_pollinisation ? this.donnees.pollinisations().find(x => x.id === s.id_pollinisation) : undefined;
     return {
       s,
+      pollinisation: po ? { id: po.id, ...parentsDe(po, this.donnees.plantes()), sous: resumeStatut(po) } : null,
       dates: d.map((x, i) => ({ date: formatValeur('date_semis', x), rang: d.length > 1 ? i + 1 : 0, suffixe: i ? 'e' : 'er' })),
       autres: AUTRES.filter(([k]) => s[k] && String(s[k]).trim())
         .map(([k, l]): LigneFiche => ({ label: l, texte: formatValeur(k, String(s[k])), lien: lienDe(k, String(s[k])) })),

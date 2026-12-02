@@ -1,7 +1,7 @@
 # La Belle Carnivore
 
 Web app (installable sur l'iPhone) pour gérer une collection de plantes carnivores :
-collection, semis, tourbières, registre des cultivars ICPS et sauvegarde CSV / zip.
+collection, semis et pollinisations, tourbières, registre des cultivars ICPS et sauvegarde CSV / zip.
 Les données restent sur le téléphone ; rien n'est envoyé sur internet.
 
 Adresse : https://toon-bit.github.io/la-belle-carnivore/
@@ -14,7 +14,7 @@ L'app est écrite avec **Angular** (version 22), en TypeScript strict.
 |---|---|
 | `src/app/app.ts`, `app.html` | Le cadre de l'app (écran en cours, barre d'onglets, messages, visionneuse). Le plan détaillé est en tête de `app.ts`. |
 | `src/app/app.routes.ts` | Quelle adresse (`#/plante/P012`…) affiche quel écran. |
-| `src/app/ecrans/` | Un dossier par onglet (`collection`, `semis`, `tourbieres`, `registre`, `sauvegarde`), un composant par écran : un fichier `.ts` (ce que fait l'écran) et un fichier `.html` (ce qu'il affiche). |
+| `src/app/ecrans/` | Un dossier par onglet (`collection`, `semis`, `tourbieres`, `registre`, `sauvegarde`, plus `pollinisations` pour le sous-menu Semis → Pollinisation), un composant par écran : un fichier `.ts` (ce que fait l'écran) et un fichier `.html` (ce qu'il affiche). |
 | `src/app/partage/` | Morceaux réutilisés : barre du haut, bandeau de photos, visionneuse, miniatures, icônes… |
 | `src/app/services/` | Données partagées par tous les écrans : fiches (`donnees`), photos, registre ICPS, navigation, messages, export / import (`sauvegarde`). |
 | `src/app/modeles/` | Forme des données (`Plante`, `Semis`, `Tourbiere`, `Cultivar`, réglages…) : la compilation refuse tout code, y compris dans les `.html`, qui ne les respecte pas. |
