@@ -9,6 +9,7 @@ export * from './plante';
 export * from './semis';
 export * from './pollinisation';
 export * from './tourbiere';
+export * from './journal';
 export * from './registre';
 export * from './app';
 

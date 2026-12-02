@@ -2,18 +2,18 @@
    services/donnees.service.ts — les données de l'app et leur enregistrement
    =====================================================================
    Les données restent sur le téléphone :
-     - localStorage → plantes, semis, pollinisations, tourbières, informations de suivi (texte JSON) ;
+     - localStorage → plantes, semis, pollinisations, tourbières, journal des plantes, informations de suivi (texte JSON) ;
      - IndexedDB    → les photos (voir photos.service.ts).
    Les noms des tiroirs (outils/constantes.ts) sont ceux d'avant le passage à
    Angular : les données déjà présentes sur l'iPhone sont reprises telles quelles.
 
    Les listes sont des « signaux » Angular : chaque écran qui les lit se
    redessine tout seul quand elles changent. Après avoir modifié une fiche,
-   appeler sauver(), sauverSemis(), sauverPollinisations() ou sauverTourb()
+   appeler sauver(), sauverSemis(), sauverPollinisations(), sauverTourb() ou sauverJournal()
    (ou enregistrer(sorte)). */
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { ConseilGenre, Meta, Plante, Pollinisation, Semis, SorteFiche, Tourbiere } from '../modeles';
-import { CLE_META, CLE_PLANTES, CLE_POLLIN, CLE_SEMIS, CLE_TOURB, GENRES_PRINCIPAUX } from '../outils/constantes';
+import { ConseilGenre, Meta, Observation, Plante, Pollinisation, Semis, SorteFiche, Tourbiere } from '../modeles';
+import { CLE_JOURNAL, CLE_META, CLE_PLANTES, CLE_POLLIN, CLE_SEMIS, CLE_TOURB, GENRES_PRINCIPAUX } from '../outils/constantes';
 import { integrerGraines } from '../outils/fiches';
 import { auj, coll } from '../outils/texte';
 import { ToastService } from './toast.service';
@@ -28,6 +28,8 @@ export class DonneesService {
   readonly tourbieres = signal<Tourbiere[]>([]);
   /** Pollinisations (croisements) de l'onglet Semis */
   readonly pollinisations = signal<Pollinisation[]>([]);
+  /** Journal d'observation des plantes (toutes les plantes, chaque observation porte l'id de sa plante) */
+  readonly journal = signal<Observation[]>([]);
   readonly meta = signal<Meta>({});
   /** Conseils de culture par genre (data/conseils.json) */
   readonly conseils = signal<ConseilGenre[]>([]);
@@ -61,6 +63,7 @@ export class DonneesService {
   sauverSemis(): void { this.semis.set(this.semis().slice()); this.ecrire(CLE_SEMIS, this.semis()); }
   sauverTourb(): void { this.tourbieres.set(this.tourbieres().slice()); this.ecrire(CLE_TOURB, this.tourbieres()); }
   sauverPollinisations(): void { this.pollinisations.set(this.pollinisations().slice()); this.ecrire(CLE_POLLIN, this.pollinisations()); }
+  sauverJournal(): void { this.journal.set(this.journal().slice()); this.ecrire(CLE_JOURNAL, this.journal()); }
   // Enregistre la liste d'une sorte de fiche (utilisé par les photos).
   enregistrer(sorte: SorteFiche): void {
     if (sorte === 'semis') this.sauverSemis();
@@ -75,7 +78,7 @@ export class DonneesService {
 
   /* ---------- Au lancement ---------- */
   // Reprend les données du téléphone, ou à défaut celles de data/collection.json.
-  // Charge aussi les conseils de culture, les semis, les pollinisations et les tourbières.
+  // Charge aussi les conseils de culture, les semis et les tourbières.
   async charger(): Promise<void> {
     let meta: Meta = JSON.parse(localStorage.getItem(CLE_META) || '{}');
     let plantes: Plante[];
@@ -94,6 +97,7 @@ export class DonneesService {
     this.plantes.set(plantes);
     this.semis.set(JSON.parse(localStorage.getItem(CLE_SEMIS) || '[]'));
     this.tourbieres.set(JSON.parse(localStorage.getItem(CLE_TOURB) || '[]'));
+    this.journal.set(JSON.parse(localStorage.getItem(CLE_JOURNAL) || '[]'));
     this.pollinisations.set(JSON.parse(localStorage.getItem(CLE_POLLIN) || '[]'));
     // Les plantes « graines » partent dans l'onglet Semis
     const mig = integrerGraines(this.plantes(), this.semis());

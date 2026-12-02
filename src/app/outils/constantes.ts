@@ -19,6 +19,8 @@ export const CLE_SEMIS = 'lbc.semis.v1';
 export const CLE_SEMIS_AVANT_IMPORT = 'lbc.semis.avant-import';
 export const CLE_TOURB = 'lbc.tourbieres.v1';
 export const CLE_TOURB_AVANT_IMPORT = 'lbc.tourbieres.avant-import';
+export const CLE_JOURNAL = 'lbc.journal.v1';
+export const CLE_JOURNAL_AVANT_IMPORT = 'lbc.journal.avant-import';
 export const CLE_POLLIN = 'lbc.pollinisations.v1';
 export const CLE_POLLIN_AVANT_IMPORT = 'lbc.pollinisations.avant-import';
 
@@ -80,6 +82,7 @@ export const COLONNES_SEMIS: string[] = ['id', 'genre', 'nom', 'code', 'dates', 
   'origine_geo', 'temperature', 'exposition', 'arrosage', 'substrat', 'emplacement', 'rusticite_c', 'prix_eur', 'id_plante', 'id_pollinisation', 'photos'];
 export const COLONNES_TOURB: string[] = ['id', 'nom', 'emplacement', 'notes', 'photos'];
 export const COLONNES_POLLIN: string[] = ['id', 'statut', 'date', 'mere', 'mere_nom', 'pere', 'pere_nom', 'date_recolte', 'notes'];
+export const COLONNES_JOURNAL: string[] = ['id', 'plante', 'nom', 'date', 'nb_fleurs', 'couleur_fleurs', 'nb_pieges', 'taille_pieges', 'couleur_pieges', 'nervures', 'opercule', 'notes'];
 
 export const MOIS: string[] = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 // Périodes d'obtention des cultivars (registre ICPS).
