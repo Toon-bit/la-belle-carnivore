@@ -15,9 +15,12 @@
 }
 
 <!-- Un champ du formulaire : liste déroulante, zone de texte ou champ de saisie -->
-<ng-template #champ let-c><label class="f" [for]="c.id"><span>{{ c.label }}@if (c.requis) { <b>*</b>}</span>@switch (c.type) {
+<ng-template #champ let-c><label class="f" [for]="c.id" [class.cache]="c.siGenre && genre() !== c.siGenre"><span>{{ c.label }}@if (c.requis) { <b>*</b>}</span>@switch (c.type) {
   @case ('select') {<select [id]="c.id" [name]="c.k"><option value="">—</option>@for (o of c.options; track o) {<option [selected]="o === c.valeur">{{ o }}</option>}
         @if (c.autre) {<option selected>{{ c.autre }}</option>}</select>}
+  @case ('genre') {<select [id]="c.id" name="genre_choix"><option value="">—</option>@for (o of c.options; track o) {<option [selected]="o === genreChoix()">{{ o }}</option>}
+        <option value="Autre" [selected]="genreChoix() === 'Autre'">Autre…</option></select>
+      @if (genreChoix() === 'Autre') {<input class="genre-autre" name="genre_autre" [value]="genreAutre" placeholder="Nom du genre" aria-label="Autre genre" autocomplete="off" autocapitalize="words">}}
   @case ('textarea') {<textarea [id]="c.id" [name]="c.k" rows="3" [value]="c.valeur"></textarea>}
   @default {<input [id]="c.id" [name]="c.k" [type]="c.type || 'text'" [value]="c.valeur" [attr.inputmode]="c.type === 'number' ? 'decimal' : null" [attr.step]="c.type === 'number' ? c.step : null" [attr.list]="c.liste ? 'l-' + c.k : null" [required]="!!c.requis" autocomplete="off" [attr.autocapitalize]="!c.type ? 'off' : null">@if (c.liste) {<datalist [id]="'l-' + c.k">@for (s of c.suggestions; track s) {<option [value]="s"></option>}</datalist>}}
 }@if (c.aide) {<div class="aide">{{ c.aide }}</div>}@if (c.requis) {<div class="erreur" [class.cache]="!erreurNom()" id="err-nom">Le nom est obligatoire.</div>}</label></ng-template>

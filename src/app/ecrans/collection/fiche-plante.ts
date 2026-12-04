@@ -70,8 +70,8 @@ export class FichePlante {
     if (!p) return null;
     const fourn = champsFournisseur(p);
     let aMarque = false, marqueFiche = false;
-    // genre, catégorie, espèce ou groupe et forme sont déjà dans le titre et le sous-titre
-    const redit = (c: Champ): boolean => c.k === 'genre' || c.k === 'categorie' || c.k === 'forme' || c.k === 'groupe';
+    // genre, catégorie, espèce ou groupe, type et forme sont déjà dans le titre et le sous-titre
+    const redit = (c: Champ): boolean => c.k === 'genre' || c.k === 'categorie' || c.k === 'forme' || c.k === 'groupe' || c.k === 'type';
     // Une ligne de la fiche, avec la mention « ❦ fournisseur » si la valeur vient du site du fournisseur
     const ligne = (label: string, k: string, repere = ''): LigneFiche => {
       const marque = fourn.has(k);
@@ -114,8 +114,8 @@ export class FichePlante {
     const cultivar = this.registre.cultivarDePlante(p);
     return {
       p,
-      // Sous-titre : catégorie · espèce ou groupe (ex. « plante carnivore · purpurea ssp. venosa »)
-      sousTitre: [p.categorie === 'accompagnement' ? 'plante d’accompagnement' : 'plante carnivore', p.groupe || '', p.forme === 'graines' ? 'graines' : ''].filter(Boolean).join(' · '),
+      // Sous-titre : catégorie · espèce ou groupe · type (ex. « plante carnivore · capensis · sub-tropical »)
+      sousTitre: [p.categorie === 'accompagnement' ? 'plante d’accompagnement' : 'plante carnivore', p.groupe || '', p.genre === 'Drosera' ? p.type || '' : '', p.forme === 'graines' ? 'graines' : ''].filter(Boolean).join(' · '),
       sections,
       cultivar,
       lignesCulture,

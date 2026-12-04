@@ -29,6 +29,10 @@ export const STATUTS_POLLINISATION: StatutPollinisation[] = ['prévue', 'réalis
 
 // Genres qui ont leurs propres puces de filtre et leurs conseils de culture.
 export const GENRES_PRINCIPAUX: string[] = ['Sarracenia', 'Drosera', 'Pinguicula', 'Dionaea'];
+// Genres proposés dans la liste déroulante du formulaire (« Autre » ouvre une saisie libre).
+export const GENRES_FORMULAIRE: string[] = ['Sarracenia', 'Drosera', 'Dionaea', 'Pinguicula'];
+// Types de Drosera (champ « type », proposé seulement quand le genre est Drosera).
+export const TYPES_DROSERA: string[] = ['pygmée', 'tempéré', 'tropical', 'sub-tropical'];
 // Statuts possibles du rapprochement entre une plante et le registre ICPS.
 export const STATUTS_ICPS: string[] = ['enregistré', 'probable', 'à vérifier', 'non vérifié', 'non trouvé', 'non enregistré', 'sans objet'];
 
@@ -36,7 +40,8 @@ export const STATUTS_ICPS: string[] = ['enregistré', 'probable', 'à vérifier'
    Les clés sont celles du fichier collection.csv (et de l'export). */
 export const SECTIONS: Section[] = [
   { titre: 'Identité', champs: [
-    { k: 'genre', label: 'Genre', liste: true },
+    { k: 'genre', label: 'Genre', type: 'genre', options: GENRES_FORMULAIRE },
+    { k: 'type', label: 'Type', type: 'select', options: TYPES_DROSERA, siGenre: 'Drosera' },
     { k: 'nom', label: 'Nom', requis: true, aide: 'Sans le genre, par exemple : capensis ‘Bainskloof’' },
     { k: 'categorie', label: 'Catégorie', type: 'select', options: ['carnivore', 'accompagnement'] },
     { k: 'groupe', label: 'Espèce ou groupe', liste: true },
@@ -74,7 +79,7 @@ export const SECTIONS: Section[] = [
 export const CHAMPS = SECTIONS.flatMap(s => s.champs);
 
 // Colonnes des fichiers CSV, dans l'ordre (export et import).
-export const COLONNES_CSV: string[] = ['id', 'categorie', 'genre', 'nom', 'groupe', 'icps_statut', 'icps_nom', 'icps_obtenteur', 'icps_annee', 'icps_remarque',
+export const COLONNES_CSV: string[] = ['id', 'categorie', 'genre', 'nom', 'groupe', 'type', 'icps_statut', 'icps_nom', 'icps_obtenteur', 'icps_annee', 'icps_remarque',
   'forme', 'fournisseur', 'canal', 'date_acquisition', 'date_semis', 'prix_eur', 'emplacement', 'rusticite_c', 'origine_geo',
   'temperature', 'exposition', 'arrosage', 'substrat', 'url', 'titre_fiche', 'notes', 'infos_completees', 'a_verifier', 'photos'];
 export const COLONNES_SEMIS: string[] = ['id', 'genre', 'nom', 'code', 'dates', 'groupe', 'fournisseur', 'canal', 'date_acquisition', 'url', 'titre_fiche',
