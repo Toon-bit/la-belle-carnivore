@@ -1,4 +1,4 @@
-/* tourbieres.scss — Onglet « Tourbières » : bouton « Ajouter une photo » et grille des photos datées.
+/* tourbieres.scss — Onglet « Tourbières » : bouton « Ajouter une photo », grille des photos datées, plantes.
    Les couleurs et polices viennent de style.css (var(--nom)). */
 
 /* Tourbières : suivi photo */
@@ -8,3 +8,10 @@
 .grille-suivi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
 .vignette.suivi{width:100%;height:auto;aspect-ratio:1}
 .ligne .mini svg path{stroke-linecap:round}
+
+/* Tourbières : plantes (fiche et cases à cocher du formulaire) */
+.plantes-tourbiere h2 .petit{font-family:var(--corps);font-weight:400;color:var(--texte-2);margin-left:6px}
+.plantes-tourbiere .groupe-titre{font-size:22px;margin:18px 0 4px}
+.plantes-tourbiere .aide{font-size:14px;color:var(--texte-2);margin:0 0 8px}
+.plantes-tourbiere .case{margin:0;border-bottom:1px solid var(--filet)}
+.plantes-tourbiere .vide{padding:16px 10px}

@@ -1,12 +1,17 @@
 /* ecrans/tourbieres/fiche-tourbiere.ts — fiche d'une tourbière (#/tourbieres/ID)
    Bouton « Ajouter une photo » et grille des photos datées, de la plus récente
-   à la plus ancienne, pour voir la tourbière évoluer. */
+   à la plus ancienne, pour voir la tourbière évoluer ; puis la liste des plantes
+   de la collection qui y sont (choisies dans Modifier), chacune ouvrant sa fiche. */
 import { Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Entete } from '../../partage/entete';
-import { IcoAppareil } from '../../partage/icones';
+import { IcoAppareil, IcoChevron, IcoFeuille } from '../../partage/icones';
+import { Mini } from '../../partage/mini';
+import { NomBotanique } from '../../partage/nom-botanique';
 import { Separateur } from '../../partage/separateur';
 import { dateCourte } from '../../outils/dates';
-import { dateDePhoto, photosDe } from '../../outils/fiches';
+import { dateDePhoto, photosDe, plantesDe } from '../../outils/fiches';
+import { coll, nomComplet } from '../../outils/texte';
 import { DonneesService } from '../../services/donnees.service';
 import { PhotosService } from '../../services/photos.service';
 import { ToastService } from '../../services/toast.service';
@@ -14,7 +19,7 @@ import { VisionneuseService } from '../../services/visionneuse.service';
 
 @Component({
   selector: 'lbc-fiche-tourbiere',
-  imports: [Entete, IcoAppareil, Separateur],
+  imports: [RouterLink, Entete, IcoAppareil, IcoChevron, IcoFeuille, Mini, NomBotanique, Separateur],
   templateUrl: './fiche-tourbiere.html',
 })
 export class FicheTourbiere {
@@ -33,6 +38,16 @@ export class FicheTourbiere {
     const ph = photosDe(t);
     const premiere = ph.length ? dateDePhoto(t, ph[0]) : '';
     return ph.length ? `${ph.length} photo${ph.length > 1 ? 's' : ''}${premiere ? ` depuis le ${dateCourte(premiere)}` : ''}` : 'tourbière';
+  });
+
+  /** Plantes de la collection qui sont dans la tourbière, par ordre alphabétique */
+  protected readonly plantes = computed(() => {
+    const t = this.tourbiere();
+    if (!t) return [];
+    const ids = new Set(plantesDe(t));
+    return this.donnees.plantes().filter(p => ids.has(p.id))
+      .sort((a, b) => coll.compare(nomComplet(a), nomComplet(b)))
+      .map(p => ({ id: p.id, photo: photosDe(p)[0], genre: p.genre || '', nom: p.nom, sous: p.groupe && p.groupe !== p.nom ? p.groupe : '' }));
   });
 
   /** Grille du suivi photo (null tant qu'elle n'est pas chargée) */
