@@ -6,7 +6,7 @@ import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { Champ, Plante } from '../../modeles';
 import { Entete } from '../../partage/entete';
-import { CHAMPS, SECTIONS } from '../../outils/constantes';
+import { CHAMPS, GENRES_FORMULAIRE, SECTIONS } from '../../outils/constantes';
 import { photosDe, nouvelId } from '../../outils/fiches';
 import { nomComplet } from '../../outils/texte';
 import { DonneesService } from '../../services/donnees.service';
@@ -42,6 +42,12 @@ export class EditionPlante implements OnInit {
   protected sections: { titre: string; rangees: Rangee[] }[] = [];
   protected readonly erreurNom = signal(false);
   protected readonly confirmeSup = signal(false);
+  /** Genre choisi dans la liste : un des GENRES_FORMULAIRE, « Autre » ou rien */
+  protected readonly genreChoix = signal('');
+  /** Genre saisi à la main quand « Autre » est choisi */
+  protected genreAutre = '';
+  /** Genre retenu (sert à n'afficher le type que pour les Drosera) */
+  protected readonly genre = signal('');
   // Valeurs du formulaire, mises à jour à chaque saisie (clé = colonne CSV)
   private valeurs: Record<string, string> = {};
 
@@ -60,6 +66,12 @@ export class EditionPlante implements OnInit {
       if (e.genre === 'Dionaea') p.groupe = 'muscipula';
     }
     for (const c of CHAMPS) this.valeurs[c.k] = String(p[c.k] ?? '');
+    // Genre : un genre de la liste (sans tenir compte des majuscules), sinon « Autre » avec la valeur reprise
+    const g = this.valeurs['genre'].trim();
+    const connu = GENRES_FORMULAIRE.find(x => x.toLowerCase() === g.toLowerCase());
+    if (connu) { this.valeurs['genre'] = connu; this.genreChoix.set(connu); }
+    else if (g) { this.genreChoix.set('Autre'); this.genreAutre = g; }
+    this.genre.set(this.valeurs['genre']);
     // Données d'un champ pour le modèle « champ » de edition-plante.html
     const champ = (c: Champ): ChampFormulaire => {
       const val = this.valeurs[c.k];
@@ -85,7 +97,14 @@ export class EditionPlante implements OnInit {
   saisie(e: Event): void {
     const el = e.target as HTMLInputElement;
     if (!el.name) return;
-    this.valeurs[el.name] = el.value;
+    if (el.name === 'genre_choix') {
+      this.genreChoix.set(el.value);
+      this.valeurs['genre'] = el.value === 'Autre' ? this.genreAutre : el.value;
+    } else if (el.name === 'genre_autre') {
+      this.genreAutre = el.value;
+      this.valeurs['genre'] = el.value;
+    } else this.valeurs[el.name] = el.value;
+    this.genre.set(this.valeurs['genre'].trim());
     this.nav.formModifie = true;
   }
 
@@ -103,7 +122,8 @@ export class EditionPlante implements OnInit {
     const donnees = {} as Plante;
     for (const c of CHAMPS) {
       const val = (this.valeurs[c.k] || '').trim();
-      if (val) donnees[c.k] = val;
+      // (un champ réservé à un genre, comme le type des Drosera, n'est gardé que pour ce genre)
+      if (val && (!c.siGenre || (this.valeurs['genre'] || '').trim() === c.siGenre)) donnees[c.k] = val;
     }
     if (!donnees.nom) {
       this.erreurNom.set(true);

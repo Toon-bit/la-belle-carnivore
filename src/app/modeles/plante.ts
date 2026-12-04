@@ -9,6 +9,8 @@ export interface Plante extends FicheBase {
   categorie?: string;
   /** Espèce ou groupe de rattachement (ex. « flava ») */
   groupe?: string;
+  /** Drosera seulement : « pygmée », « tempéré », « tropical » ou « sub-tropical » */
+  type?: string;
   /** « plant » ou « graines » (les graines partent dans l'onglet Semis) */
   forme?: string;
   /* Registre ICPS */

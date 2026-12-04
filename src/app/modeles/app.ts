@@ -41,7 +41,7 @@ export interface Champ {
   k: string;
   /** Intitulé affiché */
   label: string;
-  /** Type de saisie : text (par défaut), select, textarea, month, date, number, url */
+  /** Type de saisie : text (par défaut), select, genre (liste des genres + « Autre »), textarea, month, date, number, url */
   type?: string;
   options?: string[];
   requis?: boolean;
@@ -51,6 +51,8 @@ export interface Champ {
   /** Occupe une demi-largeur (deux champs côte à côte) */
   demi?: boolean;
   step?: string;
+  /** N'apparaît que pour ce genre (ex. le type des Drosera) */
+  siGenre?: string;
 }
 
 /** Un groupe de champs du formulaire (Identité, Acquisition…) */
