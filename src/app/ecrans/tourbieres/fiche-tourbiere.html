@@ -1,4 +1,4 @@
-<!-- Fiche d'une tourbière (voir fiche-tourbiere.ts) : bouton « Ajouter une photo », grille des photos datées, notes -->
+<!-- Fiche d'une tourbière (voir fiche-tourbiere.ts) : bouton « Ajouter une photo », grille des photos datées, plantes, notes -->
 @if (tourbiere(); as t) {
     <div lbc-entete [modifier]="'/tourbieres/' + t.id + '/modifier'" retourDefaut="/tourbieres"></div>
     <div class="fiche-tete">
@@ -11,6 +11,11 @@
       <input id="t-photo" type="file" accept="image/*" multiple class="cache-visuel" (change)="choisir($event)">
     </div>
     <div id="suivi">@if (indisponible()) {<p class="petit">Les photos ne sont pas disponibles sur cet appareil.</p>}@else if (suivi(); as photos) {@if (photos.length) {<div class="grille-suivi">@for (p of photos; track p.url) {<button class="vignette suivi" type="button" [attr.aria-label]="'Voir la photo' + (p.date ? ' du ' + p.date : '')" (click)="ouvrir(p.i)"><img [src]="p.url" alt="">@if (p.date) {<span class="badge-principale">{{ p.date }}</span>}</button>}</div>}@else{<p class="vide">Prenez une première photo : les suivantes s’afficheront ici, datées, pour voir la tourbière évoluer.</p>}}</div>
+    <section class="section plantes-tourbiere"><h2>Plantes@if (plantes().length) { <span class="petit">{{ plantes().length }}</span>}</h2>
+      @if (plantes().length) {<ul class="liste">@for (p of plantes(); track p.id) {<li><a class="ligne" [routerLink]="['/plante', p.id]">
+        <span lbc-mini [photo]="p.photo"><svg lbc-feuille></svg></span>
+        <div class="corps"><div class="nom"><lbc-nom [genre]="p.genre" [nom]="p.nom" /></div>@if (p.sous) {<div class="sous">{{ p.sous }}</div>}</div><svg lbc-chevron></svg></a></li>}</ul>}
+      @else {<p class="petit">Aucune plante pour l’instant. <a [routerLink]="['/tourbieres', t.id, 'modifier']">Choisir les plantes de cette tourbière</a></p>}</section>
     @if (t.emplacement || t.notes) {<section class="section"><h2>Notes</h2><dl class="champs">
       @if (t.emplacement) {<div class="champ"><dt>Emplacement</dt><dd>{{ t.emplacement }}</dd></div>}
       @if (t.notes) {<div class="champ"><dt>Notes</dt><dd>{{ t.notes }}</dd></div>}</dl></section>}

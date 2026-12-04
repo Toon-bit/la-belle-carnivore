@@ -85,7 +85,7 @@ export const COLONNES_CSV: string[] = ['id', 'categorie', 'genre', 'nom', 'group
 export const COLONNES_SEMIS: string[] = ['id', 'genre', 'nom', 'code', 'dates', 'groupe', 'fournisseur', 'canal', 'date_acquisition', 'url', 'titre_fiche',
   'notes', 'infos_completees', 'a_verifier', 'categorie', 'icps_statut', 'icps_nom', 'icps_obtenteur', 'icps_annee', 'icps_remarque',
   'origine_geo', 'temperature', 'exposition', 'arrosage', 'substrat', 'emplacement', 'rusticite_c', 'prix_eur', 'id_plante', 'id_pollinisation', 'photos'];
-export const COLONNES_TOURB: string[] = ['id', 'nom', 'emplacement', 'notes', 'photos'];
+export const COLONNES_TOURB: string[] = ['id', 'nom', 'emplacement', 'notes', 'plantes', 'photos'];
 export const COLONNES_POLLIN: string[] = ['id', 'statut', 'date', 'mere', 'mere_nom', 'pere', 'pere_nom', 'date_recolte', 'notes'];
 export const COLONNES_JOURNAL: string[] = ['id', 'plante', 'nom', 'date', 'nb_fleurs', 'couleur_fleurs', 'nb_pieges', 'taille_pieges', 'couleur_pieges', 'nervures', 'opercule', 'notes'];
 

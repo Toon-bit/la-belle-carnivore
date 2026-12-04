@@ -4,6 +4,8 @@ import { FicheBase, IdPhoto, Plante, Semis } from '../modeles';
 
 // Liste des identifiants de photos d'une fiche (plante, semis ou tourbière).
 export const photosDe = (p: Pick<FicheBase, 'photos'>): IdPhoto[] => Array.isArray(p.photos) ? p.photos : (p.photos ? String(p.photos).split('|').filter(Boolean) : []);
+// Identifiants des plantes d'une tourbière (colonne « plantes » : « P001|P012 »).
+export const plantesDe = (t: { plantes?: string }): string[] => String(t.plantes || '').split(/[|,;\s]+/).filter(Boolean);
 // Identifiant unique d'une nouvelle photo (ex. « phm1x2y3abcd »).
 export const nouvelIdPhoto = (): IdPhoto => 'ph' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 // Date associée à une photo (semis, tourbières).
