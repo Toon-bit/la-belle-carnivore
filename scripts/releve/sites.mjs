@@ -3,9 +3,9 @@
    =====================================================================
    Lecture des Sarracenia en vente sur chaque site de pépinière.
    Chaque site a sa fonction « lire(http, rapprocher) » qui renvoie ses offres :
-     { icps, nom, site, taille, prix, stock, url, remarque? }
+     { icps, nom, site, taille, prix, stock, url }
    • http.json(url) / http.texte(url, options) : téléchargement (voir releve-en-vente.mjs) ;
-   • rapprocher(nom) : { icps, remarque? } ou { ecarte } (voir rapprochement.mjs).
+   • rapprocher(nom) : { icps } ou { ecarte } (voir rapprochement.mjs).
    Une erreur (site en panne, page changée) fait échouer tout le site : le script
    garde alors ses offres du relevé précédent.
 
@@ -34,12 +34,7 @@ function offre(rapprocher, site, { nom, taille = '', prix, stock, url }) {
   nom = decoder(nom);
   const r = rapprocher(nom);
   if (!r.icps) return null;
-  const o = { icps: r.icps, nom, site, taille: decoder(taille), prix: prixOuNull(prix), stock: !!stock, url };
-  const remarques = [];
-  if (r.remarque) remarques.push(r.remarque);
-  if (o.prix === null) remarques.push('prix affiché 0,00 € (non renseigné)');
-  if (remarques.length) o.remarque = remarques.join(' ; ');
-  return o;
+  return { icps: r.icps, nom, site, taille: decoder(taille), prix: prixOuNull(prix), stock: !!stock, url };
 }
 
 // Bloc JSON-LD « Product » d'une page (prix et disponibilité), null s'il n'y en a pas.

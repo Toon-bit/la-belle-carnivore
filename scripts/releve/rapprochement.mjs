@@ -191,7 +191,7 @@ function chercherSansGuillemets(index, nom) {
 }
 
 /* Rapproche un nom de produit du registre.
-   Renvoie { icps: "Sarracenia 'Bella'", remarque? } ou { ecarte: raison }. */
+   Renvoie { icps: "Sarracenia 'Bella'" } ou { ecarte: raison }. */
 export function rapprocher(index, nom) {
   const raison = exclusion(nom);
   if (raison) return { ecarte: raison };
@@ -220,13 +220,5 @@ export function rapprocher(index, nom) {
   const ok = trouve.fiches.filter(f => compatible(especes, hybride, f.parentage));
   if (!ok.length) return { ecarte: "homonyme d'une autre espèce" };
 
-  const res = { icps: `Sarracenia '${trouve.nom}'` };
-  // Une fiche ICPS dont la parenté (même incertaine, « ? ») contredit l'espèce du site : à vérifier
-  const douteuse = trouve.fiches.find(f => f.parentage && especesCitees(f.parentage).size && !compatible(especes, hybride, f.parentage.replace(/\?/g, '')));
-  if (douteuse) {
-    const parents = [...especesCitees(douteuse.parentage)].join(' x ');
-    res.remarque = `à vérifier : l'ICPS enregistre '${trouve.nom}' comme ${parents}` +
-      (trouve.fiches.length > 1 ? ' (et une autre fiche)' : '') + `, le site l'indique ${[...especes].join(' x ')}`;
-  }
-  return res;
+  return { icps: `Sarracenia '${trouve.nom}'` };
 }

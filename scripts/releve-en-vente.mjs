@@ -90,7 +90,7 @@ for (const site of SITES) {
 const ordre = (a, b) => a.localeCompare(b, 'fr', { sensitivity: 'base' });
 offres.sort((a, b) => ordre(a.icps, b.icps) || ordre(a.site, b.site) || ordre(a.nom, b.nom) || ordre(a.url, b.url));
 
-const champs = ['icps', 'nom', 'site', 'taille', 'prix', 'stock', 'url', 'remarque'];
+const champs = ['icps', 'nom', 'site', 'taille', 'prix', 'stock', 'url'];
 // Une offre par ligne, comme le relevé fait à la main : {"icps": "…", "nom": "…", …}
 const ligne = o => '{' + champs.filter(c => o[c] !== undefined).map(c => `${JSON.stringify(c)}: ${JSON.stringify(o[c])}`).join(', ') + '}';
 const sites = Object.fromEntries(SITES.map(s => [s.nom, datesSites[s.nom] || ancien.releve]));

@@ -83,7 +83,6 @@ export interface OffreVente {
   stock: boolean;
   /** Adresse de la page du produit */
   url: string;
-  remarque?: string;
 }
 
 /** Contenu de data/en-vente.json : date du relevé (AAAA-MM-JJ) et offres */
