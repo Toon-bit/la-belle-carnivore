@@ -2,7 +2,7 @@
    à la demande) et rapprochement avec les plantes de la collection. */
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Cultivar, CultivarBrut, Plante } from '../modeles';
-import { norm, normTexte } from '../outils/texte';
+import { cleSimplifiee, texteSimplifie } from '../outils/texte';
 import { DonneesService } from './donnees.service';
 
 @Injectable({ providedIn: 'root' })
@@ -20,10 +20,10 @@ export class RegistreService {
         if (!r.ok) throw new Error(`fichier introuvable (${r.status})`);
         const bruts: CultivarBrut[] = await r.json();
         const reg = bruts.map((e, i): Cultivar => Object.assign(e, {
-          i,
-          n: parseInt(e.annee || '', 10) || null,
-          cle: norm(e.genre + e.cultivar),
-          recherche: normTexte([e.genre, e.cultivar, e.commentaire, e.auteur].join(' ')),
+          position: i,
+          anneeEnNombre: parseInt(e.annee || '', 10) || null,
+          cle: cleSimplifiee(e.genre + e.cultivar),
+          recherche: texteSimplifie([e.genre, e.cultivar, e.commentaire, e.auteur].join(' ')),
         }));
         this.registre.set(reg);
         return reg;
@@ -40,8 +40,8 @@ export class RegistreService {
     const idx = new Map<string, Plante[]>();
     for (const p of this.donnees.plantes()) {
       if (!p.icps_nom) continue;
-      const a = norm(p.icps_nom);
-      for (const cle of [a, norm((p.genre || '') + p.icps_nom)]) {
+      const a = cleSimplifiee(p.icps_nom);
+      for (const cle of [a, cleSimplifiee((p.genre || '') + p.icps_nom)]) {
         const liste = idx.get(cle) || [];
         if (!idx.has(cle)) idx.set(cle, liste);
         if (!liste.includes(p)) liste.push(p);
@@ -55,7 +55,7 @@ export class RegistreService {
   cultivarDePlante(p: Plante): Cultivar | null {
     const reg = this.registre();
     if (!reg || !p.icps_nom) return null;
-    const a = norm(p.icps_nom), b = norm((p.genre || '') + p.icps_nom);
+    const a = cleSimplifiee(p.icps_nom), b = cleSimplifiee((p.genre || '') + p.icps_nom);
     return reg.find(e => e.cle === a || e.cle === b) || null;
   }
 }

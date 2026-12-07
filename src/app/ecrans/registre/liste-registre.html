@@ -15,7 +15,7 @@
       </div>
     </div>
     <label class="case"><input type="checkbox" id="possede" [checked]="possede() === 'oui'" (change)="basculerPossede($event)"><span>Seulement ceux que j’ai <span class="petit">({{ nbPossedes() }})</span></span></label>
-    <ul class="liste" id="liste">@for (l of liste(); track l.e.i) {<li><a class="ligne" [routerLink]="['/registre', l.e.i]"><div class="corps"><div class="nom"><i>{{ l.e.genre }}</i> {{ l.e.cultivar }}</div>
+    <ul class="liste" id="liste">@for (l of liste(); track l.e.position) {<li><a class="ligne" [routerLink]="['/registre', l.e.position]"><div class="corps"><div class="nom"><i>{{ l.e.genre }}</i> {{ l.e.cultivar }}</div>
         <div class="sous">{{ l.sous }}</div></div>
         @if (l.possede) {<span class="pastille oui muette" role="img" aria-label="dans ma collection" title="Dans ma collection"></span>}<svg lbc-chevron></svg></a></li>}@empty {<li class="vide">Aucun cultivar ne correspond.</li>}</ul>
 }

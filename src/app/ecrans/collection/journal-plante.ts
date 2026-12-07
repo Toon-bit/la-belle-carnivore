@@ -10,7 +10,7 @@ import { Observation, Plante } from '../../modeles';
 import { dateCourte } from '../../outils/dates';
 import { nouvelId } from '../../outils/fiches';
 import { piegesDe, resumeObservation } from '../../outils/journal';
-import { auj, coll, nomComplet } from '../../outils/texte';
+import { dateDuJour, comparateurFrancais, nomComplet } from '../../outils/texte';
 import { DonneesService } from '../../services/donnees.service';
 import { NavigationService } from '../../services/navigation.service';
 import { ToastService } from '../../services/toast.service';
@@ -40,14 +40,14 @@ export class JournalPlante {
   protected readonly entrees = computed(() => {
     const id = this.plante().id, pieges = this.pieges();
     return this.donnees.journal().filter(o => o.plante === id)
-      .sort((a, b) => b.date.localeCompare(a.date) || coll.compare(b.id, a.id))
+      .sort((a, b) => b.date.localeCompare(a.date) || comparateurFrancais.compare(b.id, a.id))
       .map(o => ({ o, date: dateCourte(o.date), lignes: resumeObservation(o, pieges) }));
   });
 
   /** Valeurs déjà saisies dans tout le journal, proposées pendant la saisie */
   protected readonly connues = computed(() => {
     const r: Record<string, string[]> = {};
-    for (const k of SUGGESTIONS) r[k] = [...new Set(this.donnees.journal().map(o => String(o[k] ?? '').trim()).filter(Boolean))].sort(coll.compare);
+    for (const k of SUGGESTIONS) r[k] = [...new Set(this.donnees.journal().map(o => String(o[k] ?? '').trim()).filter(Boolean))].sort(comparateurFrancais.compare);
     return r;
   });
 
@@ -62,7 +62,7 @@ export class JournalPlante {
   ouvrir(o?: Observation): void {
     this.valeurs = {};
     for (const k of CHAMPS_OBS) this.valeurs[k] = o ? String(o[k] ?? '') : '';
-    if (!o) this.valeurs.date = auj();
+    if (!o) this.valeurs.date = dateDuJour();
     this.erreurDate.set(false); this.confirmeSup.set(false);
     this.ouvert.set(o ? o.id : '');
     setTimeout(() => document.getElementById('journal-form')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));

@@ -13,7 +13,7 @@
       @for (l of v.champs; track l.label) {<div lbc-champ [ligne]="l"></div>}</dl></section>
     <p class="note-legende">Textes d’origine du registre de l’ICPS (en anglais).</p>
     <div class="actions">
-      @if (!v.miennes.length) {<a class="bouton" [routerLink]="['/nouvelle', v.e.i]">Ajouter à ma collection</a>}
+      @if (!v.miennes.length) {<a class="bouton" [routerLink]="['/nouvelle', v.e.position]">Ajouter à ma collection</a>}
       <a class="bouton secondaire" [href]="v.lienEnLigne" target="_blank" rel="noopener">Ouvrir le registre en ligne</a>
     </div>
 } @else if (charge()) {

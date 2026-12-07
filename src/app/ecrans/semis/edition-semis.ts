@@ -10,7 +10,7 @@ import { IcoCroix } from '../../partage/icones';
 import { GENRES_PRINCIPAUX } from '../../outils/constantes';
 import { datesDe, nouvelId } from '../../outils/fiches';
 import { nomCroisement, parentDe } from '../../outils/pollinisations';
-import { auj, coll, nomComplet } from '../../outils/texte';
+import { dateDuJour, comparateurFrancais, nomComplet } from '../../outils/texte';
 import { DonneesService } from '../../services/donnees.service';
 import { NavigationService } from '../../services/navigation.service';
 import { ToastService } from '../../services/toast.service';
@@ -53,7 +53,7 @@ export class EditionSemis implements OnInit {
     const id = this.id();
     this.existant = id ? this.donnees.semis().find(x => x.id === id) || null : null;
     if (id && !this.existant) { this.introuvable = true; return; }
-    this.s = this.existant ? { ...this.existant } : { dates: [auj()] };
+    this.s = this.existant ? { ...this.existant } : { dates: [dateDuJour()] };
     const plantes = this.donnees.plantes(), semis = this.donnees.semis();
     const idPo = this.existant ? this.existant.id_pollinisation : this.pollinisation();
     const po = idPo ? this.donnees.pollinisations().find(x => x.id === idPo) : undefined;
@@ -67,8 +67,8 @@ export class EditionSemis implements OnInit {
         this.s.nom = `${m.nom} × ${p.genre && p.genre !== m.genre ? `${p.genre} ` : ''}${p.nom}`;
       }
     }
-    this.genres = [...new Set([...GENRES_PRINCIPAUX, ...plantes.map(p => p.genre), ...semis.map(x => x.genre)].filter((g): g is string => !!g))].sort(coll.compare);
-    this.fournisseurs = [...new Set([...plantes, ...semis].map(x => x.fournisseur).filter((f): f is string => !!f))].sort(coll.compare);
+    this.genres = [...new Set([...GENRES_PRINCIPAUX, ...plantes.map(p => p.genre), ...semis.map(x => x.genre)].filter((g): g is string => !!g))].sort(comparateurFrancais.compare);
+    this.fournisseurs = [...new Set([...plantes, ...semis].map(x => x.fournisseur).filter((f): f is string => !!f))].sort(comparateurFrancais.compare);
     this.canaux = this.donnees.valeursConnues('canal');
     for (const k of CHAMPS_SEMIS) this.valeurs[k] = String(this.s[k] ?? '');
     this.dates.set((datesDe(this.s).length ? datesDe(this.s) : ['']).map(valeur => ({ n: this.prochaine++, valeur })));
@@ -90,7 +90,7 @@ export class EditionSemis implements OnInit {
   // « + Ajouter une date » : nouvelle ligne à la date du jour, prête à être modifiée
   plusDate(): void {
     const n = this.prochaine++;
-    this.dates.update(l => [...l, { n, valeur: auj() }]);
+    this.dates.update(l => [...l, { n, valeur: dateDuJour() }]);
     this.nav.formModifie = true;
     setTimeout(() => document.querySelector<HTMLInputElement>('#dates .ligne-date:last-child input')?.focus());
   }
@@ -124,7 +124,7 @@ export class EditionSemis implements OnInit {
     const po = !ex && this.origine ? this.origine.po : null;
     if (po && (po.statut === 'prévue' || po.statut === 'réalisée' || !po.statut)) {
       po.statut = 'graines récoltées';
-      if (!po.date_recolte) po.date_recolte = auj();
+      if (!po.date_recolte) po.date_recolte = dateDuJour();
       this.donnees.sauverPollinisations();
     }
     this.toast.afficher(ex ? 'Semis enregistré' : 'Semis ajouté');

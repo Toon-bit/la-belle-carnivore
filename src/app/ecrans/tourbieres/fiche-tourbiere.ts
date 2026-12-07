@@ -11,7 +11,7 @@ import { NomBotanique } from '../../partage/nom-botanique';
 import { Separateur } from '../../partage/separateur';
 import { dateCourte } from '../../outils/dates';
 import { dateDePhoto, photosDe, plantesDe } from '../../outils/fiches';
-import { coll, nomComplet } from '../../outils/texte';
+import { comparateurFrancais, nomComplet } from '../../outils/texte';
 import { DonneesService } from '../../services/donnees.service';
 import { PhotosService } from '../../services/photos.service';
 import { ToastService } from '../../services/toast.service';
@@ -46,7 +46,7 @@ export class FicheTourbiere {
     if (!t) return [];
     const ids = new Set(plantesDe(t));
     return this.donnees.plantes().filter(p => ids.has(p.id))
-      .sort((a, b) => coll.compare(nomComplet(a), nomComplet(b)))
+      .sort((a, b) => comparateurFrancais.compare(nomComplet(a), nomComplet(b)))
       .map(p => ({ id: p.id, photo: photosDe(p)[0], genre: p.genre || '', nom: p.nom, sous: p.groupe && p.groupe !== p.nom ? p.groupe : '' }));
   });
 

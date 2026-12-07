@@ -7,10 +7,10 @@ import { EtatAffichage } from '../modeles';
 @Injectable({ providedIn: 'root' })
 export class AffichageService {
   readonly ui: EtatAffichage = {
-    q: '', genre: 'Tous', qs: '', po: 'Tous',
-    r: { q: '', genre: 'Tous', possede: 'tous' },
-    e: { q: '', espece: 'Toutes' },
-    v: { q: '', site: 'Tous', tri: 'cultivar', stock: 'toutes' },
+    rechercheCollection: '', genre: 'Tous', rechercheSemis: '', statutPollinisation: 'Tous',
+    registre: { recherche: '', genre: 'Tous', possede: 'tous' },
+    especes: { recherche: '', espece: 'Toutes' },
+    enVente: { recherche: '', site: 'Tous', tri: 'cultivar', stock: 'toutes' },
     defilement: {},
   };
 }

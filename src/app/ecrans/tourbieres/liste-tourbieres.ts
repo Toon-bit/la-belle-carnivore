@@ -8,7 +8,7 @@ import { Mini } from '../../partage/mini';
 import { Separateur } from '../../partage/separateur';
 import { dateCourte } from '../../outils/dates';
 import { dateDePhoto, photosDe } from '../../outils/fiches';
-import { coll } from '../../outils/texte';
+import { comparateurFrancais } from '../../outils/texte';
 import { DonneesService } from '../../services/donnees.service';
 
 @Component({
@@ -24,7 +24,7 @@ export class ListeTourbieres {
   protected readonly lignes = computed(() => {
     const derniereDate = (t: Tourbiere): string => photosDe(t).map(id => dateDePhoto(t, id)).sort().pop() || '';
     return this.donnees.tourbieres().slice()
-      .sort((a, b) => derniereDate(b).localeCompare(derniereDate(a)) || coll.compare(a.nom, b.nom))
+      .sort((a, b) => derniereDate(b).localeCompare(derniereDate(a)) || comparateurFrancais.compare(a.nom, b.nom))
       .map(t => {
         const ph = photosDe(t);
         const derniere = ph[ph.length - 1];

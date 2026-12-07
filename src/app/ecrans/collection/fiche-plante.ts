@@ -14,7 +14,7 @@ import { NomBotanique } from '../../partage/nom-botanique';
 import { Separateur } from '../../partage/separateur';
 import { JournalPlante } from './journal-plante';
 import { SECTIONS } from '../../outils/constantes';
-import { formatValeur, lienDe, norm } from '../../outils/texte';
+import { formatValeur, lienDe, cleSimplifiee } from '../../outils/texte';
 import { DonneesService } from '../../services/donnees.service';
 import { RegistreService } from '../../services/registre.service';
 
@@ -71,7 +71,7 @@ export class FichePlante {
     const fourn = champsFournisseur(p);
     let aMarque = false, marqueFiche = false;
     // genre, catégorie, espèce ou groupe, type et forme sont déjà dans le titre et le sous-titre
-    const redit = (c: Champ): boolean => c.k === 'genre' || c.k === 'categorie' || c.k === 'forme' || c.k === 'groupe' || c.k === 'type';
+    const redit = (c: Champ): boolean => c.colonne === 'genre' || c.colonne === 'categorie' || c.colonne === 'forme' || c.colonne === 'groupe' || c.colonne === 'type';
     // Une ligne de la fiche, avec la mention « ❦ fournisseur » si la valeur vient du site du fournisseur
     const ligne = (label: string, k: string, repere = ''): LigneFiche => {
       const marque = fourn.has(k);
@@ -82,8 +82,8 @@ export class FichePlante {
     const rempli = (k: string): boolean => p[k] !== undefined && String(p[k]).trim() !== '';
     const sections = ORDRE_FICHE.flatMap(t => SECTIONS.filter(s => s.titre === t)).map(s => ({
       titre: s.titre,
-      lignes: s.champs.filter(c => c.k !== 'nom' && c.k !== 'a_verifier' && !redit(c) && !(c.k === 'icps_statut' && p[c.k] === 'sans objet') && rempli(c.k))
-        .map(c => ligne(c.label, c.k)),
+      lignes: s.champs.filter(c => c.colonne !== 'nom' && c.colonne !== 'a_verifier' && !redit(c) && !(c.colonne === 'icps_statut' && p[c.colonne] === 'sans objet') && rempli(c.colonne))
+        .map(c => ligne(c.label, c.colonne)),
     })).filter(s => s.lignes.length);
     marqueFiche = aMarque; aMarque = false;
 
@@ -103,7 +103,7 @@ export class FichePlante {
       if (k && rempli(k)) {
         // Températures et rusticité : on garde aussi la valeur du genre en repère quand elle diffère
         const genre = (l.c === 'temperature' || l.c === 'rusticite') ? valeurConseil(l.c) : '';
-        const repere = genre && norm(genre) !== norm(p[k]) ? genre : '';
+        const repere = genre && cleSimplifiee(genre) !== cleSimplifiee(p[k]) ? genre : '';
         if (repere) ligneGenre = true;
         return [ligne(l.label, k, repere)];
       }

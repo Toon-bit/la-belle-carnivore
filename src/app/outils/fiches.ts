@@ -3,68 +3,68 @@
 import { FicheBase, IdPhoto, Plante, Semis } from '../modeles';
 
 // Liste des identifiants de photos d'une fiche (plante, semis ou tourbière).
-export const photosDe = (p: Pick<FicheBase, 'photos'>): IdPhoto[] => Array.isArray(p.photos) ? p.photos : (p.photos ? String(p.photos).split('|').filter(Boolean) : []);
+export const photosDe = (fiche: Pick<FicheBase, 'photos'>): IdPhoto[] => Array.isArray(fiche.photos) ? fiche.photos : (fiche.photos ? String(fiche.photos).split('|').filter(Boolean) : []);
 // Identifiants des plantes d'une tourbière (colonne « plantes » : « P001|P012 »).
-export const plantesDe = (t: { plantes?: string }): string[] => String(t.plantes || '').split(/[|,;\s]+/).filter(Boolean);
+export const plantesDe = (tourbiere: { plantes?: string }): string[] => String(tourbiere.plantes || '').split(/[|,;\s]+/).filter(Boolean);
 // Identifiant unique d'une nouvelle photo (ex. « phm1x2y3abcd »).
 export const nouvelIdPhoto = (): IdPhoto => 'ph' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 // Date associée à une photo (semis, tourbières).
-export const dateDePhoto = (p: Pick<FicheBase, 'datesPhotos'>, id: IdPhoto): string => (p.datesPhotos || {})[id] || '';
+export const dateDePhoto = (fiche: Pick<FicheBase, 'datesPhotos'>, id: IdPhoto): string => (fiche.datesPhotos || {})[id] || '';
 
 // Dates de semis d'un semis, sans doublon et dans l'ordre.
-export const datesDe = (s: Pick<Semis, 'dates'>): string[] => [...new Set((Array.isArray(s.dates) ? s.dates : String(s.dates || '').split('|')).map(d => String(d).trim()).filter(Boolean))].sort();
-export const derniereDate = (s: Semis): string => datesDe(s).slice(-1)[0] || '';
+export const datesDe = (semis: Pick<Semis, 'dates'>): string[] => [...new Set((Array.isArray(semis.dates) ? semis.dates : String(semis.dates || '').split('|')).map(date => String(date).trim()).filter(Boolean))].sort();
+export const derniereDate = (semis: Semis): string => datesDe(semis).slice(-1)[0] || '';
 
 // Prochain identifiant libre d'une liste : P001, P002… (prefixe P, S ou T).
 export function nouvelId(liste: FicheBase[], prefixe: string): string {
   let max = 0;
   const motif = new RegExp(`^${prefixe}(\\d+)$`);
-  liste.forEach(x => { const m = motif.exec(x.id || ''); if (m) max = Math.max(max, +m[1]); });
+  liste.forEach(fiche => { const correspondance = motif.exec(fiche.id || ''); if (correspondance) max = Math.max(max, +correspondance[1]); });
   return prefixe + String(max + 1).padStart(3, '0');
 }
 
 /* Déplace les plantes « graines » vers les semis, sans rien perdre : tous leurs autres
    champs sont conservés et ressortent dans l'export.
    Une graine déjà déplacée (même id_plante) est mise à jour, pas dupliquée. */
-export function integrerGraines(listePlantes: Plante[], listeSemis: Semis[]): { plantes: Plante[]; semis: Semis[]; n: number } {
-  const restent: Plante[] = [], sem = listeSemis.slice();
-  let n = 0;
-  for (const p of listePlantes) {
-    if (p.forme !== 'graines') { restent.push(p); continue; }
-    n++;
-    const { forme, date_semis, id, _idGenere, photos, ...champs } = p;
-    const exist = !_idGenere && sem.find(x => x.id_plante && x.id_plante === id);
-    if (exist) {
-      const i = sem.indexOf(exist);
-      sem[i] = { ...exist, ...champs, dates: datesDe({ dates: [...datesDe(exist), date_semis || ''] }) };
-      if (!photosDe(exist).length && photos) sem[i].photos = photosDe({ photos });
+export function integrerGraines(listePlantes: Plante[], listeSemis: Semis[]): { plantes: Plante[]; semis: Semis[]; nombreGraines: number } {
+  const restent: Plante[] = [], semisMisAJour = listeSemis.slice();
+  let nombreGraines = 0;
+  for (const plante of listePlantes) {
+    if (plante.forme !== 'graines') { restent.push(plante); continue; }
+    nombreGraines++;
+    const { forme, date_semis, id, _idGenere, photos, ...champs } = plante;
+    const semisExistant = !_idGenere && semisMisAJour.find(semis => semis.id_plante && semis.id_plante === id);
+    if (semisExistant) {
+      const position = semisMisAJour.indexOf(semisExistant);
+      semisMisAJour[position] = { ...semisExistant, ...champs, dates: datesDe({ dates: [...datesDe(semisExistant), date_semis || ''] }) };
+      if (!photosDe(semisExistant).length && photos) semisMisAJour[position].photos = photosDe({ photos });
     } else {
-      const s: Semis = { ...champs, id: nouvelId(sem, 'S'), code: '', dates: date_semis ? [date_semis] : [] };
-      if (!_idGenere && id) s.id_plante = id;
-      if (photos) s.photos = photosDe({ photos });
-      sem.push(s);
+      const nouveauSemis: Semis = { ...champs, id: nouvelId(semisMisAJour, 'S'), code: '', dates: date_semis ? [date_semis] : [] };
+      if (!_idGenere && id) nouveauSemis.id_plante = id;
+      if (photos) nouveauSemis.photos = photosDe({ photos });
+      semisMisAJour.push(nouveauSemis);
     }
   }
-  return { plantes: restent, semis: sem, n };
+  return { plantes: restent, semis: semisMisAJour, nombreGraines: nombreGraines };
 }
 
 /* Fusion « Ajouter » d'un import : même identifiant = mise à jour (les photos existantes
    restent si le fichier n'en a pas), sinon ajout */
-export function fusionner<T extends FicheBase>(actuelle: T[], importee: T[], prefixe: string): { liste: T[]; ajout: number; maj: number } {
+export function fusionner<T extends FicheBase>(actuelle: T[], importee: T[], prefixe: string): { liste: T[]; ajout: number; misesAJour: number } {
   const liste = actuelle.slice();
-  let ajout = 0, maj = 0;
-  for (const p of importee) {
-    const i = p._idGenere ? -1 : liste.findIndex(x => x.id === p.id);
-    if (i >= 0) {
-      if (!photosDe(p).length && photosDe(liste[i]).length) { p.photos = photosDe(liste[i]); if (liste[i].datesPhotos) p.datesPhotos = liste[i].datesPhotos; }
-      if (p['forme'] === 'graines') { liste.push(p); continue; } // ira dans Semis
-      liste[i] = p; maj++; continue;
+  let ajout = 0, misesAJour = 0;
+  for (const fiche of importee) {
+    const position = fiche._idGenere ? -1 : liste.findIndex(existante => existante.id === fiche.id);
+    if (position >= 0) {
+      if (!photosDe(fiche).length && photosDe(liste[position]).length) { fiche.photos = photosDe(liste[position]); if (liste[position].datesPhotos) fiche.datesPhotos = liste[position].datesPhotos; }
+      if (fiche['forme'] === 'graines') { liste.push(fiche); continue; } // ira dans Semis
+      liste[position] = fiche; misesAJour++; continue;
     }
-    if (p._idGenere || liste.some(x => x.id === p.id)) p.id = nouvelId(liste, prefixe);
-    liste.push(p); if (p['forme'] !== 'graines') ajout++;
+    if (fiche._idGenere || liste.some(existante => existante.id === fiche.id)) fiche.id = nouvelId(liste, prefixe);
+    liste.push(fiche); if (fiche['forme'] !== 'graines') ajout++;
   }
-  return { liste, ajout, maj };
+  return { liste, ajout, misesAJour: misesAJour };
 }
 
 // Enlève la marque temporaire « identifiant inventé » après un import.
-export const sansMarque = <T extends FicheBase>({ _idGenere, ...p }: T): T => p as T;
+export const sansMarque = <T extends FicheBase>({ _idGenere, ...fiche }: T): T => fiche as T;

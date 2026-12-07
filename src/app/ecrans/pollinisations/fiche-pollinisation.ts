@@ -11,7 +11,7 @@ import { Separateur } from '../../partage/separateur';
 import { dateCourte } from '../../outils/dates';
 import { datesDe } from '../../outils/fiches';
 import { parentDe, parentsDe, statutSuivant } from '../../outils/pollinisations';
-import { auj } from '../../outils/texte';
+import { dateDuJour } from '../../outils/texte';
 import { DonneesService } from '../../services/donnees.service';
 import { ToastService } from '../../services/toast.service';
 
@@ -52,8 +52,8 @@ export class FichePollinisation {
     const v = this.vue();
     if (!v || !v.suivant) return;
     const p = v.p;
-    if (v.suivant === 'réalisée') p.date = auj();
-    if (v.suivant === 'graines récoltées' && !p.date_recolte) p.date_recolte = auj();
+    if (v.suivant === 'réalisée') p.date = dateDuJour();
+    if (v.suivant === 'graines récoltées' && !p.date_recolte) p.date_recolte = dateDuJour();
     p.statut = v.suivant;
     this.donnees.sauverPollinisations();
     this.toast.afficher(v.suivant === 'réalisée' ? 'Pollinisation notée comme réalisée' : 'Graines récoltées');

@@ -10,7 +10,7 @@ import { Puces } from '../../partage/puces';
 import { Separateur } from '../../partage/separateur';
 import { GENRES_PRINCIPAUX } from '../../outils/constantes';
 import { photosDe } from '../../outils/fiches';
-import { coll, groupeFiltre, nomComplet, normTexte } from '../../outils/texte';
+import { comparateurFrancais, groupeFiltre, nomComplet, texteSimplifie } from '../../outils/texte';
 import { AffichageService } from '../../services/affichage.service';
 import { DonneesService } from '../../services/donnees.service';
 
@@ -29,7 +29,7 @@ export class ListeCollection {
   private readonly ui = inject(AffichageService).ui;
 
   /** Recherche et filtre de genre (gardés quand on change d'écran) */
-  protected readonly q = signal(this.ui.q);
+  protected readonly q = signal(this.ui.rechercheCollection);
   protected readonly genre = signal(this.ui.genre);
 
   // Puces de filtre, avec le nombre de plantes de chaque groupe
@@ -42,10 +42,10 @@ export class ListeCollection {
 
   // Plantes qui correspondent à la recherche et au filtre, triées puis regroupées par genre
   protected readonly groupes = computed((): GroupeGenre[] => {
-    const q = normTexte(this.q()).trim(), genre = this.genre();
+    const q = texteSimplifie(this.q()).trim(), genre = this.genre();
     let l = this.donnees.plantes().filter(p => genre === 'Tous' || groupeFiltre(p) === genre);
-    if (q) l = l.filter(p => normTexte([nomComplet(p), p.groupe, p.fournisseur, p.icps_nom, p.notes, p.origine_geo].join(' ')).includes(q));
-    l.sort((a, b) => coll.compare(nomComplet(a), nomComplet(b)));
+    if (q) l = l.filter(p => texteSimplifie([nomComplet(p), p.groupe, p.fournisseur, p.icps_nom, p.notes, p.origine_geo].join(' ')).includes(q));
+    l.sort((a, b) => comparateurFrancais.compare(nomComplet(a), nomComplet(b)));
     const groupes: GroupeGenre[] = [];
     for (const p of l) {
       const g = p.genre || 'Sans genre';
@@ -62,6 +62,6 @@ export class ListeCollection {
     return groupes;
   });
 
-  chercher(e: Event): void { const v = (e.target as HTMLInputElement).value; this.q.set(v); this.ui.q = v; }
+  chercher(e: Event): void { const v = (e.target as HTMLInputElement).value; this.q.set(v); this.ui.rechercheCollection = v; }
   filtrer(g: string): void { this.genre.set(g); this.ui.genre = g; }
 }

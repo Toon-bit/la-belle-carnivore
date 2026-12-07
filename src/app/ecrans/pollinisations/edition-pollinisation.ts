@@ -7,7 +7,7 @@ import { Entete } from '../../partage/entete';
 import { STATUTS_POLLINISATION } from '../../outils/constantes';
 import { nouvelId } from '../../outils/fiches';
 import { nomCroisement } from '../../outils/pollinisations';
-import { auj, coll, nomComplet } from '../../outils/texte';
+import { dateDuJour, comparateurFrancais, nomComplet } from '../../outils/texte';
 import { DonneesService } from '../../services/donnees.service';
 import { NavigationService } from '../../services/navigation.service';
 import { ToastService } from '../../services/toast.service';
@@ -45,13 +45,13 @@ export class EditionPollinisation implements OnInit {
     const id = this.id(), liste = this.donnees.pollinisations();
     this.existante = id ? liste.find(x => x.id === id) || null : null;
     if (id && !this.existante) { this.introuvable = true; return; }
-    const p: Partial<Pollinisation> = this.existante ? { ...this.existante } : { statut: 'réalisée', date: auj() };
+    const p: Partial<Pollinisation> = this.existante ? { ...this.existante } : { statut: 'réalisée', date: dateDuJour() };
     for (const k of CHAMPS_POLLIN) this.valeurs[k] = String(p[k] ?? '');
     this.statut.set(p.statut || 'réalisée');
     // Les carnivores de la collection, rangées par genre puis par nom
     const parGenre = new Map<string, { id: string; nom: string }[]>();
     const plantes = this.donnees.plantes().filter(x => x.categorie !== 'accompagnement')
-      .sort((a, b) => coll.compare(a.genre || '￿', b.genre || '￿') || coll.compare(a.nom, b.nom));
+      .sort((a, b) => comparateurFrancais.compare(a.genre || '￿', b.genre || '￿') || comparateurFrancais.compare(a.nom, b.nom));
     for (const x of plantes) {
       const g = x.genre || 'Sans genre';
       if (!parGenre.has(g)) parGenre.set(g, []);

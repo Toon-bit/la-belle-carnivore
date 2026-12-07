@@ -65,7 +65,7 @@ export class EditionPlante implements OnInit {
         icps_obtenteur: e.auteur || '', icps_annee: e.annee || '' });
       if (e.genre === 'Dionaea') p.groupe = 'muscipula';
     }
-    for (const c of CHAMPS) this.valeurs[c.k] = String(p[c.k] ?? '');
+    for (const c of CHAMPS) this.valeurs[c.colonne] = String(p[c.colonne] ?? '');
     // Genre : un genre de la liste (sans tenir compte des majuscules), sinon « Autre » avec la valeur reprise
     const g = this.valeurs['genre'].trim();
     const connu = GENRES_FORMULAIRE.find(x => x.toLowerCase() === g.toLowerCase());
@@ -74,10 +74,10 @@ export class EditionPlante implements OnInit {
     this.genre.set(this.valeurs['genre']);
     // Données d'un champ pour le modèle « champ » de edition-plante.html
     const champ = (c: Champ): ChampFormulaire => {
-      const val = this.valeurs[c.k];
-      return { ...c, id: `f-${c.k}`, valeur: val,
+      const val = this.valeurs[c.colonne];
+      return { ...c, id: `f-${c.colonne}`, valeur: val,
         autre: c.type === 'select' && val && !(c.options || []).includes(val) ? val : '',
-        suggestions: c.liste ? this.donnees.valeursConnues(c.k) : [] };
+        suggestions: c.liste ? this.donnees.valeursConnues(c.colonne) : [] };
     };
     // Deux champs « demi » qui se suivent partagent une ligne.
     this.sections = SECTIONS.map(s => {
@@ -121,9 +121,9 @@ export class EditionPlante implements OnInit {
     // (le nom est vérifié juste en dessous, l'identifiant ajouté à la fin)
     const donnees = {} as Plante;
     for (const c of CHAMPS) {
-      const val = (this.valeurs[c.k] || '').trim();
+      const val = (this.valeurs[c.colonne] || '').trim();
       // (un champ réservé à un genre, comme le type des Drosera, n'est gardé que pour ce genre)
-      if (val && (!c.siGenre || (this.valeurs['genre'] || '').trim() === c.siGenre)) donnees[c.k] = val;
+      if (val && (!c.siGenre || (this.valeurs['genre'] || '').trim() === c.siGenre)) donnees[c.colonne] = val;
     }
     if (!donnees.nom) {
       this.erreurNom.set(true);

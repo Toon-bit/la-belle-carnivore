@@ -40,43 +40,43 @@ export const STATUTS_ICPS: string[] = ['enregistré', 'probable', 'à vérifier'
    Les clés sont celles du fichier collection.csv (et de l'export). */
 export const SECTIONS: Section[] = [
   { titre: 'Identité', champs: [
-    { k: 'genre', label: 'Genre', type: 'genre', options: GENRES_FORMULAIRE },
-    { k: 'type', label: 'Type', type: 'select', options: TYPES_DROSERA, siGenre: 'Drosera' },
-    { k: 'nom', label: 'Nom', requis: true, aide: 'Sans le genre, par exemple : capensis ‘Bainskloof’' },
-    { k: 'categorie', label: 'Catégorie', type: 'select', options: ['carnivore', 'accompagnement'] },
-    { k: 'groupe', label: 'Espèce ou groupe', liste: true },
+    { colonne: 'genre', label: 'Genre', type: 'genre', options: GENRES_FORMULAIRE },
+    { colonne: 'type', label: 'Type', type: 'select', options: TYPES_DROSERA, siGenre: 'Drosera' },
+    { colonne: 'nom', label: 'Nom', requis: true, aide: 'Sans le genre, par exemple : capensis ‘Bainskloof’' },
+    { colonne: 'categorie', label: 'Catégorie', type: 'select', options: ['carnivore', 'accompagnement'] },
+    { colonne: 'groupe', label: 'Espèce ou groupe', liste: true },
   ]},
   { titre: 'Acquisition', champs: [
-    { k: 'fournisseur', label: 'Fournisseur', liste: true },
-    { k: 'canal', label: 'Canal d’achat', liste: true },
-    { k: 'date_acquisition', label: 'Date d’achat', type: 'month', demi: true },
-    { k: 'date_semis', label: 'Date de semis', type: 'date', demi: true },
+    { colonne: 'fournisseur', label: 'Fournisseur', liste: true },
+    { colonne: 'canal', label: 'Canal d’achat', liste: true },
+    { colonne: 'date_acquisition', label: 'Date d’achat', type: 'month', demi: true },
+    { colonne: 'date_semis', label: 'Date de semis', type: 'date', demi: true },
   ]},
   { titre: 'Culture', champs: [
-    { k: 'emplacement', label: 'Emplacement', liste: true, demi: true },
-    { k: 'rusticite_c', label: 'Rusticité (°C)', type: 'number', step: '1', demi: true, aide: 'Température minimale supportée' },
-    { k: 'origine_geo', label: 'Origine', liste: true },
-    { k: 'temperature', label: 'Températures acceptées', aide: 'Par exemple : 5 à 40 °C' },
-    { k: 'exposition', label: 'Exposition', type: 'textarea' },
-    { k: 'arrosage', label: 'Arrosage', type: 'textarea' },
-    { k: 'substrat', label: 'Substrat', type: 'textarea' },
+    { colonne: 'emplacement', label: 'Emplacement', liste: true, demi: true },
+    { colonne: 'rusticite_c', label: 'Rusticité (°C)', type: 'number', step: '1', demi: true, aide: 'Température minimale supportée' },
+    { colonne: 'origine_geo', label: 'Origine', liste: true },
+    { colonne: 'temperature', label: 'Températures acceptées', aide: 'Par exemple : 5 à 40 °C' },
+    { colonne: 'exposition', label: 'Exposition', type: 'textarea' },
+    { colonne: 'arrosage', label: 'Arrosage', type: 'textarea' },
+    { colonne: 'substrat', label: 'Substrat', type: 'textarea' },
   ]},
   { titre: 'Registre ICPS', champs: [
-    { k: 'icps_statut', label: 'Statut', type: 'select', options: STATUTS_ICPS },
-    { k: 'icps_nom', label: 'Nom ICPS', aide: 'Par exemple : Sarracenia ‘Bella’' },
-    { k: 'icps_obtenteur', label: 'Obtenteur' },
-    { k: 'icps_annee', label: 'Année', type: 'number', step: '1' },
-    { k: 'icps_remarque', label: 'Remarque', type: 'textarea' },
+    { colonne: 'icps_statut', label: 'Statut', type: 'select', options: STATUTS_ICPS },
+    { colonne: 'icps_nom', label: 'Nom ICPS', aide: 'Par exemple : Sarracenia ‘Bella’' },
+    { colonne: 'icps_obtenteur', label: 'Obtenteur' },
+    { colonne: 'icps_annee', label: 'Année', type: 'number', step: '1' },
+    { colonne: 'icps_remarque', label: 'Remarque', type: 'textarea' },
   ]},
   { titre: 'Liens et notes', champs: [
-    { k: 'url', label: 'Lien vendeur', type: 'url' },
-    { k: 'titre_fiche', label: 'Titre de la fiche' },
-    { k: 'notes', label: 'Notes', type: 'textarea' },
-    { k: 'a_verifier', label: 'À vérifier', type: 'textarea' },
+    { colonne: 'url', label: 'Lien vendeur', type: 'url' },
+    { colonne: 'titre_fiche', label: 'Titre de la fiche' },
+    { colonne: 'notes', label: 'Notes', type: 'textarea' },
+    { colonne: 'a_verifier', label: 'À vérifier', type: 'textarea' },
   ]},
 ];
 // Liste à plat de tous les champs (sans les titres de sections).
-export const CHAMPS = SECTIONS.flatMap(s => s.champs);
+export const CHAMPS = SECTIONS.flatMap(section => section.champs);
 
 // Colonnes des fichiers CSV, dans l'ordre (export et import).
 export const COLONNES_CSV: string[] = ['id', 'categorie', 'genre', 'nom', 'groupe', 'type', 'icps_statut', 'icps_nom', 'icps_obtenteur', 'icps_annee', 'icps_remarque',

@@ -11,7 +11,7 @@ import { DatesPhotos, EntreesZip, FicheBase, FichierZip, IdPhoto, LectureImport,
 import { CLE_AVANT_IMPORT, CLE_JOURNAL_AVANT_IMPORT, CLE_POLLIN_AVANT_IMPORT, CLE_SEMIS_AVANT_IMPORT, CLE_TOURB_AVANT_IMPORT, COLONNES_CSV, COLONNES_JOURNAL, COLONNES_POLLIN, COLONNES_SEMIS, COLONNES_TOURB } from '../outils/constantes';
 import { csvVersFiches, lireCSV, versCSV, versCSVJournal, versCSVPollin, versCSVSemis, versCSVTourb } from '../outils/csv';
 import { datesDe, fusionner, integrerGraines, nouvelIdPhoto, photosDe, sansMarque } from '../outils/fiches';
-import { auj, nomComplet, norm } from '../outils/texte';
+import { dateDuJour, nomComplet, cleSimplifiee } from '../outils/texte';
 import { creerZip, lireEntree, lireZip } from '../outils/zip';
 import { DonneesService } from './donnees.service';
 import { NavigationService } from './navigation.service';
@@ -34,7 +34,7 @@ export class SauvegardeService {
     const d = this.donnees;
     const plantes = d.plantes(), semis = d.semis(), tourbieres = d.tourbieres(), journal = d.journal(), pollinisations = d.pollinisations();
     const ids = [...plantes, ...semis, ...tourbieres].flatMap(photosDe);
-    let nom = `la-belle-carnivore-${auj()}.csv`, contenu: string | Blob = versCSV(plantes), type = 'text/csv';
+    let nom = `la-belle-carnivore-${dateDuJour()}.csv`, contenu: string | Blob = versCSV(plantes), type = 'text/csv';
     if (ids.length || semis.length || tourbieres.length || journal.length || pollinisations.length) {
       if (ids.length) this.toast.afficher('Préparation de l’export avec les photos…');
       const enc = new TextEncoder();
@@ -47,7 +47,7 @@ export class SauvegardeService {
         const b = await this.photos.lire(id).catch(() => null);
         if (b) fichiers.push({ nom: `photos/${id}.jpg`, donnees: new Uint8Array(await b.arrayBuffer()) });
       }
-      nom = `la-belle-carnivore-${auj()}.zip`; contenu = creerZip(fichiers); type = 'application/zip';
+      nom = `la-belle-carnivore-${dateDuJour()}.zip`; contenu = creerZip(fichiers); type = 'application/zip';
     }
     const fichier = new File([contenu], nom, { type });
     let fait = false;
@@ -186,7 +186,7 @@ export class SauvegardeService {
       const a = fusionner(avant, pl, 'P'), b = fusionner(semisAvant, se, 'S'), c = fusionner(tourbAvant, to, 'T'), e = fusionner(pollinAvant, po, 'X');
       // (le journal n'entre pas dans le bilan : ce sont des observations, pas des fiches)
       nouvPl = a.liste; nouvSe = b.liste; nouvTo = c.liste; nouvJo = fusionner(journalAvant, jo, 'O').liste; nouvPo = e.liste;
-      const ajout = a.ajout + b.ajout + c.ajout + e.ajout, maj = a.maj + b.maj + c.maj + e.maj;
+      const ajout = a.ajout + b.ajout + c.ajout + e.ajout, maj = a.misesAJour + b.misesAJour + c.misesAJour + e.misesAJour;
       bilan = [ajout ? `${ajout} ajouté${ajout > 1 ? 's' : ''}` : '', maj ? `${maj} mis à jour` : ''].filter(Boolean).join(', ') || 'Rien à importer';
     }
     const mig = integrerGraines(nouvPl, nouvSe);
@@ -195,7 +195,7 @@ export class SauvegardeService {
     d.tourbieres.set(nouvTo.map(sansMarque));
     d.journal.set(nouvJo.map(sansMarque));
     d.pollinisations.set(nouvPo.map(sansMarque));
-    d.meta.update(m => ({ ...m, importe: auj() }));
+    d.meta.update(m => ({ ...m, importe: dateDuJour() }));
     d.sauver(); d.sauverSemis(); d.sauverTourb(); d.sauverJournal(); d.sauverPollinisations();
     this.toast.afficher(bilan, { label: 'Annuler', fn: () => this.annulerImport(avant, importeAvant, semisAvant, tourbAvant, journalAvant, pollinAvant) });
     this.nav.aller('/');
@@ -210,14 +210,14 @@ export class SauvegardeService {
   async lireNouvellesPlantes(f: File): Promise<{ plantes: Plante[]; doublons: string[]; ignorees: number } | { erreur: string }> {
     const r = csvVersFiches<Plante>(lireCSV(await f.text()), COLONNES_CSV, 'P');
     if (r.erreur !== undefined) return { erreur: r.erreur };
-    const cle = (p: Plante): string => norm(nomComplet(p));
+    const cle = (p: Plante): string => cleSimplifiee(nomComplet(p));
     const deja = this.donnees.plantes();
     const plantes: Plante[] = [], doublons: string[] = [];
     for (const p of r.plantes) {
       delete p.photos; // pas de photos dans ce fichier : on les ajoute ensuite sur la fiche
       p._idGenere = true; // toujours une nouvelle fiche
       const present = [...deja, ...plantes].some(x => cle(x) === cle(p) &&
-        ((!!p.url && x.url === p.url) || norm(x.fournisseur) === norm(p.fournisseur)));
+        ((!!p.url && x.url === p.url) || cleSimplifiee(x.fournisseur) === cleSimplifiee(p.fournisseur)));
       if (present) doublons.push(nomComplet(p)); else plantes.push(p);
     }
     return { plantes, doublons, ignorees: r.ignorees };

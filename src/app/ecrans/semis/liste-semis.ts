@@ -10,7 +10,7 @@ import { Separateur } from '../../partage/separateur';
 import { SousMenuSemis } from '../../partage/sous-menu-semis';
 import { dateCourte } from '../../outils/dates';
 import { datesDe, derniereDate, photosDe } from '../../outils/fiches';
-import { coll, nomComplet, normTexte } from '../../outils/texte';
+import { comparateurFrancais, nomComplet, texteSimplifie } from '../../outils/texte';
 import { AffichageService } from '../../services/affichage.service';
 import { DonneesService } from '../../services/donnees.service';
 
@@ -23,13 +23,13 @@ export class ListeSemis {
   protected readonly donnees = inject(DonneesService);
   private readonly ui = inject(AffichageService).ui;
   /** Recherche (gardée quand on change d'écran) */
-  protected readonly q = signal(this.ui.qs);
+  protected readonly q = signal(this.ui.rechercheSemis);
 
   protected readonly lignes = computed(() => {
-    const q = normTexte(this.q()).trim();
+    const q = texteSimplifie(this.q()).trim();
     return this.donnees.semis()
-      .filter(s => !q || normTexte([nomComplet(s), s.code, s.fournisseur, s.notes].join(' ')).includes(q))
-      .sort((a, b) => derniereDate(b).localeCompare(derniereDate(a)) || coll.compare(nomComplet(a), nomComplet(b)))
+      .filter(s => !q || texteSimplifie([nomComplet(s), s.code, s.fournisseur, s.notes].join(' ')).includes(q))
+      .sort((a, b) => derniereDate(b).localeCompare(derniereDate(a)) || comparateurFrancais.compare(nomComplet(a), nomComplet(b)))
       .map(s => {
         const d = datesDe(s), ph = photosDe(s);
         return {
@@ -41,5 +41,5 @@ export class ListeSemis {
       });
   });
 
-  chercher(e: Event): void { const v = (e.target as HTMLInputElement).value; this.q.set(v); this.ui.qs = v; }
+  chercher(e: Event): void { const v = (e.target as HTMLInputElement).value; this.q.set(v); this.ui.rechercheSemis = v; }
 }

@@ -11,7 +11,7 @@ import { Puces } from '../../partage/puces';
 import { Separateur } from '../../partage/separateur';
 import { SousMenuRegistre } from '../../partage/sous-menu-registre';
 import { MOIS } from '../../outils/constantes';
-import { coll, normTexte } from '../../outils/texte';
+import { comparateurFrancais, texteSimplifie } from '../../outils/texte';
 import { AffichageService } from '../../services/affichage.service';
 import { EnVenteService } from '../../services/en-vente.service';
 import { NavigationService } from '../../services/navigation.service';
@@ -48,8 +48,8 @@ export class EnVente {
   protected readonly vente = inject(EnVenteService);
   private readonly nav = inject(NavigationService);
   // Recherche et filtres (gardés quand on change d'écran)
-  private readonly v = inject(AffichageService).ui.v;
-  protected readonly q = signal(this.v.q);
+  private readonly v = inject(AffichageService).ui.enVente;
+  protected readonly q = signal(this.v.recherche);
   protected readonly site = signal(this.v.site);
   protected readonly tri = signal(this.v.tri);
   protected readonly stock = signal(this.v.stock);
@@ -86,15 +86,15 @@ export class EnVente {
   protected readonly filtres = computed(() => {
     const comptes = new Map<string, number>();
     this.toutes().forEach(l => comptes.set(l.o.site, (comptes.get(l.o.site) || 0) + 1));
-    return [{ nom: 'Tous', compte: this.toutes().length }, ...[...comptes].sort((a, b) => coll.compare(a[0], b[0])).map(([nom, compte]) => ({ nom, compte }))];
+    return [{ nom: 'Tous', compte: this.toutes().length }, ...[...comptes].sort((a, b) => comparateurFrancais.compare(a[0], b[0])).map(([nom, compte]) => ({ nom, compte }))];
   });
 
   protected readonly lignes = computed(() => {
-    const q = normTexte(this.q()).trim(), site = this.site(), stock = this.stock();
+    const q = texteSimplifie(this.q()).trim(), site = this.site(), stock = this.stock();
     return this.toutes().filter(l =>
       (site === 'Tous' || l.o.site === site) &&
       (stock !== 'stock' || l.o.stock) &&
-      (!q || normTexte(`${l.o.icps} ${l.o.nom} ${l.o.site} ${l.o.taille}`).includes(q)));
+      (!q || texteSimplifie(`${l.o.icps} ${l.o.nom} ${l.o.site} ${l.o.taille}`).includes(q)));
   });
 
   // Compteur : cultivars affichés, et combien sont dans ma collection
@@ -105,7 +105,7 @@ export class EnVente {
   protected readonly groupes = computed((): GroupeVente[] => {
     const tri = this.tri();
     const parPrix = (a: LigneVente, b: LigneVente): number => (a.o.prix ?? Infinity) - (b.o.prix ?? Infinity);
-    const parCultivar = (a: LigneVente, b: LigneVente): number => coll.compare(a.cultivar.replace(/^'/, ''), b.cultivar.replace(/^'/, ''));
+    const parCultivar = (a: LigneVente, b: LigneVente): number => comparateurFrancais.compare(a.cultivar.replace(/^'/, ''), b.cultivar.replace(/^'/, ''));
     const l = [...this.lignes()];
     if (tri === 'prix') return [{ cle: 'prix', genre: '', titre: '', miennes: [], lignes: l.sort((a, b) => parPrix(a, b) || parCultivar(a, b)) }];
     const groupes = new Map<string, GroupeVente>();
@@ -118,11 +118,11 @@ export class EnVente {
     }
     const g = [...groupes.values()];
     if (tri === 'site') {
-      g.sort((a, b) => coll.compare(a.titre, b.titre));
+      g.sort((a, b) => comparateurFrancais.compare(a.titre, b.titre));
       g.forEach(x => x.lignes.sort((a, b) => parCultivar(a, b) || parPrix(a, b)));
     } else {
-      g.sort((a, b) => coll.compare(a.titre.replace(/^'/, ''), b.titre.replace(/^'/, '')));
-      g.forEach(x => x.lignes.sort((a, b) => Number(b.o.stock) - Number(a.o.stock) || parPrix(a, b) || coll.compare(a.o.site, b.o.site)));
+      g.sort((a, b) => comparateurFrancais.compare(a.titre.replace(/^'/, ''), b.titre.replace(/^'/, '')));
+      g.forEach(x => x.lignes.sort((a, b) => Number(b.o.stock) - Number(a.o.stock) || parPrix(a, b) || comparateurFrancais.compare(a.o.site, b.o.site)));
     }
     return g;
   });
@@ -130,7 +130,7 @@ export class EnVente {
   // Ligne grise sous le nom : site (tri par prix), taille, nom écrit sur le site
   sous(l: LigneVente): string { return [this.tri() === 'prix' ? l.o.site : '', l.o.taille, l.o.nom].filter(Boolean).join(' · '); }
 
-  chercher(ev: Event): void { const v = (ev.target as HTMLInputElement).value; this.q.set(v); this.v.q = v; }
+  chercher(ev: Event): void { const v = (ev.target as HTMLInputElement).value; this.q.set(v); this.v.recherche = v; }
   filtrer(s: string): void { this.site.set(s); this.v.site = s; }
   trier(ev: Event): void { const v = (ev.target as HTMLSelectElement).value; this.tri.set(v); this.v.tri = v; }
   dispo(ev: Event): void { const v = (ev.target as HTMLSelectElement).value; this.stock.set(v); this.v.stock = v; }

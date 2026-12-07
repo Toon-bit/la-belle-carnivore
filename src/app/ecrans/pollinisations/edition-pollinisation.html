@@ -5,14 +5,14 @@
     <div lbc-entete [titre]="existante ? 'Modifier' : 'Nouvelle pollinisation'" [annuler]="true" enregistrer="form-pollin" (annule)="annuler()"></div>
     <form class="edition" id="form-pollin" novalidate (input)="saisie($event)" (change)="saisie($event)" (submit)="enregistrer($event)">
       <fieldset><legend>Croisement</legend>
-        @for (c of [{ k: 'mere', label: 'Mère', aide: 'La plante qui portera les graines' }, { k: 'pere', label: 'Père', aide: 'La plante qui donne le pollen' }]; track c.k) {
-        <label class="f" [attr.for]="'po-' + c.k"><span>{{ c.label }} <b>*</b></span>
-          <select [id]="'po-' + c.k" [name]="c.k" required>
-            <option value="" [selected]="!valeur(c.k)">Choisir dans la collection…</option>
-            @for (a of absents; track a.id) {<option [value]="a.id" [selected]="valeur(c.k) === a.id">{{ a.nom }} (plus dans la collection)</option>}
-            @for (g of groupes; track g.genre) {<optgroup [label]="g.genre">@for (p of g.plantes; track p.id) {<option [value]="p.id" [selected]="valeur(c.k) === p.id">{{ p.nom }}</option>}</optgroup>}
+        @for (c of [{ colonne: 'mere', label: 'Mère', aide: 'La plante qui portera les graines' }, { colonne: 'pere', label: 'Père', aide: 'La plante qui donne le pollen' }]; track c.colonne) {
+        <label class="f" [attr.for]="'po-' + c.colonne"><span>{{ c.label }} <b>*</b></span>
+          <select [id]="'po-' + c.colonne" [name]="c.colonne" required>
+            <option value="" [selected]="!valeur(c.colonne)">Choisir dans la collection…</option>
+            @for (a of absents; track a.id) {<option [value]="a.id" [selected]="valeur(c.colonne) === a.id">{{ a.nom }} (plus dans la collection)</option>}
+            @for (g of groupes; track g.genre) {<optgroup [label]="g.genre">@for (p of g.plantes; track p.id) {<option [value]="p.id" [selected]="valeur(c.colonne) === p.id">{{ p.nom }}</option>}</optgroup>}
           </select>
-          <div class="aide">{{ c.aide }}</div><div class="erreur" [class.cache]="!erreurs()[c.k]">Choisissez {{ c.k === 'mere' ? 'la mère' : 'le père' }}.</div></label>
+          <div class="aide">{{ c.aide }}</div><div class="erreur" [class.cache]="!erreurs()[c.colonne]">Choisissez {{ c.colonne === 'mere' ? 'la mère' : 'le père' }}.</div></label>
         }
       </fieldset>
       <fieldset><legend>Suivi</legend>

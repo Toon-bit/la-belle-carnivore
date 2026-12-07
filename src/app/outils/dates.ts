@@ -1,42 +1,42 @@
 /* outils/dates.ts — dates (photos, semis, tourbières) */
 
-const deux = (n: number): string => String(n).padStart(2, '0');
+const surDeuxChiffres = (nombre: number): string => String(nombre).padStart(2, '0');
 // Transforme un horodatage en date « AAAA-MM-JJ » (heure du téléphone).
-const dateLocale = (t: number): string => { const d = new Date(t); return `${d.getFullYear()}-${deux(d.getMonth() + 1)}-${deux(d.getDate())}`; };
+const dateLocale = (horodatage: number): string => { const date = new Date(horodatage); return `${date.getFullYear()}-${surDeuxChiffres(date.getMonth() + 1)}-${surDeuxChiffres(date.getDate())}`; };
 
 /** Une entrée d'un répertoire EXIF (IFD) */
-interface EntreeExif { type: number; nb: number; val: number }
+interface EntreeExif { type: number; nombre: number; valeur: number }
 // Date de prise de vue lue dans l'EXIF du JPEG d'origine (DateTimeOriginal, sinon DateTime).
 // Le redimensionnement efface ces métadonnées : il faut donc la lire avant.
-async function dateExif(f: Blob): Promise<string> {
+async function dateExif(fichier: Blob): Promise<string> {
   try {
-    const b = new DataView(await f.slice(0, 262144).arrayBuffer());
-    if (b.getUint16(0) !== 0xFFD8) return '';
-    let o = 2;
-    while (o + 4 < b.byteLength) {
-      const m = b.getUint16(o), l = b.getUint16(o + 2);
-      if (m === 0xFFE1 && b.getUint32(o + 4) === 0x45786966) {
-        const t = o + 10, le = b.getUint16(t) === 0x4949;
-        const u16 = (x: number): number => b.getUint16(t + x, le), u32 = (x: number): number => b.getUint32(t + x, le);
-        const lire = (ifd: number): Record<number, EntreeExif> => { const r: Record<number, EntreeExif> = {}; const n = u16(ifd);
-          for (let i = 0; i < n; i++) { const e = ifd + 2 + i * 12; r[u16(e)] = { type: u16(e + 2), nb: u32(e + 4), val: u32(e + 8) }; } return r; };
-        const texte = (e: EntreeExif): string => { let x = ''; for (let i = 0; i < e.nb - 1; i++) x += String.fromCharCode(b.getUint8(t + e.val + i)); return x; };
-        const ifd0 = lire(u32(4));
-        const exif: Record<number, EntreeExif> = ifd0[0x8769] ? lire(ifd0[0x8769].val) : {};
-        const e = exif[0x9003] || exif[0x9004] || ifd0[0x0132];
-        const d = e ? /^(\d{4}):(\d{2}):(\d{2})/.exec(texte(e)) : null;
-        return d && d[1] !== '0000' ? `${d[1]}-${d[2]}-${d[3]}` : '';
+    const octets = new DataView(await fichier.slice(0, 262144).arrayBuffer());
+    if (octets.getUint16(0) !== 0xFFD8) return '';
+    let position = 2;
+    while (position + 4 < octets.byteLength) {
+      const marqueur = octets.getUint16(position), longueur = octets.getUint16(position + 2);
+      if (marqueur === 0xFFE1 && octets.getUint32(position + 4) === 0x45786966) {
+        const debutTiff = position + 10, petitBoutiste = octets.getUint16(debutTiff) === 0x4949;
+        const lireEntier16 = (decalage: number): number => octets.getUint16(debutTiff + decalage, petitBoutiste), lireEntier32 = (decalage: number): number => octets.getUint32(debutTiff + decalage, petitBoutiste);
+        const lire = (debutRepertoire: number): Record<number, EntreeExif> => { const entrees: Record<number, EntreeExif> = {}; const nombreEntrees = lireEntier16(debutRepertoire);
+          for (let i = 0; i < nombreEntrees; i++) { const debutEntree = debutRepertoire + 2 + i * 12; entrees[lireEntier16(debutEntree)] = { type: lireEntier16(debutEntree + 2), nombre: lireEntier32(debutEntree + 4), valeur: lireEntier32(debutEntree + 8) }; } return entrees; };
+        const texte = (entree: EntreeExif): string => { let resultat = ''; for (let i = 0; i < entree.nombre - 1; i++) resultat += String.fromCharCode(octets.getUint8(debutTiff + entree.valeur + i)); return resultat; };
+        const ifd0 = lire(lireEntier32(4));
+        const exif: Record<number, EntreeExif> = ifd0[0x8769] ? lire(ifd0[0x8769].valeur) : {};
+        const entreeDate = exif[0x9003] || exif[0x9004] || ifd0[0x0132];
+        const morceaux = entreeDate ? /^(\d{4}):(\d{2}):(\d{2})/.exec(texte(entreeDate)) : null;
+        return morceaux && morceaux[1] !== '0000' ? `${morceaux[1]}-${morceaux[2]}-${morceaux[3]}` : '';
       }
-      if (m === 0xFFDA || (m & 0xFF00) !== 0xFF00) break;
-      o += 2 + l;
+      if (marqueur === 0xFFDA || (marqueur & 0xFF00) !== 0xFF00) break;
+      position += 2 + longueur;
     }
-  } catch (e) { /* fichier illisible : pas de date */ }
+  } catch (erreur) { /* fichier illisible : pas de date */ }
   return '';
 }
 // Date d'une photo ajoutée : date de prise (EXIF), sinon celle du fichier, sinon aujourd'hui.
-export const datePrise = async (f: File): Promise<string> => (await dateExif(f)) || dateLocale(f.lastModified || Date.now());
+export const datePrise = async (fichier: File): Promise<string> => (await dateExif(fichier)) || dateLocale(fichier.lastModified || Date.now());
 // Date lisible : « 2026-05-14 » devient « 14 mai 2026 ».
-export const dateCourte = (d: string | undefined): string => {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || '');
-  return m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : (d || '');
+export const dateCourte = (date: string | undefined): string => {
+  const morceaux = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date || '');
+  return morceaux ? new Date(+morceaux[1], +morceaux[2] - 1, +morceaux[3]).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : (date || '');
 };

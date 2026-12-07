@@ -7,7 +7,7 @@ import { Entete } from '../../partage/entete';
 import { IcoLoupe } from '../../partage/icones';
 import { NomBotanique } from '../../partage/nom-botanique';
 import { nouvelId, plantesDe } from '../../outils/fiches';
-import { coll, nomComplet, normTexte } from '../../outils/texte';
+import { comparateurFrancais, nomComplet, texteSimplifie } from '../../outils/texte';
 import { DonneesService } from '../../services/donnees.service';
 import { NavigationService } from '../../services/navigation.service';
 import { ToastService } from '../../services/toast.service';
@@ -40,9 +40,9 @@ export class EditionTourbiere implements OnInit {
     const ici = this.existante?.id;
     const ailleurs = new Map<string, string>();
     for (const t of this.donnees.tourbieres()) if (t.id !== ici) for (const id of plantesDe(t)) ailleurs.set(id, t.nom);
-    const q = normTexte(this.q()).trim();
-    const l = this.donnees.plantes().filter(p => !q || normTexte([nomComplet(p), p.groupe].join(' ')).includes(q))
-      .sort((a, b) => coll.compare(nomComplet(a), nomComplet(b)));
+    const q = texteSimplifie(this.q()).trim();
+    const l = this.donnees.plantes().filter(p => !q || texteSimplifie([nomComplet(p), p.groupe].join(' ')).includes(q))
+      .sort((a, b) => comparateurFrancais.compare(nomComplet(a), nomComplet(b)));
     const groupes: { genre: string; plantes: { id: string; genre: string; nom: string; ailleurs: string }[] }[] = [];
     for (const p of l) {
       const g = p.genre || 'Sans genre';
@@ -93,7 +93,7 @@ export class EditionTourbiere implements OnInit {
     for (const k of ['nom', 'emplacement', 'notes']) { if (val(k)) donnees[k] = val(k); else delete donnees[k]; }
     // Plantes cochées, dans l'ordre des identifiants (une plante supprimée de la collection ne reste pas)
     const existe = new Set(this.donnees.plantes().map(p => p.id));
-    const plantes = [...this.choisies()].filter(id => existe.has(id)).sort(coll.compare);
+    const plantes = [...this.choisies()].filter(id => existe.has(id)).sort(comparateurFrancais.compare);
     if (plantes.length) donnees.plantes = plantes.join('|'); else delete donnees.plantes;
     const liste = this.donnees.tourbieres().slice(), ex = this.existante;
     if (ex) liste[liste.indexOf(ex)] = donnees;

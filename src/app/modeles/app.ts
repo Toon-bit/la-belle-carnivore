@@ -19,18 +19,18 @@ export interface Meta {
 /** Préférences d'affichage gardées pendant que l'app est ouverte */
 export interface EtatAffichage {
   /** Recherche et filtre de genre de la Collection */
-  q: string;
+  rechercheCollection: string;
   genre: string;
   /** Recherche des Semis */
-  qs: string;
+  rechercheSemis: string;
   /** Statut choisi dans Semis → Pollinisation */
-  po: string;
+  statutPollinisation: string;
   /** Recherche et filtres du Registre */
-  r: { q: string; genre: string; possede: string };
+  registre: { recherche: string; genre: string; possede: string };
   /** Recherche et espèce choisie du Registre → Espèces */
-  e: { q: string; espece: string };
+  especes: { recherche: string; espece: string };
   /** Recherche, site choisi, tri et disponibilité du Registre → En vente */
-  v: { q: string; site: string; tri: string; stock: string };
+  enVente: { recherche: string; site: string; tri: string; stock: string };
   /** Position de défilement de chaque écran (par adresse) */
   defilement: Record<string, number>;
 }
@@ -38,7 +38,7 @@ export interface EtatAffichage {
 /** Un champ du formulaire d'une plante (voir SECTIONS dans outils/constantes.ts) */
 export interface Champ {
   /** Nom de la colonne CSV */
-  k: string;
+  colonne: string;
   /** Intitulé affiché */
   label: string;
   /** Type de saisie : text (par défaut), select, genre (liste des genres + « Autre »), textarea, month, date, number, url */

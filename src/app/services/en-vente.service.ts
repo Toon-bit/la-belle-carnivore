@@ -3,7 +3,7 @@
    Rapproche aussi chaque cultivar des plantes de ma collection (tag « je l'ai »). */
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { FichierEnVente, Plante } from '../modeles';
-import { norm } from '../outils/texte';
+import { cleSimplifiee } from '../outils/texte';
 import { DonneesService } from './donnees.service';
 
 // Partie entre apostrophes d'un nom (de la première à la dernière, pour garder « Brook's Hybrid »).
@@ -59,9 +59,9 @@ export class EnVenteService {
     };
     for (const p of this.donnees.plantes()) {
       if (p.categorie === 'accompagnement' || p.forme === 'graines') continue;
-      if (p.icps_nom) { ajouter(norm(entreApostrophes(p.icps_nom) || p.icps_nom.replace(/^\S+\s+/, '')), p); continue; }
+      if (p.icps_nom) { ajouter(cleSimplifiee(entreApostrophes(p.icps_nom) || p.icps_nom.replace(/^\S+\s+/, '')), p); continue; }
       if (p.icps_statut === 'non enregistré' || estCroisement(p.nom)) continue;
-      ajouter(norm(entreApostrophes(p.nom) || p.nom), p);
+      ajouter(cleSimplifiee(entreApostrophes(p.nom) || p.nom), p);
     }
     return idx;
   });
@@ -69,9 +69,9 @@ export class EnVenteService {
   // Mes plantes d'un cultivar en vente (« Sarracenia 'Bella' »). Tolère une faute de frappe
   // (une lettre, deux pour les noms longs) en plus des accents, majuscules et ponctuation.
   plantesDe(icps: string): Plante[] {
-    const genre = norm(icps.split(/\s/, 1)[0]);
-    const cle = norm(entreApostrophes(icps) || icps);
-    const memeGenre = (p: Plante): boolean => !p.genre || norm(p.genre) === genre;
+    const genre = cleSimplifiee(icps.split(/\s/, 1)[0]);
+    const cle = cleSimplifiee(entreApostrophes(icps) || icps);
+    const memeGenre = (p: Plante): boolean => !p.genre || cleSimplifiee(p.genre) === genre;
     const exact = (this.index().get(cle) || []).filter(memeGenre);
     if (exact.length || cle.length < 6) return exact;
     const tolere = cle.length >= 12 ? 2 : 1;

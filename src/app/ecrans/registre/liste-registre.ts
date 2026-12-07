@@ -9,7 +9,7 @@ import { Puces } from '../../partage/puces';
 import { Separateur } from '../../partage/separateur';
 import { SousMenuRegistre } from '../../partage/sous-menu-registre';
 import { GENRES_PRINCIPAUX } from '../../outils/constantes';
-import { coll, normTexte } from '../../outils/texte';
+import { comparateurFrancais, texteSimplifie } from '../../outils/texte';
 import { AffichageService } from '../../services/affichage.service';
 import { NavigationService } from '../../services/navigation.service';
 import { RegistreService } from '../../services/registre.service';
@@ -23,8 +23,8 @@ export class ListeRegistre {
   protected readonly registre = inject(RegistreService);
   private readonly nav = inject(NavigationService);
   // Recherche et filtres (gardés quand on change d'écran)
-  private readonly r = inject(AffichageService).ui.r;
-  protected readonly q = signal(this.r.q);
+  private readonly r = inject(AffichageService).ui.registre;
+  protected readonly q = signal(this.r.recherche);
   protected readonly genre = signal(this.r.genre);
   protected readonly possede = signal(this.r.possede);
   /** Message si le fichier du registre n'a pas pu être lu */
@@ -46,18 +46,18 @@ export class ListeRegistre {
   protected readonly nbPossedes = computed(() => this.reg().filter(e => this.registre.plantesDuCultivar(e).length).length);
 
   protected readonly liste = computed(() => {
-    const q = normTexte(this.q()).trim(), genre = this.genre(), possede = this.possede();
+    const q = texteSimplifie(this.q()).trim(), genre = this.genre(), possede = this.possede();
     let l = this.reg().filter(e =>
       (genre === 'Tous' || e.genre === genre) &&
       (!q || e.recherche.includes(q)));
     const a = (e: Cultivar): boolean => this.registre.plantesDuCultivar(e).length > 0;
     if (possede !== 'tous') l = l.filter(e => a(e) === (possede === 'oui'));
     // Par nom de cultivar (sans l'apostrophe du début), puis par genre
-    l.sort((x, y) => coll.compare(x.cultivar.replace(/^'/, ''), y.cultivar.replace(/^'/, '')) || coll.compare(x.genre, y.genre));
+    l.sort((x, y) => comparateurFrancais.compare(x.cultivar.replace(/^'/, ''), y.cultivar.replace(/^'/, '')) || comparateurFrancais.compare(x.genre, y.genre));
     return l.map(e => ({ e, sous: [e.auteur, e.annee].filter(Boolean).join(' · '), possede: a(e) }));
   });
 
-  chercher(ev: Event): void { const v = (ev.target as HTMLInputElement).value; this.q.set(v); this.r.q = v; }
+  chercher(ev: Event): void { const v = (ev.target as HTMLInputElement).value; this.q.set(v); this.r.recherche = v; }
   filtrer(g: string): void { this.genre.set(g); this.r.genre = g; }
   basculerPossede(ev: Event): void { const v = (ev.target as HTMLInputElement).checked ? 'oui' : 'tous'; this.possede.set(v); this.r.possede = v; }
 }

@@ -15,7 +15,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { ConseilGenre, Meta, Observation, Plante, Pollinisation, Semis, SorteFiche, Tourbiere } from '../modeles';
 import { CLE_JOURNAL, CLE_META, CLE_PLANTES, CLE_POLLIN, CLE_SEMIS, CLE_TOURB, GENRES_PRINCIPAUX } from '../outils/constantes';
 import { integrerGraines } from '../outils/fiches';
-import { auj, coll } from '../outils/texte';
+import { dateDuJour, comparateurFrancais } from '../outils/texte';
 import { ToastService } from './toast.service';
 
 @Injectable({ providedIn: 'root' })
@@ -89,7 +89,7 @@ export class DonneesService {
       // Premier lancement : import de la collection préparée (collection.csv nettoyé)
       const r = await fetch('data/collection.json');
       plantes = await r.json();
-      meta = { importe: auj() };
+      meta = { importe: dateDuJour() };
       localStorage.setItem(CLE_PLANTES, JSON.stringify(plantes));
       localStorage.setItem(CLE_META, JSON.stringify(meta));
     }
@@ -101,10 +101,10 @@ export class DonneesService {
     this.pollinisations.set(JSON.parse(localStorage.getItem(CLE_POLLIN) || '[]'));
     // Les plantes « graines » partent dans l'onglet Semis
     const mig = integrerGraines(this.plantes(), this.semis());
-    if (mig.n) {
+    if (mig.nombreGraines) {
       this.plantes.set(mig.plantes); this.semis.set(mig.semis);
       this.sauver(); this.sauverSemis();
-      setTimeout(() => this.toast.afficher(`${mig.n} lot${mig.n > 1 ? 's' : ''} de graines déplacé${mig.n > 1 ? 's' : ''} vers Semis`), 600);
+      setTimeout(() => this.toast.afficher(`${mig.nombreGraines} lot${mig.nombreGraines > 1 ? 's' : ''} de graines déplacé${mig.nombreGraines > 1 ? 's' : ''} vers Semis`), 600);
     }
     fetch('data/conseils.json').then(r => r.json()).then((c: ConseilGenre[]) => this.conseils.set(c)).catch(() => {});
     // Demande au navigateur de ne pas effacer les données de lui-même
@@ -117,6 +117,6 @@ export class DonneesService {
     const base: Record<string, string[]> = { emplacement: ['intérieur', 'extérieur'], canal: ['internet', 'portes ouvertes', 'don'], genre: GENRES_PRINCIPAUX };
     const s = new Set<string>(base[k] || []);
     [...this.plantes(), ...this.semis()].forEach(p => { const val = p[k]; if (val) s.add(String(val)); });
-    return [...s].sort(coll.compare);
+    return [...s].sort(comparateurFrancais.compare);
   }
 }

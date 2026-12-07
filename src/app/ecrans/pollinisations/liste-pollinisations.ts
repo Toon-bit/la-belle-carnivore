@@ -10,7 +10,7 @@ import { Separateur } from '../../partage/separateur';
 import { SousMenuSemis } from '../../partage/sous-menu-semis';
 import { STATUTS_POLLINISATION } from '../../outils/constantes';
 import { parentsDe, resumeStatut } from '../../outils/pollinisations';
-import { coll, pluriel } from '../../outils/texte';
+import { comparateurFrancais, pluriel } from '../../outils/texte';
 import { AffichageService } from '../../services/affichage.service';
 import { DonneesService } from '../../services/donnees.service';
 
@@ -23,7 +23,7 @@ export class ListePollinisations {
   protected readonly donnees = inject(DonneesService);
   private readonly ui = inject(AffichageService).ui;
   /** Statut choisi (gardé quand on change d'écran) */
-  protected readonly statut = signal(this.ui.po);
+  protected readonly statut = signal(this.ui.statutPollinisation);
 
   protected readonly filtres = computed(() => {
     const l = this.donnees.pollinisations();
@@ -35,7 +35,7 @@ export class ListePollinisations {
     const quand = (d?: string, r?: string): string => r || d || '';
     return this.donnees.pollinisations()
       .filter(p => st === 'Tous' || (p.statut || 'réalisée') === st)
-      .sort((a, b) => quand(b.date, b.date_recolte).localeCompare(quand(a.date, a.date_recolte)) || coll.compare(b.id, a.id))
+      .sort((a, b) => quand(b.date, b.date_recolte).localeCompare(quand(a.date, a.date_recolte)) || comparateurFrancais.compare(b.id, a.id))
       .map(p => {
         const n = semis.filter(s => s.id_pollinisation === p.id).length;
         return {
@@ -45,5 +45,5 @@ export class ListePollinisations {
       });
   });
 
-  filtrer(s: string): void { this.statut.set(s); this.ui.po = s; }
+  filtrer(s: string): void { this.statut.set(s); this.ui.statutPollinisation = s; }
 }

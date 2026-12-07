@@ -13,7 +13,7 @@ import { Separateur } from '../../partage/separateur';
 import { dateCourte } from '../../outils/dates';
 import { datesDe } from '../../outils/fiches';
 import { parentsDe, resumeStatut } from '../../outils/pollinisations';
-import { auj, formatValeur, lienDe } from '../../outils/texte';
+import { dateDuJour, formatValeur, lienDe } from '../../outils/texte';
 import { DonneesService } from '../../services/donnees.service';
 import { ToastService } from '../../services/toast.service';
 
@@ -31,7 +31,7 @@ export class FicheSemis {
   private readonly toast = inject(ToastService);
   /** Identifiant du semis, pris dans l'adresse */
   readonly id = input.required<string>();
-  protected readonly aujourdhui = auj();
+  protected readonly aujourdhui = dateDuJour();
 
   protected readonly vue = computed(() => {
     const s = this.donnees.semis().find(x => x.id === this.id());

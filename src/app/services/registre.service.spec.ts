@@ -30,7 +30,7 @@ function service(plantes: Plante[] = []): RegistreService {
 describe('RegistreService.charger', () => {
   it('numérote les cultivars, lit l’année en nombre et prépare la recherche sans accents ni majuscules', async () => {
     const reg = await service().charger();
-    expect(reg.map(e => [e.i, e.n, e.cle, e.recherche])).toEqual([
+    expect(reg.map(e => [e.position, e.anneeEnNombre, e.cle, e.recherche])).toEqual([
       [0, 2006, 'sarraceniabella', "sarracenia 'bella' hybride celebre b.rice"],
       [1, null, 'dionaeab52', "dionaea 'b52'  "],
     ]);

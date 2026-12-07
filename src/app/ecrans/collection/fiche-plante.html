@@ -25,7 +25,7 @@
     @default {
     @for (s of v.sections; track s.titre) {<section class="section"><h2>{{ s.titre }}</h2><dl class="champs">@for (l of s.lignes; track l.label) {<div lbc-champ [ligne]="l"></div>}</dl></section>}
     @if (!v.sections.length) {<p class="vide">Seul le nom est renseigné. Touchez Modifier pour compléter la fiche.</p>}
-    @if (v.cultivar; as c) {<p><a class="bouton secondaire" [routerLink]="['/registre', c.i]">Voir le détail ICPS de {{ c.cultivar }}</a></p>}
+    @if (v.cultivar; as c) {<p><a class="bouton secondaire" [routerLink]="['/registre', c.position]">Voir le détail ICPS de {{ c.cultivar }}</a></p>}
     @if (v.marqueFiche) {<p class="note-legende"><span class="f-marque">❦ fournisseur</span> : information reprise de la fiche du fournisseur le 29/11/2026, pas saisie par vous.</p>}
     @if (v.infos) {<p class="note-legende">{{ v.infos }}</p>}
     }

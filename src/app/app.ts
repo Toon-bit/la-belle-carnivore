@@ -49,7 +49,7 @@ export class App {
 
   // La barre de recherche prend un filet quand elle colle en haut.
   defilement(): void {
-    const o = document.querySelector<HTMLElement>('.outils');
-    if (o) o.classList.toggle('colle', window.scrollY > 0 && o.getBoundingClientRect().top <= 0.5);
+    const barreOutils = document.querySelector<HTMLElement>('.outils');
+    if (barreOutils) barreOutils.classList.toggle('colle', window.scrollY > 0 && barreOutils.getBoundingClientRect().top <= 0.5);
   }
 }
