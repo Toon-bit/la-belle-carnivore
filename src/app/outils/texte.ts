@@ -10,8 +10,6 @@ export const texteSimplifie = (texte: unknown): string => String(texte ?? '').no
 export const comparateurFrancais = new Intl.Collator('fr', { sensitivity: 'base', numeric: true });
 // Nom complet : genre + nom (ex. « Drosera capensis »).
 export const nomComplet = (fiche: { genre?: string; nom: string }): string => [fiche.genre, fiche.nom].filter(Boolean).join(' ');
-// Date du jour, « AAAA-MM-JJ ».
-export const dateDuJour = (): string => new Date().toISOString().slice(0, 10);
 // Accord au pluriel : pluriel(3, 'plante', 'plantes') → « 3 plantes ».
 export const pluriel = (nombre: number, un: string, plusieurs: string): string => `${nombre} ${nombre > 1 ? plusieurs : un}`;
 

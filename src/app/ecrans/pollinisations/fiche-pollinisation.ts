@@ -8,10 +8,9 @@ import { IcoChevron } from '../../partage/icones';
 import { Entete } from '../../partage/entete';
 import { NomBotanique } from '../../partage/nom-botanique';
 import { Separateur } from '../../partage/separateur';
-import { dateCourte } from '../../outils/dates';
+import { dateCourte, dateDuJour } from '../../outils/dates';
 import { datesDe, remplacerFiche } from '../../outils/fiches';
 import { parentDe, parentsDe, statutSuivant } from '../../outils/pollinisations';
-import { dateDuJour } from '../../outils/texte';
 import { DonneesService } from '../../services/donnees.service';
 import { ToastService } from '../../services/toast.service';
 

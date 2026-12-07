@@ -3,6 +3,8 @@
 const surDeuxChiffres = (nombre: number): string => String(nombre).padStart(2, '0');
 // Transforme un horodatage en date « AAAA-MM-JJ » (heure du téléphone).
 const dateLocale = (horodatage: number): string => { const date = new Date(horodatage); return `${date.getFullYear()}-${surDeuxChiffres(date.getMonth() + 1)}-${surDeuxChiffres(date.getDate())}`; };
+// Date du jour, « AAAA-MM-JJ » (heure du téléphone).
+export const dateDuJour = (): string => dateLocale(Date.now());
 
 /** Une entrée d'un répertoire EXIF (IFD) */
 interface EntreeExif { type: number; nombre: number; valeur: number }

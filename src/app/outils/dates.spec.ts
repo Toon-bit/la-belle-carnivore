@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { datePrise } from './dates';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { datePrise, dateDuJour } from './dates';
 
 /** Entrée EXIF de type texte (ASCII) : étiquette et valeur « AAAA:MM:JJ hh:mm:ss » */
 interface DateExif { etiquette: number; texte: string }
@@ -59,5 +59,20 @@ describe('datePrise', () => {
 
   it('datePrise sur un JPEG sans EXIF prend la date du fichier', async () => {
     expect(await datePrise(fichier(new Uint8Array([0xFF, 0xD8, 0xFF, 0xD9]), DATE_FICHIER))).toBe('2024-03-03');
+  });
+});
+
+describe('dateDuJour', () => {
+  // (téléphone réglé sur l'heure de Paris, quel que soit le fuseau de la machine de test)
+  beforeEach(() => { vi.stubEnv('TZ', 'Europe/Paris'); vi.useFakeTimers({ toFake: ['Date'] }); });
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs(); });
+
+  it('dateDuJour à 0 h 30 heure de Paris renvoie la date de Paris, pas celle de la veille en UTC', () => {
+    vi.setSystemTime(new Date('2026-06-15T22:30:00Z')); // 16 juin à 0 h 30 à Paris (heure d'été)
+    expect(dateDuJour()).toBe('2026-06-16');
+  });
+  it('dateDuJour en journée renvoie la date du jour', () => {
+    vi.setSystemTime(new Date('2026-06-15T10:00:00Z'));
+    expect(dateDuJour()).toBe('2026-06-15');
   });
 });

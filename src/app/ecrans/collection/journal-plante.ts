@@ -7,10 +7,10 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { Observation, Plante } from '../../modeles';
-import { dateCourte } from '../../outils/dates';
+import { dateCourte, dateDuJour } from '../../outils/dates';
 import { nouvelId } from '../../outils/fiches';
 import { piegesDe, resumeObservation } from '../../outils/journal';
-import { dateDuJour, comparateurFrancais, nomComplet } from '../../outils/texte';
+import { comparateurFrancais, nomComplet } from '../../outils/texte';
 import { DonneesService } from '../../services/donnees.service';
 import { NavigationService } from '../../services/navigation.service';
 import { ToastService } from '../../services/toast.service';

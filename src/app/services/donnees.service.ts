@@ -16,7 +16,8 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { ConseilGenre, Fiche, Meta, Observation, Plante, Pollinisation, Semis, SorteFiche, Tourbiere } from '../modeles';
 import { CLE_JOURNAL, CLE_META, CLE_PLANTES, CLE_POLLINISATIONS, CLE_SEMIS, CLE_TOURBIERES, GENRES_PRINCIPAUX } from '../outils/constantes';
 import { integrerGraines, normaliserPhotos, normaliserSemis, normaliserTourbiere, remplacerFiche } from '../outils/fiches';
-import { dateDuJour, comparateurFrancais } from '../outils/texte';
+import { comparateurFrancais } from '../outils/texte';
+import { dateDuJour } from '../outils/dates';
 import { ToastService } from './toast.service';
 
 @Injectable({ providedIn: 'root' })
