@@ -51,9 +51,9 @@ export class DonneesService {
   private ecrire(cle: string, valeur: unknown): void {
     try {
       localStorage.setItem(cle, JSON.stringify(valeur));
-      this.meta.update(m => ({ ...m, modifie: Date.now() }));
+      this.meta.update(ancienne => ({ ...ancienne, modifie: Date.now() }));
       localStorage.setItem(CLE_META, JSON.stringify(this.meta()));
-    } catch (e) {
+    } catch (erreur) {
       this.toast.afficher('Enregistrement impossible : stockage du téléphone plein ou bloqué');
     }
   }
@@ -72,7 +72,7 @@ export class DonneesService {
   }
   // Enregistre seulement les informations de suivi (ex. date du dernier export).
   majMeta(changement: Partial<Meta>): void {
-    this.meta.update(m => ({ ...m, ...changement }));
+    this.meta.update(ancienne => ({ ...ancienne, ...changement }));
     localStorage.setItem(CLE_META, JSON.stringify(this.meta()));
   }
 
@@ -87,8 +87,8 @@ export class DonneesService {
       plantes = JSON.parse(brut);
     } else {
       // Premier lancement : import de la collection préparée (collection.csv nettoyé)
-      const r = await fetch('data/collection.json');
-      plantes = await r.json();
+      const reponse = await fetch('data/collection.json');
+      plantes = await reponse.json();
       meta = { importe: dateDuJour() };
       localStorage.setItem(CLE_PLANTES, JSON.stringify(plantes));
       localStorage.setItem(CLE_META, JSON.stringify(meta));
@@ -100,23 +100,23 @@ export class DonneesService {
     this.journal.set(JSON.parse(localStorage.getItem(CLE_JOURNAL) || '[]'));
     this.pollinisations.set(JSON.parse(localStorage.getItem(CLE_POLLIN) || '[]'));
     // Les plantes « graines » partent dans l'onglet Semis
-    const mig = integrerGraines(this.plantes(), this.semis());
-    if (mig.nombreGraines) {
-      this.plantes.set(mig.plantes); this.semis.set(mig.semis);
+    const migration = integrerGraines(this.plantes(), this.semis());
+    if (migration.nombreGraines) {
+      this.plantes.set(migration.plantes); this.semis.set(migration.semis);
       this.sauver(); this.sauverSemis();
-      setTimeout(() => this.toast.afficher(`${mig.nombreGraines} lot${mig.nombreGraines > 1 ? 's' : ''} de graines déplacé${mig.nombreGraines > 1 ? 's' : ''} vers Semis`), 600);
+      setTimeout(() => this.toast.afficher(`${migration.nombreGraines} lot${migration.nombreGraines > 1 ? 's' : ''} de graines déplacé${migration.nombreGraines > 1 ? 's' : ''} vers Semis`), 600);
     }
-    fetch('data/conseils.json').then(r => r.json()).then((c: ConseilGenre[]) => this.conseils.set(c)).catch(() => {});
+    fetch('data/conseils.json').then(reponse => reponse.json()).then((conseils: ConseilGenre[]) => this.conseils.set(conseils)).catch(() => {});
     // Demande au navigateur de ne pas effacer les données de lui-même
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   }
 
   /* ---------- Suggestions des formulaires ---------- */
   // Valeurs déjà saisies pour un champ, proposées en suggestion pendant la saisie.
-  valeursConnues(k: string): string[] {
+  valeursConnues(colonne: string): string[] {
     const base: Record<string, string[]> = { emplacement: ['intérieur', 'extérieur'], canal: ['internet', 'portes ouvertes', 'don'], genre: GENRES_PRINCIPAUX };
-    const s = new Set<string>(base[k] || []);
-    [...this.plantes(), ...this.semis()].forEach(p => { const val = p[k]; if (val) s.add(String(val)); });
-    return [...s].sort(comparateurFrancais.compare);
+    const valeurs = new Set<string>(base[colonne] || []);
+    [...this.plantes(), ...this.semis()].forEach(fiche => { const valeur = fiche[colonne]; if (valeur) valeurs.add(String(valeur)); });
+    return [...valeurs].sort(comparateurFrancais.compare);
   }
 }

@@ -86,7 +86,7 @@ export class Visionneuse {
     e.fiche.photos = ids.filter((_, j) => j !== i);
     if (!e.fiche.photos.length) delete e.fiche.photos;
     this.terminer(e);
-    this.toast.afficher('Photo supprimée', { label: 'Annuler', fn: () => {
+    this.toast.afficher('Photo supprimée', { label: 'Annuler', executer: () => {
       const l = photosDe(e.fiche); l.splice(i, 0, retiree); e.fiche.photos = l;
       this.donnees.enregistrer(e.sorte);
       e.apres();

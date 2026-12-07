@@ -106,7 +106,7 @@ export class JournalPlante {
     this.donnees.journal.set(this.donnees.journal().filter(o => o !== ex));
     this.donnees.sauverJournal();
     this.fermer();
-    this.toast.afficher('Observation supprimée', { label: 'Annuler', fn: () => {
+    this.toast.afficher('Observation supprimée', { label: 'Annuler', executer: () => {
       const l = this.donnees.journal().slice(); l.splice(pos, 0, ex);
       this.donnees.journal.set(l);
       this.donnees.sauverJournal();

@@ -26,7 +26,7 @@ interface GroupeGenre { genre: string; plantes: LignePlante[] }
 })
 export class ListeCollection {
   protected readonly donnees = inject(DonneesService);
-  private readonly ui = inject(AffichageService).ui;
+  private readonly ui = inject(AffichageService).preferences;
 
   /** Recherche et filtre de genre (gardés quand on change d'écran) */
   protected readonly q = signal(this.ui.rechercheCollection);

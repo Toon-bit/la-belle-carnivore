@@ -21,7 +21,7 @@ import { DonneesService } from '../../services/donnees.service';
 })
 export class ListeSemis {
   protected readonly donnees = inject(DonneesService);
-  private readonly ui = inject(AffichageService).ui;
+  private readonly ui = inject(AffichageService).preferences;
   /** Recherche (gardée quand on change d'écran) */
   protected readonly q = signal(this.ui.rechercheSemis);
 

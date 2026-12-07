@@ -21,7 +21,7 @@ import { DonneesService } from '../../services/donnees.service';
 })
 export class ListePollinisations {
   protected readonly donnees = inject(DonneesService);
-  private readonly ui = inject(AffichageService).ui;
+  private readonly ui = inject(AffichageService).preferences;
   /** Statut choisi (gardé quand on change d'écran) */
   protected readonly statut = signal(this.ui.statutPollinisation);
 

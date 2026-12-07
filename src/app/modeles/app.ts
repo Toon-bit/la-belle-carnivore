@@ -64,7 +64,7 @@ export interface Section {
 /** Bouton facultatif d'un message temporaire (ex. « Annuler ») */
 export interface ActionToast {
   label: string;
-  fn: () => void;
+  executer: () => void;
 }
 
 /** Une ligne « intitulé / valeur » d'une fiche (voir partage/champ.ts) */

@@ -18,7 +18,7 @@ import { VisionneuseService } from './visionneuse.service';
 export class NavigationService {
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
-  private readonly ui = inject(AffichageService).ui;
+  private readonly preferences = inject(AffichageService).preferences;
   private readonly visionneuse = inject(VisionneuseService);
 
   /** Onglet en surbrillance : collection, semis, tourbieres, registre ou reglages */
@@ -34,30 +34,30 @@ export class NavigationService {
   private cleCourante = '';
 
   constructor() {
-    this.router.events.subscribe(e => {
-      if (e instanceof NavigationStart) {
+    this.router.events.subscribe(evenement => {
+      if (evenement instanceof NavigationStart) {
         // On quitte l'écran : on note où on en était
-        if (this.cleCourante) this.ui.defilement[this.cleCourante] = window.scrollY;
+        if (this.cleCourante) this.preferences.defilement[this.cleCourante] = window.scrollY;
         this.visionneuse.fermer();
-      } else if (e instanceof NavigationEnd) {
-        if (e.id > 1) sessionStorage.setItem('lbc.nav', '1');
-        this.arrivee(e.urlAfterRedirects);
+      } else if (evenement instanceof NavigationEnd) {
+        if (evenement.id > 1) sessionStorage.setItem('lbc.nav', '1');
+        this.arrivee(evenement.urlAfterRedirects);
       }
     });
-    window.addEventListener('beforeunload', e => { if (this.formModifie) { e.preventDefault(); e.returnValue = ''; } });
+    window.addEventListener('beforeunload', evenement => { if (this.formModifie) { evenement.preventDefault(); evenement.returnValue = ''; } });
   }
 
   // Appelée à chaque changement d'écran.
   private arrivee(url: string): void {
     this.noterPile(url);
-    const h = url.replace(/^\/?/, '').replace(/[?#].*$/, '');
-    const parts = h.split('/').map(decodeURIComponent);
-    this.cleCourante = h || 'collection';
-    this.onglet.set(['registre', 'reglages', 'semis', 'tourbieres'].includes(parts[0]) ? parts[0] : 'collection');
-    const edition = parts[0] === 'nouvelle' || (parts[0] === 'plante' && parts[2] === 'modifier') ||
-      (parts[0] === 'semis' && (parts[1] === 'nouveau' || parts[2] === 'modifier')) ||
-      (parts[0] === 'semis' && parts[1] === 'pollinisations' && (parts[2] === 'nouvelle' || parts[3] === 'modifier')) ||
-      (parts[0] === 'tourbieres' && (parts[1] === 'nouvelle' || parts[2] === 'modifier'));
+    const chemin = url.replace(/^\/?/, '').replace(/[?#].*$/, '');
+    const morceaux = chemin.split('/').map(decodeURIComponent);
+    this.cleCourante = chemin || 'collection';
+    this.onglet.set(['registre', 'reglages', 'semis', 'tourbieres'].includes(morceaux[0]) ? morceaux[0] : 'collection');
+    const edition = morceaux[0] === 'nouvelle' || (morceaux[0] === 'plante' && morceaux[2] === 'modifier') ||
+      (morceaux[0] === 'semis' && (morceaux[1] === 'nouveau' || morceaux[2] === 'modifier')) ||
+      (morceaux[0] === 'semis' && morceaux[1] === 'pollinisations' && (morceaux[2] === 'nouvelle' || morceaux[3] === 'modifier')) ||
+      (morceaux[0] === 'tourbieres' && (morceaux[1] === 'nouvelle' || morceaux[2] === 'modifier'));
     document.body.classList.toggle('en-edition', edition);
     if (!edition) this.formModifie = false;
     this.restaurerDefilement();
@@ -67,15 +67,15 @@ export class NavigationService {
   // une fois dessiné. Les écrans qui chargent leurs données plus tard la rappellent ensuite.
   restaurerDefilement(): void {
     const cle = this.cleCourante;
-    afterNextRender(() => { if (cle === this.cleCourante) window.scrollTo(0, this.ui.defilement[cle] || 0); }, { injector: this.injector });
+    afterNextRender(() => { if (cle === this.cleCourante) window.scrollTo(0, this.preferences.defilement[cle] || 0); }, { injector: this.injector });
   }
 
-  private noterPile(h: string): void {
+  private noterPile(chemin: string): void {
     const pile = this.pile;
-    if (this.saut) { this.saut = false; if (pile[pile.length - 1] !== h) pile.push(h); }
-    else if (this.remplacement) { pile[pile.length - 1] = h; this.remplacement = false; }
-    else if (pile.length > 1 && pile[pile.length - 2] === h) pile.pop();
-    else if (pile[pile.length - 1] !== h) pile.push(h);
+    if (this.saut) { this.saut = false; if (pile[pile.length - 1] !== chemin) pile.push(chemin); }
+    else if (this.remplacement) { pile[pile.length - 1] = chemin; this.remplacement = false; }
+    else if (pile.length > 1 && pile[pile.length - 2] === chemin) pile.pop();
+    else if (pile[pile.length - 1] !== chemin) pile.push(chemin);
   }
 
   // Revient à « cible » en remontant l'historique si elle y est, sinon remplace la page courante.

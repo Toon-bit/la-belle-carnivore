@@ -118,7 +118,7 @@ export class EditionTourbiere implements OnInit {
     this.donnees.tourbieres.set(this.donnees.tourbieres().filter(x => x !== ex));
     this.nav.formModifie = false;
     this.donnees.sauverTourb();
-    this.toast.afficher(`${ex.nom} supprimée`, { label: 'Annuler', fn: () => {
+    this.toast.afficher(`${ex.nom} supprimée`, { label: 'Annuler', executer: () => {
       const l = this.donnees.tourbieres().slice(); l.splice(pos, 0, ex);
       this.donnees.tourbieres.set(l);
       this.donnees.sauverTourb();

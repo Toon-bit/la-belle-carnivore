@@ -23,39 +23,39 @@ export class PhotosService {
   // Ouvre (ou crée) la base de photos « lbc-photos » du navigateur.
   private ouvrir(): Promise<IDBDatabase> {
     if (!this.base) this.base = new Promise<IDBDatabase>((ok, ko) => {
-      const r = indexedDB.open('lbc-photos', 1);
-      r.onupgradeneeded = () => r.result.createObjectStore('photos');
-      r.onsuccess = () => ok(r.result);
-      r.onerror = () => ko(r.error);
+      const demande = indexedDB.open('lbc-photos', 1);
+      demande.onupgradeneeded = () => demande.result.createObjectStore('photos');
+      demande.onsuccess = () => ok(demande.result);
+      demande.onerror = () => ko(demande.error);
     });
     return this.base;
   }
   // Lit, écrit ou efface une photo dans la base.
-  private async op<T = unknown>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest | void): Promise<T> {
-    const db = await this.ouvrir();
+  private async operation<T = unknown>(mode: IDBTransactionMode, action: (magasin: IDBObjectStore) => IDBRequest | void): Promise<T> {
+    const base = await this.ouvrir();
     return new Promise<T>((ok, ko) => {
-      const tx = db.transaction('photos', mode);
-      const req = fn(tx.objectStore('photos'));
-      tx.oncomplete = () => ok((req ? req.result : undefined) as T);
-      tx.onerror = () => ko(tx.error);
+      const transaction = base.transaction('photos', mode);
+      const requete = action(transaction.objectStore('photos'));
+      transaction.oncomplete = () => ok((requete ? requete.result : undefined) as T);
+      transaction.onerror = () => ko(transaction.error);
     });
   }
-  lire(id: string): Promise<Blob | undefined> { return this.op<Blob | undefined>('readonly', s => s.get(id)); }
-  private ecrire(id: string, blob: Blob): Promise<unknown> { return this.op('readwrite', s => s.put(blob, id)); }
-  private effacer(id: string): Promise<unknown> { return this.op('readwrite', s => s.delete(id)); }
-  private cles(): Promise<string[]> { return this.op<string[]>('readonly', s => s.getAllKeys()); }
+  lire(id: string): Promise<Blob | undefined> { return this.operation<Blob | undefined>('readonly', magasin => magasin.get(id)); }
+  private ecrire(id: string, blob: Blob): Promise<unknown> { return this.operation('readwrite', magasin => magasin.put(blob, id)); }
+  private effacer(id: string): Promise<unknown> { return this.operation('readwrite', magasin => magasin.delete(id)); }
+  private cles(): Promise<string[]> { return this.operation<string[]>('readonly', magasin => magasin.getAllKeys()); }
 
   /* Réduit la photo (1600 px de côté au plus, JPEG) pour ménager la place sur le téléphone */
   private async reduire(fichier: Blob, max: number, qualite: number): Promise<Blob> {
     const url = URL.createObjectURL(fichier);
     try {
-      const img = await new Promise<HTMLImageElement>((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ko(new Error('image illisible')); i.src = url; });
-      const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
-      const c = document.createElement('canvas');
-      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
-      (c.getContext('2d') as CanvasRenderingContext2D).drawImage(img, 0, 0, c.width, c.height);
+      const image = await new Promise<HTMLImageElement>((ok, ko) => { const element = new Image(); element.onload = () => ok(element); element.onerror = () => ko(new Error('image illisible')); element.src = url; });
+      const echelle = Math.min(1, max / Math.max(image.naturalWidth, image.naturalHeight));
+      const toile = document.createElement('canvas');
+      toile.width = Math.round(image.naturalWidth * echelle); toile.height = Math.round(image.naturalHeight * echelle);
+      (toile.getContext('2d') as CanvasRenderingContext2D).drawImage(image, 0, 0, toile.width, toile.height);
       // (toBlob ne renvoie null que pour une image vide, ce qui ne peut pas arriver ici)
-      return await new Promise<Blob>(ok => c.toBlob(b => ok(b as Blob), 'image/jpeg', qualite));
+      return await new Promise<Blob>(ok => toile.toBlob(resultat => ok(resultat as Blob), 'image/jpeg', qualite));
     } finally { URL.revokeObjectURL(url); }
   }
 
@@ -70,18 +70,18 @@ export class PhotosService {
      triParDate : photos datées (semis, tourbières), rangées de la plus ancienne à la plus récente. */
   async ajouter(fiche: Fiche, fichiers: File[], triParDate: boolean, erreur: (message: string) => void): Promise<number> {
     const nouveaux: IdPhoto[] = [];
-    for (const f of fichiers) {
+    for (const fichier of fichiers) {
       try {
         const id = nouvelIdPhoto();
-        await this.enregistrer(id, f);
+        await this.enregistrer(id, fichier);
         nouveaux.push(id);
-        fiche.datesPhotos = { ...(fiche.datesPhotos || {}), [id]: await datePrise(f) };
-      } catch (err) { erreur(`Photo non ajoutée : ${(err as Error).message}`); }
+        fiche.datesPhotos = { ...(fiche.datesPhotos || {}), [id]: await datePrise(fichier) };
+      } catch (erreurPhoto) { erreur(`Photo non ajoutée : ${(erreurPhoto as Error).message}`); }
     }
     if (!nouveaux.length) return 0;
     const dateDe = (id: IdPhoto): string => (fiche.datesPhotos || {})[id] || '';
     const liste = [...photosDe(fiche), ...nouveaux];
-    if (triParDate) liste.sort((a, b) => dateDe(a).localeCompare(dateDe(b)));
+    if (triParDate) liste.sort((photoA, photoB) => dateDe(photoA).localeCompare(dateDe(photoB)));
     fiche.photos = liste;
     return nouveaux.length;
   }
@@ -90,33 +90,33 @@ export class PhotosService {
      À rendre avec liberer() quand l'écran ne les affiche plus. */
   async urls(ids: IdPhoto[]): Promise<(string | null)[]> {
     return Promise.all(ids.map(async id => {
-      const b = await this.lire(id);
-      return b ? URL.createObjectURL(b) : null;
+      const photo = await this.lire(id);
+      return photo ? URL.createObjectURL(photo) : null;
     }));
   }
-  liberer(urls: (string | null)[]): void { urls.forEach(u => { if (u) URL.revokeObjectURL(u); }); }
+  liberer(urls: (string | null)[]): void { urls.forEach(url => { if (url) URL.revokeObjectURL(url); }); }
 
   // Adresse de la miniature d'une photo (fabriquée à partir de la grande si elle manque).
   urlMini(id: IdPhoto): Promise<string | null> {
     if (!this.minis.has(id)) this.minis.set(id, (async () => {
-      let b = await this.lire(id + '-m');
-      if (!b) {
+      let miniature = await this.lire(id + '-m');
+      if (!miniature) {
         const grande = await this.lire(id);
         if (!grande) return null;
-        b = await this.reduire(grande, 160, 0.75);
-        this.ecrire(id + '-m', b).catch(() => {});
+        miniature = await this.reduire(grande, 160, 0.75);
+        this.ecrire(id + '-m', miniature).catch(() => {});
       }
-      return URL.createObjectURL(b);
+      return URL.createObjectURL(miniature);
     })().catch(() => null));
     return this.minis.get(id) as Promise<string | null>;
   }
 
   /* Supprime les images qui ne sont plus rattachées à aucune fiche (ni à la copie d'avant import) */
   async nettoyer(): Promise<void> {
-    const d = this.donnees;
-    const utiles = new Set<IdPhoto>([...d.plantes(), ...d.semis(), ...d.tourbieres()].flatMap(photosDe));
+    const donnees = this.donnees;
+    const utiles = new Set<IdPhoto>([...donnees.plantes(), ...donnees.semis(), ...donnees.tourbieres()].flatMap(photosDe));
     for (const cle of [CLE_AVANT_IMPORT, CLE_SEMIS_AVANT_IMPORT, CLE_TOURB_AVANT_IMPORT]) {
-      try { JSON.parse(localStorage.getItem(cle) || '[]').forEach((p: Fiche) => photosDe(p).forEach(id => utiles.add(id))); } catch (e) { /* copie illisible */ }
+      try { JSON.parse(localStorage.getItem(cle) || '[]').forEach((fiche: Fiche) => photosDe(fiche).forEach(id => utiles.add(id))); } catch (erreur) { /* copie illisible */ }
     }
     for (const id of await this.cles()) if (!utiles.has(id.replace(/-m$/, ''))) await this.effacer(id);
   }

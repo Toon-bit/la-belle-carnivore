@@ -197,7 +197,7 @@ export class SauvegardeService {
     d.pollinisations.set(nouvPo.map(sansMarque));
     d.meta.update(m => ({ ...m, importe: dateDuJour() }));
     d.sauver(); d.sauverSemis(); d.sauverTourb(); d.sauverJournal(); d.sauverPollinisations();
-    this.toast.afficher(bilan, { label: 'Annuler', fn: () => this.annulerImport(avant, importeAvant, semisAvant, tourbAvant, journalAvant, pollinAvant) });
+    this.toast.afficher(bilan, { label: 'Annuler', executer: () => this.annulerImport(avant, importeAvant, semisAvant, tourbAvant, journalAvant, pollinAvant) });
     this.nav.aller('/');
   }
 

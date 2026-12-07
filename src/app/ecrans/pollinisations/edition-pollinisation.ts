@@ -124,7 +124,7 @@ export class EditionPollinisation implements OnInit {
     this.donnees.pollinisations.set(this.donnees.pollinisations().filter(x => x !== ex));
     this.nav.formModifie = false;
     this.donnees.sauverPollinisations();
-    this.toast.afficher(`${nomCroisement(ex, this.donnees.plantes())} supprimée`, { label: 'Annuler', fn: () => {
+    this.toast.afficher(`${nomCroisement(ex, this.donnees.plantes())} supprimée`, { label: 'Annuler', executer: () => {
       const l = this.donnees.pollinisations().slice(); l.splice(pos, 0, ex);
       this.donnees.pollinisations.set(l);
       this.donnees.sauverPollinisations();

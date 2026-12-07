@@ -144,7 +144,7 @@ export class EditionSemis implements OnInit {
     this.donnees.semis.set(this.donnees.semis().filter(x => x !== ex));
     this.nav.formModifie = false;
     this.donnees.sauverSemis();
-    this.toast.afficher(`${nomComplet(ex)} supprimé`, { label: 'Annuler', fn: () => {
+    this.toast.afficher(`${nomComplet(ex)} supprimé`, { label: 'Annuler', executer: () => {
       const l = this.donnees.semis().slice(); l.splice(pos, 0, ex);
       this.donnees.semis.set(l);
       this.donnees.sauverSemis();

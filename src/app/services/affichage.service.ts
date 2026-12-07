@@ -6,7 +6,7 @@ import { EtatAffichage } from '../modeles';
 
 @Injectable({ providedIn: 'root' })
 export class AffichageService {
-  readonly ui: EtatAffichage = {
+  readonly preferences: EtatAffichage = {
     rechercheCollection: '', genre: 'Tous', rechercheSemis: '', statutPollinisation: 'Tous',
     registre: { recherche: '', genre: 'Tous', possede: 'tous' },
     especes: { recherche: '', espece: 'Toutes' },

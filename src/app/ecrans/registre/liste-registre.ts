@@ -23,7 +23,7 @@ export class ListeRegistre {
   protected readonly registre = inject(RegistreService);
   private readonly nav = inject(NavigationService);
   // Recherche et filtres (gardés quand on change d'écran)
-  private readonly r = inject(AffichageService).ui.registre;
+  private readonly r = inject(AffichageService).preferences.registre;
   protected readonly q = signal(this.r.recherche);
   protected readonly genre = signal(this.r.genre);
   protected readonly possede = signal(this.r.possede);

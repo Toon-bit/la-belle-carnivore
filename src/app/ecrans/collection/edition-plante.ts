@@ -169,7 +169,7 @@ export class EditionPlante implements OnInit {
     this.donnees.plantes.set(this.donnees.plantes().filter(x => x !== ex));
     this.nav.formModifie = false;
     this.donnees.sauver();
-    this.toast.afficher(`${nomComplet(ex)} supprimée`, { label: 'Annuler', fn: () => {
+    this.toast.afficher(`${nomComplet(ex)} supprimée`, { label: 'Annuler', executer: () => {
       const l = this.donnees.plantes().slice(); l.splice(pos, 0, ex);
       this.donnees.plantes.set(l);
       this.donnees.sauver();

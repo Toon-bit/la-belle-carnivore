@@ -48,7 +48,7 @@ export class EnVente {
   protected readonly vente = inject(EnVenteService);
   private readonly nav = inject(NavigationService);
   // Recherche et filtres (gardés quand on change d'écran)
-  private readonly v = inject(AffichageService).ui.enVente;
+  private readonly v = inject(AffichageService).preferences.enVente;
   protected readonly q = signal(this.v.recherche);
   protected readonly site = signal(this.v.site);
   protected readonly tri = signal(this.v.tri);

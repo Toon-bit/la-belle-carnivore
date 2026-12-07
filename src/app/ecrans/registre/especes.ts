@@ -27,7 +27,7 @@ export class Especes {
   private readonly donnees = inject(DonneesService);
   private readonly nav = inject(NavigationService);
   // Recherche et espèce choisie (gardées quand on change d'écran)
-  private readonly ui = inject(AffichageService).ui;
+  private readonly ui = inject(AffichageService).preferences;
   protected readonly q = signal(this.ui.especes.recherche);
   protected readonly choix = signal(this.ui.especes.espece);
   /** Message si le fichier n'a pas pu être lu */
