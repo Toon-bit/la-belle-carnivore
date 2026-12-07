@@ -13,7 +13,7 @@
 */
 
 // Entités HTML courantes (&#8216; &amp; &nbsp;…) remplacées par leur caractère.
-export function decoder(s) {
+function decoder(s) {
   const nommees = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', laquo: '«', raquo: '»', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”', ndash: '–', mdash: '—', hellip: '…' };
   return String(s)
     .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))

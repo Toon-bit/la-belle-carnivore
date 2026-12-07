@@ -2,13 +2,13 @@
 
 const deux = (n: number): string => String(n).padStart(2, '0');
 // Transforme un horodatage en date « AAAA-MM-JJ » (heure du téléphone).
-export const dateLocale = (t: number): string => { const d = new Date(t); return `${d.getFullYear()}-${deux(d.getMonth() + 1)}-${deux(d.getDate())}`; };
+const dateLocale = (t: number): string => { const d = new Date(t); return `${d.getFullYear()}-${deux(d.getMonth() + 1)}-${deux(d.getDate())}`; };
 
 /** Une entrée d'un répertoire EXIF (IFD) */
 interface EntreeExif { type: number; nb: number; val: number }
 // Date de prise de vue lue dans l'EXIF du JPEG d'origine (DateTimeOriginal, sinon DateTime).
 // Le redimensionnement efface ces métadonnées : il faut donc la lire avant.
-export async function dateExif(f: Blob): Promise<string> {
+async function dateExif(f: Blob): Promise<string> {
   try {
     const b = new DataView(await f.slice(0, 262144).arrayBuffer());
     if (b.getUint16(0) !== 0xFFD8) return '';
