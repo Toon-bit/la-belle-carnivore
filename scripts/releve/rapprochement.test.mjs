@@ -62,3 +62,20 @@ describe('rapprocher : produits écartés', () => {
     });
   }
 });
+
+describe('rapprocher : remarques « à vérifier »', () => {
+  // Deux fiches ICPS pour le même nom : l'une avec une parenté incertaine (« ? »), l'autre sans parenté
+  const indexFlamenco = indexer([
+    { genre: 'Sarracenia', cultivar: "'Flamenco'", parentage: '=Sarracenia flava L. ? * Sarracenia purpurea L. ?' },
+    { genre: 'Sarracenia', cultivar: "'Flamenco'", parentage: '' },
+  ]);
+  it('une espèce qui contredit une parenté ICPS incertaine est retenue avec une remarque', () => {
+    assert.deepEqual(rapprocher(indexFlamenco, "Sarracenia leucophylla 'Flamenco'"), {
+      icps: "Sarracenia 'Flamenco'",
+      remarque: "à vérifier : l'ICPS enregistre 'Flamenco' comme flava x purpurea (et une autre fiche), le site l'indique leucophylla",
+    });
+  });
+  it('sans espèce indiquée par le site, il n’y a pas de remarque', () => {
+    assert.deepEqual(rapprocher(indexFlamenco, "Sarracenia 'Flamenco'"), { icps: "Sarracenia 'Flamenco'" });
+  });
+});
