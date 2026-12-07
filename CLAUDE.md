@@ -47,40 +47,18 @@ L'ordre de priorité en cas de conflit est : **comportement correct > lisibilit�
 
 ## Architecture
 
-Arborescence du guide de style Angular : un dossier par fonctionnalité, pas de dossier par type de fichier (`components/`, `services/`, `modeles/`). Repères : l'arborescence du [guide v17](https://v17.angular.io/guide/styleguide#file-tree) pour les dossiers `core/` et `shared/`, et le [guide actuel](https://angular.dev/style-guide) pour les noms de fichiers (Angular 22 : composants autonomes, aucun `NgModule`).
+Dossiers du [guide de style Angular v17](https://v17.angular.io/guide/styleguide#file-tree), noms de fichiers du [guide actuel](https://angular.dev/style-guide) (`fiche-plante.ts`, sans suffixe `.component`, sans `NgModule`) :
 
 ```
-src/
-  main.ts                 Point d'entrée : démarre l'app (app.config.ts).
-  index.html
-  styles/                 Styles globaux, une feuille par onglet.
-  app/
-    app.ts|html|spec.ts   Composant racine.
-    app.config.ts         Fournisseurs de l'app.
-    app.routes.ts         Routes.
-    core/                 Services uniques de l'app, utilisés par plusieurs
-                          fonctionnalités (données, navigation, toast…), et
-                          types des fiches.
-    shared/               Composants (un dossier chacun), filtres et fonctions
-                          pures utilisés par plusieurs fonctionnalités.
-    <fonctionnalite>/     Un dossier par onglet : collection, semis (avec les
-                          pollinisations), tourbieres, registre, sauvegarde.
-      <composant>/        Un dossier par composant (écran ou morceau d'écran) :
-                          <composant>.ts|html|spec.ts.
-      shared/             Composants (un dossier chacun), services, types et
-                          fonctions pures propres à cette fonctionnalité,
-                          utilisés par plusieurs de ses écrans.
+src/app/
+  core/            services uniques de l'app, types des fiches, constantes
+  shared/          ce que plusieurs onglets partagent
+  <onglet>/        collection, semis, tourbieres, registre, sauvegarde
+    <composant>/   un dossier par composant : .ts, .html et .spec.ts
+    shared/        ce que plusieurs composants de l'onglet partagent
 ```
 
-- Fichiers : mots séparés par des tirets, sans suffixe de type (`fiche-plante.ts`, pas `fiche-plante.component.ts`). Le `.ts`, le `.html` et le `.spec.ts` d'un composant sont côte à côte et portent le même nom.
-- Chaque composant a son propre dossier, à son nom, même s'il n'est utilisé que par un autre composant (ex. `collection/journal-plante/`, section de la fiche plante) : jamais deux composants dans le même dossier. Les filtres (`pluriel.ts`) et les fichiers de fonctions pures restent directement dans leur dossier `shared/`.
-- Un fichier, un concept (un composant, un service ou un ensemble de fonctions sur un même sujet). Pas de nom fourre-tout (`utils.ts`, `helpers.ts`).
-- Un fichier va dans le dossier le plus proche de ceux qui l'utilisent : l'écran, puis le `shared/` de la fonctionnalité, puis `shared/` ou `core/`. On le remonte quand une deuxième fonctionnalité en a besoin.
-- Un écran n'importe jamais un fichier d'un autre écran ni d'une autre fonctionnalité : ce qui est partagé passe par un `shared/` ou par `core/`.
-- Logique métier en fonctions pures, dans des fichiers sans Angular (ex. `shared/possession.ts`) : aucun accès au DOM, au réseau, au stockage ni à l'horloge ; 100 % testables unitairement.
-- Les services Angular (`<nom>.service.ts`, comme `donnees.service.ts`) font les accès externes (fetch, localStorage, IndexedDB) et appellent ces fonctions pures.
-- Un composant ne contient aucune règle métier : un gestionnaire d'événement fait au plus lire l'entrée, appeler une fonction pure ou un service, afficher le résultat.
-- Pas d'état global mutable hors des services de `core/`.
+- La logique métier est en fonctions pures (sans DOM, réseau, stockage ni horloge), testées unitairement. Les services font les accès externes ; les composants affichent et appellent, sans règle métier.
 
 ## TypeScript
 
