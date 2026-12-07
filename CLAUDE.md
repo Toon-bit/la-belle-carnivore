@@ -14,7 +14,7 @@ Instructions permanentes pour travailler sur ce projet. À lire avant toute modi
 - Compiler pour la mise en ligne : `npm run build` (`ng build`, puis `scripts/apres-compilation.mjs` qui complète `dist/sw.js`)
 - Vérification des types : `npm run verifier` (`ngc -p tsconfig.app.json --noEmit` : vérifie aussi les gabarits HTML ; `npx tsc --noEmit` seul ne les vérifie pas)
 - Relevé mensuel des offres en vente : `node scripts/releve-en-vente.mjs`
-- Tests : **aucun pour l'instant** (pas de script `test` dans `package.json`, aucun fichier `*.spec.ts`).
+- Tests : `npm test` (tout) ; `npm run test:app` (Vitest, fichiers `src/**/*.spec.ts`) ; `npm run test:releve` (`node --test`, fichiers `scripts/**/*.test.mjs`).
 - Lint : **aucun pour l'instant** (pas d'ESLint ni de script `lint`).
 
 Après chaque modification, lance les tests et la vérification des types. Ne considère jamais une tâche comme terminée si l'un des deux échoue.
@@ -87,7 +87,7 @@ src/
 
 ## Tests
 
-- Framework : **aucun pour l'instant.** Celui à adopter est Vitest, le lanceur de tests par défaut d'Angular depuis la version 21 (builder `@angular/build:unit-test`, cible `test` dans `angular.json`, commande `ng test`). Pour les scripts Node de `scripts/` (par exemple `scripts/releve/rapprochement.mjs`), `node --test` suffit, sans dépendance.
+- Framework : Vitest, lancé par le builder `@angular/build:unit-test` (cible `test` de `angular.json`, environnement jsdom) pour l'app ; `node --test`, sans dépendance, pour les scripts Node de `scripts/`. Les tests de l'app sont rangés à côté du fichier testé (`csv.ts` → `csv.spec.ts`) et importent `describe`, `it`, `expect` depuis `vitest`.
 - Tout nouveau code du `domain/` arrive avec ses tests.
 - Toute correction de bug commence par un test qui reproduit le bug.
 - Les tests décrivent un comportement, pas une implémentation : un refactoring ne doit pas les casser.
