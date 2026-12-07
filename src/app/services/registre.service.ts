@@ -1,7 +1,7 @@
 /* services/registre.service.ts — registre ICPS (data/registre.json, gros fichier chargé
    à la demande) et rapprochement avec les plantes de la collection. */
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { Cultivar, CultivarBrut, IndexPossession, Plante } from '../modeles';
+import { Cultivar, CultivarBrut, Plante } from '../modeles';
 import { norm, normTexte } from '../outils/texte';
 import { DonneesService } from './donnees.service';
 
@@ -36,8 +36,8 @@ export class RegistreService {
 
   /* Possession : une plante possède un cultivar si son nom ICPS correspond
      (sans accents, majuscules ni ponctuation). Recalculé quand la collection change. */
-  readonly index = computed((): IndexPossession => {
-    const idx: IndexPossession = new Map();
+  readonly index = computed((): Map<string, Plante[]> => {
+    const idx = new Map<string, Plante[]>();
     for (const p of this.donnees.plantes()) {
       if (!p.icps_nom) continue;
       const a = norm(p.icps_nom);

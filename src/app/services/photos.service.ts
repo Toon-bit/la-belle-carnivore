@@ -46,7 +46,7 @@ export class PhotosService {
   private cles(): Promise<string[]> { return this.op<string[]>('readonly', s => s.getAllKeys()); }
 
   /* Réduit la photo (1600 px de côté au plus, JPEG) pour ménager la place sur le téléphone */
-  private async reduire(fichier: Blob, max = 1600, qualite = 0.82): Promise<Blob> {
+  private async reduire(fichier: Blob, max: number, qualite: number): Promise<Blob> {
     const url = URL.createObjectURL(fichier);
     try {
       const img = await new Promise<HTMLImageElement>((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ko(new Error('image illisible')); i.src = url; });

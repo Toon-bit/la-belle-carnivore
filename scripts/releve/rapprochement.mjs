@@ -19,7 +19,7 @@
 */
 
 // Texte simplifié : sans accents, en minuscules, apostrophes et guillemets unifiés.
-export function simplifier(s) {
+function simplifier(s) {
   return String(s)
     .normalize('NFD').replace(/[̀-ͯ]/g, '')
     .replace(/[‘’`´′]/g, "'")
@@ -28,7 +28,7 @@ export function simplifier(s) {
 }
 
 // Clé de comparaison : seulement les lettres et les chiffres (« Brook's Hybrid » → « brookshybrid »).
-export const cle = s => simplifier(s).replace(/[^a-z0-9]/g, '');
+const cle = s => simplifier(s).replace(/[^a-z0-9]/g, '');
 
 // Mots d'un texte, sans apostrophes (« Wilkerson's » → « wilkersons »).
 const mots = s => simplifier(s).replace(/'/g, '').split(/[^a-z0-9]+/).filter(Boolean);
@@ -64,7 +64,7 @@ const HYBRIDES = {
 };
 
 // Espèces citées dans un texte (« x moorei » compte pour flava et leucophylla).
-export function especesCitees(texte) {
+function especesCitees(texte) {
   const res = new Set();
   for (const m of mots(texte)) {
     if (ESPECES.includes(m)) res.add(m);
@@ -98,7 +98,7 @@ const LIEUX = new Set(['sandmountain']);
 const estDescriptif = nom => mots(nom).every(m => DESCRIPTIFS.has(m));
 
 // Parties entre guillemets ou apostrophes (« 'Vintner's Treasure' » garde son apostrophe intérieure).
-export function entreGuillemets(nom) {
+function entreGuillemets(nom) {
   const s = simplifier(nom);
   const res = [];
   const re = /(^|[^a-z0-9])(['"]+)\s*(.+?)\s*['"]+(?=[^a-z0-9]|$)/g;
@@ -114,7 +114,7 @@ export function entreGuillemets(nom) {
 const sansGenre = s => s.replace(/^\s*(sarracenia|s\.|s)\s*(?=[^a-z]|$)/, '').replace(/^\s*[x×]\s+/, '');
 
 // Raison d'écarter le produit avant même de chercher un cultivar (null si rien à redire).
-export function exclusion(nom) {
+function exclusion(nom) {
   const s = simplifier(nom);
   if (!/^\s*(sarracenia\b|s\.|s\s*x\b)/.test(s)) return 'pas une Sarracenia';
   // Hors guillemets, pour ne pas compter le « x » d'un nom comme « 'Xi' »
@@ -191,7 +191,7 @@ function chercherSansGuillemets(index, nom) {
 }
 
 /* Rapproche un nom de produit du registre.
-   Renvoie { icps: "Sarracenia 'Bella'", remarque? } ou { ecarte: raison }. */
+   Renvoie { icps: "Sarracenia 'Bella'" } ou { ecarte: raison }. */
 export function rapprocher(index, nom) {
   const raison = exclusion(nom);
   if (raison) return { ecarte: raison };
@@ -220,13 +220,5 @@ export function rapprocher(index, nom) {
   const ok = trouve.fiches.filter(f => compatible(especes, hybride, f.parentage));
   if (!ok.length) return { ecarte: "homonyme d'une autre espèce" };
 
-  const res = { icps: `Sarracenia '${trouve.nom}'` };
-  // Une fiche ICPS dont la parenté (même incertaine, « ? ») contredit l'espèce du site : à vérifier
-  const douteuse = trouve.fiches.find(f => f.parentage && especesCitees(f.parentage).size && !compatible(especes, hybride, f.parentage.replace(/\?/g, '')));
-  if (douteuse) {
-    const parents = [...especesCitees(douteuse.parentage)].join(' x ');
-    res.remarque = `à vérifier : l'ICPS enregistre '${trouve.nom}' comme ${parents}` +
-      (trouve.fiches.length > 1 ? ' (et une autre fiche)' : '') + `, le site l'indique ${[...especes].join(' x ')}`;
-  }
-  return res;
+  return { icps: `Sarracenia '${trouve.nom}'` };
 }

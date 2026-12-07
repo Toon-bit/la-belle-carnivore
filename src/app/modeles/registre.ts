@@ -1,5 +1,4 @@
 /* modeles/registre.ts — registre ICPS (data/registre.json) et conseils de culture (data/conseils.json) */
-import type { Plante } from './plante';
 
 /** Un cultivar enregistré à l'ICPS, tel que lu dans data/registre.json */
 export interface CultivarBrut {
@@ -32,9 +31,6 @@ export interface Cultivar extends CultivarBrut {
   /** Texte simplifié dans lequel cherche la barre de recherche */
   recherche: string;
 }
-
-/** Plantes de la collection rangées par nom ICPS simplifié */
-export type IndexPossession = Map<string, Plante[]>;
 
 /** Conseils de culture d'un genre (data/conseils.json) */
 export interface ConseilGenre {
@@ -87,7 +83,6 @@ export interface OffreVente {
   stock: boolean;
   /** Adresse de la page du produit */
   url: string;
-  remarque?: string;
 }
 
 /** Contenu de data/en-vente.json : date du relevé (AAAA-MM-JJ) et offres */
