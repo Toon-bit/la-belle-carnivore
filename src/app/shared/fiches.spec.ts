@@ -144,6 +144,13 @@ describe('fusionner (import « Ajouter à mes données »)', () => {
     expect([resultat.ajout, resultat.misesAJour]).toEqual([1, 1]);
   });
 
+  it('ne modifie pas les fiches importées', () => {
+    const actuelle: Plante[] = [{ id: 'P001', nom: 'a', photos: ['ph1'], datesPhotos: { ph1: '2026-05-14' } }];
+    const importees: Plante[] = [{ id: 'P001', nom: 'a' }, { id: 'P001', nom: 'b', _idGenere: true }];
+    fusionner(actuelle, importees, 'P');
+    expect(importees).toEqual([{ id: 'P001', nom: 'a' }, { id: 'P001', nom: 'b', _idGenere: true }]);
+  });
+
   it('donne le numéro suivant à chaque fiche dont l’identifiant a été inventé', () => {
     const resultat = fusionner<Plante>([{ id: 'P004', nom: 'a' }], [{ id: 'P001', nom: 'b', _idGenere: true }, { id: 'P002', nom: 'c', _idGenere: true }], 'P');
     expect(resultat.liste.map(plante => plante.id)).toEqual(['P004', 'P005', 'P006']);

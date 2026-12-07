@@ -79,22 +79,31 @@ export function integrerGraines(listePlantes: Plante[], listeSemis: Semis[]): { 
   return { plantes: restent, semis: semisMisAJour, nombreGraines: nombreGraines };
 }
 
+// La fiche importée, avec les photos de la fiche existante si elle n'en a pas.
+function avecPhotosExistantes<T extends FicheBase>(importee: T, existante: T): T {
+  if (photosDe(importee).length || !photosDe(existante).length) return importee;
+  const fiche: T = { ...importee, photos: photosDe(existante) };
+  if (existante.datesPhotos) fiche.datesPhotos = existante.datesPhotos;
+  return fiche;
+}
+
 /* Fusion « Ajouter » d'un import : même identifiant = mise à jour (les photos existantes
-   restent si le fichier n'en a pas), sinon ajout */
-export function fusionner<T extends FicheBase>(actuelle: T[], importee: T[], prefixe: string): { liste: T[]; ajout: number; misesAJour: number } {
+   restent si le fichier n'en a pas), sinon ajout. Les fiches reçues ne sont pas modifiées. */
+export function fusionner<T extends FicheBase>(actuelle: T[], importees: T[], prefixe: string): { liste: T[]; ajout: number; misesAJour: number } {
   const liste = actuelle.slice();
   let ajout = 0, misesAJour = 0;
-  for (const fiche of importee) {
-    const position = fiche._idGenere ? -1 : liste.findIndex(existante => existante.id === fiche.id);
+  for (const importee of importees) {
+    const position = importee._idGenere ? -1 : liste.findIndex(existante => existante.id === importee.id);
     if (position >= 0) {
-      if (!photosDe(fiche).length && photosDe(liste[position]).length) { fiche.photos = photosDe(liste[position]); if (liste[position].datesPhotos) fiche.datesPhotos = liste[position].datesPhotos; }
+      const fiche = avecPhotosExistantes(importee, liste[position]);
       if (fiche['forme'] === 'graines') { liste.push(fiche); continue; } // ira dans Semis
       liste[position] = fiche; misesAJour++; continue;
     }
-    if (fiche._idGenere || liste.some(existante => existante.id === fiche.id)) fiche.id = nouvelId(liste, prefixe);
+    const aBesoinDUnNouvelId = importee._idGenere || liste.some(existante => existante.id === importee.id);
+    const fiche: T = aBesoinDUnNouvelId ? { ...importee, id: nouvelId(liste, prefixe) } : importee;
     liste.push(fiche); if (fiche['forme'] !== 'graines') ajout++;
   }
-  return { liste, ajout, misesAJour: misesAJour };
+  return { liste, ajout, misesAJour };
 }
 
 // Enlève la marque temporaire « identifiant inventé » après un import.
