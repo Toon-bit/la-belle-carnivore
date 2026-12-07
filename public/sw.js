@@ -11,15 +11,15 @@ const CACHE = 'lbc-v__VERSION__';
 // tout nouveau fichier y est donc ajouté sans rien faire.
 const FICHIERS = __FICHIERS__;
 // Installation : télécharge tous les fichiers et prend la main tout de suite.
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHIERS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
+self.addEventListener('install', evenement => {
+  evenement.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FICHIERS.map(adresse => new Request(adresse, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 // Activation : efface les copies des anciennes versions (dont celles d'avant Angular).
-self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+self.addEventListener('activate', evenement => {
+  evenement.waitUntil(caches.keys().then(noms => Promise.all(noms.filter(nom => nom !== CACHE).map(nom => caches.delete(nom)))).then(() => self.clients.claim()));
 });
 // Chaque demande de fichier : on répond avec la copie si elle existe, sinon par internet.
-self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(r => r || fetch(e.request)));
+self.addEventListener('fetch', evenement => {
+  if (evenement.request.method !== 'GET' || new URL(evenement.request.url).origin !== location.origin) return;
+  evenement.respondWith(caches.match(evenement.request, { ignoreSearch: true }).then(reponse => reponse || fetch(evenement.request)));
 });

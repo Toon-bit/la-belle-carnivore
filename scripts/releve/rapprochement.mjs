@@ -19,8 +19,8 @@
 */
 
 // Texte simplifié : sans accents, en minuscules, apostrophes et guillemets unifiés.
-function simplifier(s) {
-  return String(s)
+function simplifier(texte) {
+  return String(texte)
     .normalize('NFD').replace(/[̀-ͯ]/g, '')
     .replace(/[‘’`´′]/g, "'")
     .replace(/[“”«»″]/g, '"')
@@ -28,25 +28,25 @@ function simplifier(s) {
 }
 
 // Clé de comparaison : seulement les lettres et les chiffres (« Brook's Hybrid » → « brookshybrid »).
-const cle = s => simplifier(s).replace(/[^a-z0-9]/g, '');
+const cle = texte => simplifier(texte).replace(/[^a-z0-9]/g, '');
 
 // Mots d'un texte, sans apostrophes (« Wilkerson's » → « wilkersons »).
-const mots = s => simplifier(s).replace(/'/g, '').split(/[^a-z0-9]+/).filter(Boolean);
+const mots = texte => simplifier(texte).replace(/'/g, '').split(/[^a-z0-9]+/).filter(Boolean);
 
 // Distance d'édition (lettres ajoutées, retirées ou changées), arrêtée au-delà de 2.
-function distance(a, b) {
-  if (Math.abs(a.length - b.length) > 2) return 99;
-  let prec = Array.from({ length: b.length + 1 }, (_, j) => j);
-  for (let i = 1; i <= a.length; i++) {
-    const cour = [i];
-    for (let j = 1; j <= b.length; j++) cour[j] = Math.min(prec[j] + 1, cour[j - 1] + 1, prec[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-    prec = cour;
+function distance(texteA, texteB) {
+  if (Math.abs(texteA.length - texteB.length) > 2) return 99;
+  let lignePrecedente = Array.from({ length: texteB.length + 1 }, (valeurIgnoree, j) => j);
+  for (let i = 1; i <= texteA.length; i++) {
+    const ligneCourante = [i];
+    for (let j = 1; j <= texteB.length; j++) ligneCourante[j] = Math.min(lignePrecedente[j] + 1, ligneCourante[j - 1] + 1, lignePrecedente[j - 1] + (texteA[i - 1] === texteB[j - 1] ? 0 : 1));
+    lignePrecedente = ligneCourante;
   }
-  return prec[b.length];
+  return lignePrecedente[texteB.length];
 }
 
 // Fautes de frappe tolérées selon la longueur du nom (aucune pour les noms courts).
-const tolerance = k => (k.length >= 14 ? 2 : k.length >= 8 ? 1 : 0);
+const tolerance = cleNom => (cleNom.length >= 14 ? 2 : cleNom.length >= 8 ? 1 : 0);
 
 /* ----- Espèces ----- */
 
@@ -65,13 +65,13 @@ const HYBRIDES = {
 
 // Espèces citées dans un texte (« x moorei » compte pour flava et leucophylla).
 function especesCitees(texte) {
-  const res = new Set();
-  for (const m of mots(texte)) {
-    if (ESPECES.includes(m)) res.add(m);
-    else if (SOUS_ESPECES[m]) res.add(SOUS_ESPECES[m]);
-    else if (HYBRIDES[m]) HYBRIDES[m].forEach(e => res.add(e));
+  const especes = new Set();
+  for (const mot of mots(texte)) {
+    if (ESPECES.includes(mot)) especes.add(mot);
+    else if (SOUS_ESPECES[mot]) especes.add(SOUS_ESPECES[mot]);
+    else if (HYBRIDES[mot]) HYBRIDES[mot].forEach(espece => especes.add(espece));
   }
-  return res;
+  return especes;
 }
 
 // Vrai si l'espèce écrite par le site est possible d'après la parenté ICPS.
@@ -83,7 +83,7 @@ function compatible(especesSite, hybrideSite, parentage) {
   const icps = especesCitees(parentage);
   if (!icps.size) return true;
   if (!hybrideSite && especesSite.size === 1 && icps.size > 1) return false;
-  return [...especesSite].every(e => icps.has(e));
+  return [...especesSite].every(espece => icps.has(espece));
 }
 
 /* ----- Lecture du nom écrit par le site ----- */
@@ -95,33 +95,33 @@ const DESCRIPTIFS = new Set(('giant geant green vert verte red rouge white blanc
 // Cultivars enregistrés qui portent le nom d'une localité : retenus seulement entre guillemets
 // (« oreophila var. ornata sand mountain – O7 MK » est une plante de Sand Mountain, pas le cultivar).
 const LIEUX = new Set(['sandmountain']);
-const estDescriptif = nom => mots(nom).every(m => DESCRIPTIFS.has(m));
+const estDescriptif = nom => mots(nom).every(mot => DESCRIPTIFS.has(mot));
 
 // Parties entre guillemets ou apostrophes (« 'Vintner's Treasure' » garde son apostrophe intérieure).
 function entreGuillemets(nom) {
-  const s = simplifier(nom);
-  const res = [];
-  const re = /(^|[^a-z0-9])(['"]+)\s*(.+?)\s*['"]+(?=[^a-z0-9]|$)/g;
-  let m;
-  while ((m = re.exec(s))) {
-    res.push(m[3]);
-    re.lastIndex = m.index + m[0].length;
+  const texte = simplifier(nom);
+  const parties = [];
+  const motif = /(^|[^a-z0-9])(['"]+)\s*(.+?)\s*['"]+(?=[^a-z0-9]|$)/g;
+  let correspondance;
+  while ((correspondance = motif.exec(texte))) {
+    parties.push(correspondance[3]);
+    motif.lastIndex = correspondance.index + correspondance[0].length;
   }
-  return res;
+  return parties;
 }
 
 // Le nom sans genre (« Sarracenia », « S. », « S.x ») ni « x » d'hybride en tête.
-const sansGenre = s => s.replace(/^\s*(sarracenia|s\.|s)\s*(?=[^a-z]|$)/, '').replace(/^\s*[x×]\s+/, '');
+const sansGenre = texte => texte.replace(/^\s*(sarracenia|s\.|s)\s*(?=[^a-z]|$)/, '').replace(/^\s*[x×]\s+/, '');
 
 // Raison d'écarter le produit avant même de chercher un cultivar (null si rien à redire).
 function exclusion(nom) {
-  const s = simplifier(nom);
-  if (!/^\s*(sarracenia\b|s\.|s\s*x\b)/.test(s)) return 'pas une Sarracenia';
+  const texte = simplifier(nom);
+  if (!/^\s*(sarracenia\b|s\.|s\s*x\b)/.test(texte)) return 'pas une Sarracenia';
   // Hors guillemets, pour ne pas compter le « x » d'un nom comme « 'Xi' »
-  const hors = sansGenre(s).replace(/(^|[^a-z0-9])(['"]+)(.+?)['"]+(?=[^a-z0-9]|$)/g, '$1 ');
+  const hors = sansGenre(texte).replace(/(^|[^a-z0-9])(['"]+)(.+?)['"]+(?=[^a-z0-9]|$)/g, '$1 ');
   if (/(^|[\s,()\-–])[x×]([\s,()]|$)/.test(hors)) return 'croisement';
   if (/\bo\.?p\.?\b|pollinisation libre|open poll/.test(hors)) return 'OP';
-  if (/\bsemis\b|seedling|\bgraines?\b|\bseeds?\b|\bself(ed|ing)?\b|autofecond/.test(s)) return 'semis ou graines';
+  if (/\bsemis\b|seedling|\bgraines?\b|\bseeds?\b|\bself(ed|ing)?\b|autofecond/.test(texte)) return 'semis ou graines';
   // « 'Leah Wilkerson' F2 » : descendance (2e génération), pas le clone ; « F25C MK » reste un code de clone
   if (/\bf[1-3]\b(?!\s*(mk|ms)\b)/.test(hors) && !/\bf[1-3]\s*(mk|ms)\b/.test(hors)) return 'semis ou graines';
   return null;
@@ -132,42 +132,42 @@ function exclusion(nom) {
 // Prépare le registre : cultivars de Sarracenia rangés par clé.
 export function indexer(registre) {
   const parCle = new Map();
-  for (const c of registre) {
-    if (c.genre !== 'Sarracenia') continue;
-    const nom = c.cultivar.replace(/^['‘’]|['‘’]$/g, '');
-    const k = cle(nom);
-    if (!k) continue;
-    if (!parCle.has(k)) parCle.set(k, { nom, mots: mots(nom), fiches: [] });
-    parCle.get(k).fiches.push(c);
+  for (const fiche of registre) {
+    if (fiche.genre !== 'Sarracenia') continue;
+    const nom = fiche.cultivar.replace(/^['‘’]|['‘’]$/g, '');
+    const cleNom = cle(nom);
+    if (!cleNom) continue;
+    if (!parCle.has(cleNom)) parCle.set(cleNom, { nom, mots: mots(nom), fiches: [] });
+    parCle.get(cleNom).fiches.push(fiche);
   }
   return parCle;
 }
 
 // Clé sans « s » final à chaque mot (« Wilkerson's White Knight » = « Wilkerson White Knight »).
-const cleSansS = m => m.map(w => w.replace(/s$/, '')).join('');
+const cleSansS = listeMots => listeMots.map(mot => mot.replace(/s$/, '')).join('');
 
 // Cultivar enregistré écrit exactement avec ces mots, au « s » final près (null sinon).
-function chercherExact(index, m) {
-  const k = m.join('');
-  if (index.has(k)) return index.get(k);
-  const ks = cleSansS(m);
-  for (const v of index.values()) if (cleSansS(v.mots) === ks) return v;
+function chercherExact(index, listeMots) {
+  const cleNom = listeMots.join('');
+  if (index.has(cleNom)) return index.get(cleNom);
+  const cleSansPluriel = cleSansS(listeMots);
+  for (const cultivar of index.values()) if (cleSansS(cultivar.mots) === cleSansPluriel) return cultivar;
   return null;
 }
 
 // Cultivar enregistré pour un nom, exact ou à une faute de frappe près (null sinon).
 function chercher(index, nom) {
-  const k = cle(nom);
-  if (!k) return null;
-  if (index.has(k)) return index.get(k);
-  const tol = tolerance(k);
-  if (!tol) return null;
-  let meilleur = null, dMin = tol + 1;
-  for (const [kk, v] of index) {
-    const d = distance(k, kk);
-    if (d < dMin || (d === dMin && meilleur && kk < cle(meilleur.nom))) { dMin = d; meilleur = v; }
+  const cleNom = cle(nom);
+  if (!cleNom) return null;
+  if (index.has(cleNom)) return index.get(cleNom);
+  const tolere = tolerance(cleNom);
+  if (!tolere) return null;
+  let meilleur = null, distanceMinimale = tolere + 1;
+  for (const [cleCandidate, cultivar] of index) {
+    const ecart = distance(cleNom, cleCandidate);
+    if (ecart < distanceMinimale || (ecart === distanceMinimale && meilleur && cleCandidate < cle(meilleur.nom))) { distanceMinimale = ecart; meilleur = cultivar; }
   }
-  return dMin <= tol ? meilleur : null;
+  return distanceMinimale <= tolere ? meilleur : null;
 }
 
 // Sans guillemets : le nom de cultivar doit suivre directement l'espèce et aller jusqu'à
@@ -180,12 +180,12 @@ const EN_TETE = new RegExp('^(?:[\\s\\-–—.,:(]+|[x×](?![a-z0-9])|cv(?![a-z0
   [...ESPECES, ...Object.keys(SOUS_ESPECES), ...Object.keys(HYBRIDES)].join('|') + ')(?![a-z0-9]))');
 function chercherSansGuillemets(index, nom) {
   let reste = sansGenre(simplifier(nom));
-  for (let m; (m = EN_TETE.exec(reste)) && m[0];) reste = reste.slice(m[0].length);
+  for (let entete; (entete = EN_TETE.exec(reste)) && entete[0];) reste = reste.slice(entete[0].length);
   // Jusqu'à la première ponctuation ; sans « clone … » ni code de clone (« H10MK ») à la fin
   const tete = reste.split(/[,;(){}[\]\/]|\s[-–—]+\s|\s--/)[0];
-  const m = mots(tete);
-  const fin = m.indexOf('clone');
-  let noms = fin >= 0 ? m.slice(0, fin) : m;
+  const motsTete = mots(tete);
+  const fin = motsTete.indexOf('clone');
+  let noms = fin >= 0 ? motsTete.slice(0, fin) : motsTete;
   while (noms.length && /\d|^(mk|ms)$/.test(noms[noms.length - 1])) noms = noms.slice(0, -1);
   return noms.length ? chercherExact(index, noms) : null;
 }
@@ -200,9 +200,9 @@ export function rapprocher(index, nom) {
   let trouve = null;
   if (cites.length) {
     // Avec guillemets : seul ce qui est entre guillemets compte
-    for (const c of cites) {
-      if (estDescriptif(c)) continue;
-      trouve = chercher(index, c);
+    for (const cite of cites) {
+      if (estDescriptif(cite)) continue;
+      trouve = chercher(index, cite);
       if (trouve) break;
     }
     if (!trouve) return { ecarte: cites.every(estDescriptif) ? 'description de forme' : 'absent du registre' };
@@ -216,9 +216,9 @@ export function rapprocher(index, nom) {
   // Espèce écrite hors guillemets par le site, comparée à la parenté ICPS
   const horsGuillemets = simplifier(nom).replace(/(^|[^a-z0-9])(['"]+)(.+?)['"]+(?=[^a-z0-9]|$)/g, '$1 ');
   const especes = especesCitees(horsGuillemets);
-  const hybride = /(^|[^a-z0-9])[x×]([^a-z0-9]|$)/.test(horsGuillemets) || mots(horsGuillemets).some(m => HYBRIDES[m]);
-  const ok = trouve.fiches.filter(f => compatible(especes, hybride, f.parentage));
-  if (!ok.length) return { ecarte: "homonyme d'une autre espèce" };
+  const hybride = /(^|[^a-z0-9])[x×]([^a-z0-9]|$)/.test(horsGuillemets) || mots(horsGuillemets).some(mot => HYBRIDES[mot]);
+  const fichesCompatibles = trouve.fiches.filter(fiche => compatible(especes, hybride, fiche.parentage));
+  if (!fichesCompatibles.length) return { ecarte: "homonyme d'une autre espèce" };
 
   return { icps: `Sarracenia '${trouve.nom}'` };
 }
