@@ -26,8 +26,6 @@ export interface Cultivar extends CultivarBrut {
   position: number;
   /** Année en nombre (null si inconnue) */
   anneeEnNombre: number | null;
-  /** Genre + nom simplifiés (sans accents, majuscules ni ponctuation) */
-  cle: string;
   /** Texte simplifié dans lequel cherche la barre de recherche */
   recherche: string;
 }
