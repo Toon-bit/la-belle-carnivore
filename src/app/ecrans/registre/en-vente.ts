@@ -6,17 +6,17 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { OffreVente, Plante } from '../../core/modeles';
-import { IcoLoupe } from '../../partage/icones';
-import { Puces } from '../../partage/puces';
-import { Separateur } from '../../partage/separateur';
+import { IcoLoupe } from '../../shared/icones';
+import { Puces } from '../../shared/puces';
+import { Separateur } from '../../shared/separateur';
 import { SousMenuRegistre } from '../../partage/sous-menu-registre';
 import { MOIS } from '../../core/constantes';
-import { comparateurFrancais, texteSimplifie } from '../../outils/texte';
+import { comparateurFrancais, texteSimplifie } from '../../shared/texte';
 import { AffichageService } from '../../core/affichage.service';
 import { EnVenteService } from '../../services/en-vente.service';
 import { NavigationService } from '../../core/navigation.service';
-import { Pluriel } from '../../partage/pluriel';
-import { messageDErreur } from '../../services/chargement';
+import { Pluriel } from '../../shared/pluriel';
+import { messageDErreur } from '../../shared/chargement';
 
 /** Une offre prête à afficher */
 interface LigneVente {

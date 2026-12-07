@@ -5,17 +5,17 @@
    et le nom du croisement sont préremplis, et le semis garde le lien (id_pollinisation). */
 import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { Pollinisation, Semis } from '../../core/modeles';
-import { Entete } from '../../partage/entete';
-import { IcoCroix } from '../../partage/icones';
+import { Entete } from '../../shared/entete';
+import { IcoCroix } from '../../shared/icones';
 import { GENRES_PRINCIPAUX } from '../../core/constantes';
-import { datesDe, nouvelId, remplacerFiche } from '../../outils/fiches';
+import { datesDe, nouvelId, remplacerFiche } from '../../shared/fiches';
 import { nomCroisement, parentDe } from '../../outils/pollinisations';
-import { comparateurFrancais, nomComplet } from '../../outils/texte';
-import { dateDuJour } from '../../outils/dates';
+import { comparateurFrancais, nomComplet } from '../../shared/texte';
+import { dateDuJour } from '../../shared/dates';
 import { DonneesService } from '../../core/donnees.service';
 import { NavigationService } from '../../core/navigation.service';
 import { ToastService } from '../../core/toast.service';
-import { ConfirmationSuppression } from '../../partage/confirmation-suppression';
+import { ConfirmationSuppression } from '../../shared/confirmation-suppression';
 
 /** Champs texte du formulaire (les dates sont à part) */
 const CHAMPS_SEMIS = ['genre', 'nom', 'code', 'fournisseur', 'canal', 'date_acquisition', 'notes'];

@@ -4,16 +4,16 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LigneFiche } from '../../core/modeles';
-import { BandePhotos } from '../../partage/bande-photos';
-import { ChampFiche } from '../../partage/champ';
-import { Entete } from '../../partage/entete';
-import { IcoChevron } from '../../partage/icones';
-import { NomBotanique } from '../../partage/nom-botanique';
-import { Separateur } from '../../partage/separateur';
-import { dateCourte, dateDuJour } from '../../outils/dates';
-import { datesDe, remplacerFiche } from '../../outils/fiches';
+import { BandePhotos } from '../../shared/bande-photos';
+import { ChampFiche } from '../../shared/champ';
+import { Entete } from '../../shared/entete';
+import { IcoChevron } from '../../shared/icones';
+import { NomBotanique } from '../../shared/nom-botanique';
+import { Separateur } from '../../shared/separateur';
+import { dateCourte, dateDuJour } from '../../shared/dates';
+import { datesDe, remplacerFiche } from '../../shared/fiches';
 import { parentsDe, resumeStatut } from '../../outils/pollinisations';
-import { formatValeur, lienDe } from '../../outils/texte';
+import { formatValeur, lienDe } from '../../shared/texte';
 import { DonneesService } from '../../core/donnees.service';
 import { ToastService } from '../../core/toast.service';
 

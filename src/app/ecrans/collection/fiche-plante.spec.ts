@@ -6,7 +6,7 @@ import { provideRouter } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConseilGenre, Plante } from '../../core/modeles';
 import { CLE_PLANTES } from '../../core/constantes';
-import { Visionneuse } from '../../partage/visionneuse';
+import { Visionneuse } from '../../shared/visionneuse';
 import { DonneesService } from '../../core/donnees.service';
 import { PhotosService } from '../../core/photos.service';
 import { FichePlante } from './fiche-plante';

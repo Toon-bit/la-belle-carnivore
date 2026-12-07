@@ -1,4 +1,4 @@
-/* partage/puces.ts — les puces de filtre qui dépassent à droite s'estompent,
+/* shared/puces.ts — les puces de filtre qui dépassent à droite s'estompent,
    pour montrer qu'il y en a d'autres : <div class="puces" lbcPuces>… */
 import { Directive, ElementRef, afterNextRender, inject } from '@angular/core';
 

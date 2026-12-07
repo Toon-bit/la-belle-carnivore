@@ -5,7 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CLE_PLANTES, CLE_SEMIS, CLE_TOURBIERES } from './constantes';
 import { versCSV, versCSVSemis, versCSVTourbieres } from '../outils/csv';
-import { datesDe, photosDe, plantesDe } from '../outils/fiches';
+import { datesDe, photosDe, plantesDe } from '../shared/fiches';
 import { DonneesService } from './donnees.service';
 
 // Ligne de données d'un CSV exporté (la première après les titres)

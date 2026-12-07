@@ -1,4 +1,4 @@
-/* outils/texte.ts — petites fonctions sur les textes, utilisées partout
+/* shared/texte.ts — petites fonctions sur les textes, utilisées partout
    (comparaison sans accents, tri à la française, mise en forme des valeurs). */
 import { Plante } from '../core/modeles';
 import { GENRES_PRINCIPAUX, MOIS } from '../core/constantes';

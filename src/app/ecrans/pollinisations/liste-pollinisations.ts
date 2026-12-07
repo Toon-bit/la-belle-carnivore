@@ -3,17 +3,17 @@
    par statut (prévue, réalisée, graines récoltées, échouée). */
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IcoChevron, IcoPlus } from '../../partage/icones';
-import { NomBotanique } from '../../partage/nom-botanique';
-import { Puces } from '../../partage/puces';
-import { Separateur } from '../../partage/separateur';
+import { IcoChevron, IcoPlus } from '../../shared/icones';
+import { NomBotanique } from '../../shared/nom-botanique';
+import { Puces } from '../../shared/puces';
+import { Separateur } from '../../shared/separateur';
 import { SousMenuSemis } from '../../partage/sous-menu-semis';
 import { STATUTS_POLLINISATION } from '../../core/constantes';
 import { parentsDe, resumeStatut } from '../../outils/pollinisations';
-import { comparateurFrancais, pluriel } from '../../outils/texte';
+import { comparateurFrancais, pluriel } from '../../shared/texte';
 import { AffichageService } from '../../core/affichage.service';
 import { DonneesService } from '../../core/donnees.service';
-import { Pluriel } from '../../partage/pluriel';
+import { Pluriel } from '../../shared/pluriel';
 
 @Component({
   selector: 'lbc-liste-pollinisations',

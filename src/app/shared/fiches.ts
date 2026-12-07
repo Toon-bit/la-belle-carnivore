@@ -1,4 +1,4 @@
-/* outils/fiches.ts — outils communs aux plantes, semis et tourbières :
+/* shared/fiches.ts — outils communs aux plantes, semis et tourbières :
    photos d'une fiche, dates de semis, identifiants, graines → semis, fusion d'un import. */
 import { FicheBase, FichesParSorte, IdPhoto, Plante, Semis, Sorte, Tourbiere } from '../core/modeles';
 

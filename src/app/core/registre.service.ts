@@ -2,9 +2,9 @@
    à la demande) et rapprochement avec les plantes de la collection. */
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Cultivar, CultivarBrut, Plante } from './modeles';
-import { indexerPlantes, plantesDuCultivar } from '../outils/possession';
-import { texteSimplifie } from '../outils/texte';
-import { lireJson, uneSeuleFois } from '../services/chargement';
+import { indexerPlantes, plantesDuCultivar } from '../shared/possession';
+import { texteSimplifie } from '../shared/texte';
+import { lireJson, uneSeuleFois } from '../shared/chargement';
 import { DonneesService } from './donnees.service';
 
 @Injectable({ providedIn: 'root' })
@@ -26,7 +26,7 @@ export class RegistreService {
   });
 
   /* Mes plantes de chaque cultivar du registre, selon la règle « je l'ai » de l'onglet En vente
-     (voir outils/possession.ts). Calculé une fois pour tout le registre (la tolérance aux fautes
+     (voir shared/possession.ts). Calculé une fois pour tout le registre (la tolérance aux fautes
      de frappe coûte cher), puis recalculé seulement quand la collection change. */
   private readonly possessions = computed((): Map<Cultivar, Plante[]> => {
     const index = indexerPlantes(this.donnees.plantes());

@@ -1,4 +1,4 @@
-/* partage/entete.ts — barre du haut des écrans : <div lbc-entete …></div>
+/* shared/entete.ts — barre du haut des écrans : <div lbc-entete …></div>
    À gauche : « ‹ Retour », ou « Annuler » si annuler est vrai (formulaires).
    Au milieu : le titre.
    À droite : lien « Modifier » (modifier = adresse de l'écran de modification) ou

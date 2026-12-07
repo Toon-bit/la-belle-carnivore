@@ -8,8 +8,8 @@
 import { Injectable, inject } from '@angular/core';
 import { Fiche, IdPhoto } from './modeles';
 import { SORTES_AVEC_PHOTOS, TIROIRS } from './constantes';
-import { datePrise } from '../outils/dates';
-import { normaliserPhotos, nouvelIdPhoto, photosDe } from '../outils/fiches';
+import { datePrise } from '../shared/dates';
+import { normaliserPhotos, nouvelIdPhoto, photosDe } from '../shared/fiches';
 import { DonneesService } from './donnees.service';
 
 @Injectable({ providedIn: 'root' })

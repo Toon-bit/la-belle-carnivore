@@ -5,13 +5,13 @@
    Le travail lui-même est fait par services/sauvegarde.service.ts. */
 import { Component, computed, inject, signal } from '@angular/core';
 import { LectureImport, Plante } from '../../core/modeles';
-import { Separateur } from '../../partage/separateur';
+import { Separateur } from '../../shared/separateur';
 import { VERSION } from '../../core/constantes';
-import { photosDe } from '../../outils/fiches';
-import { pluriel } from '../../outils/texte';
+import { photosDe } from '../../shared/fiches';
+import { pluriel } from '../../shared/texte';
 import { DonneesService } from '../../core/donnees.service';
 import { SauvegardeService } from '../../services/sauvegarde.service';
-import { Pluriel } from '../../partage/pluriel';
+import { Pluriel } from '../../shared/pluriel';
 
 /** Résumé du fichier choisi, avant de l'importer */
 interface Resume { fichier: string; contenu: string; ignorees: string; graines: string; remplace: string; lecture: LectureImport }

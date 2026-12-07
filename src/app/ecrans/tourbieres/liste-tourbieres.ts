@@ -3,12 +3,12 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Tourbiere } from '../../core/modeles';
-import { IcoChevron, IcoPlus, IcoTourbiere } from '../../partage/icones';
-import { Mini } from '../../partage/mini';
-import { Separateur } from '../../partage/separateur';
-import { dateCourte } from '../../outils/dates';
-import { dateDePhoto, photosDe } from '../../outils/fiches';
-import { comparateurFrancais, pluriel } from '../../outils/texte';
+import { IcoChevron, IcoPlus, IcoTourbiere } from '../../shared/icones';
+import { Mini } from '../../shared/mini';
+import { Separateur } from '../../shared/separateur';
+import { dateCourte } from '../../shared/dates';
+import { dateDePhoto, photosDe } from '../../shared/fiches';
+import { comparateurFrancais, pluriel } from '../../shared/texte';
 import { DonneesService } from '../../core/donnees.service';
 
 @Component({

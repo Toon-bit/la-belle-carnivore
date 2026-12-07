@@ -3,13 +3,13 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CultivarBrut, LigneFiche } from '../../core/modeles';
-import { ChampFiche } from '../../partage/champ';
-import { Entete } from '../../partage/entete';
-import { IcoChevron } from '../../partage/icones';
-import { NomBotanique } from '../../partage/nom-botanique';
-import { Separateur } from '../../partage/separateur';
+import { ChampFiche } from '../../shared/champ';
+import { Entete } from '../../shared/entete';
+import { IcoChevron } from '../../shared/icones';
+import { NomBotanique } from '../../shared/nom-botanique';
+import { Separateur } from '../../shared/separateur';
 import { RegistreService } from '../../core/registre.service';
-import { messageDErreur } from '../../services/chargement';
+import { messageDErreur } from '../../shared/chargement';
 
 // Champs affichés, dans l'ordre (textes d'origine, en anglais)
 const CHAMPS: [keyof CultivarBrut, string][] = [

@@ -7,14 +7,14 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { Observation, Plante } from '../../core/modeles';
-import { dateCourte, dateDuJour } from '../../outils/dates';
-import { nouvelId } from '../../outils/fiches';
+import { dateCourte, dateDuJour } from '../../shared/dates';
+import { nouvelId } from '../../shared/fiches';
 import { piegesDe, resumeObservation } from '../../outils/journal';
-import { comparateurFrancais, nomComplet } from '../../outils/texte';
+import { comparateurFrancais, nomComplet } from '../../shared/texte';
 import { DonneesService } from '../../core/donnees.service';
 import { NavigationService } from '../../core/navigation.service';
 import { ToastService } from '../../core/toast.service';
-import { ConfirmationSuppression } from '../../partage/confirmation-suppression';
+import { ConfirmationSuppression } from '../../shared/confirmation-suppression';
 
 /** Champs du formulaire (la date est obligatoire) */
 const CHAMPS_OBSERVATION = ['date', 'nb_fleurs', 'couleur_fleurs', 'nb_pieges', 'taille_pieges', 'couleur_pieges', 'nervures', 'opercule', 'notes'] as const;

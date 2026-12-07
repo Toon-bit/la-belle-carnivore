@@ -1,11 +1,11 @@
-/* partage/visionneuse.ts — photo en plein écran : date en haut, glisser pour passer
+/* shared/visionneuse.ts — photo en plein écran : date en haut, glisser pour passer
    à la suivante, boutons « Supprimer » et « Définir comme principale » (la miniature
    de la liste). Ouverte par VisionneuseService, dessinée dans app.html. */
 import { Component, ElementRef, afterNextRender, computed, effect, inject, signal, untracked, viewChild, Injector } from '@angular/core';
 import { Fiche, OuvertureVisionneuse } from '../core/modeles';
-import { dateCourte } from '../outils/dates';
-import { dateDePhoto, photosDe } from '../outils/fiches';
-import { nomComplet } from '../outils/texte';
+import { dateCourte } from './dates';
+import { dateDePhoto, photosDe } from './fiches';
+import { nomComplet } from './texte';
 import { DonneesService } from '../core/donnees.service';
 import { ToastService } from '../core/toast.service';
 import { VisionneuseService } from '../core/visionneuse.service';

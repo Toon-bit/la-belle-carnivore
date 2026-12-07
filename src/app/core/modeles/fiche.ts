@@ -18,7 +18,7 @@ export type ValeurChamp = string | string[] | DatesPhotos | boolean | undefined;
 export interface FicheBase {
   /** Identifiant : P001 (plante), S001 (semis), T001 (tourbière) */
   id: string;
-  /** Photos de la fiche (écrites « a.jpg|b.jpg » dans le CSV, voir outils/fiches.ts) */
+  /** Photos de la fiche (écrites « a.jpg|b.jpg » dans le CSV, voir shared/fiches.ts) */
   photos?: IdPhoto[];
   datesPhotos?: DatesPhotos;
   /** Vrai pendant un import quand l'identifiant a été inventé (absent du fichier) */

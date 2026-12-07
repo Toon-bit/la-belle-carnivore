@@ -28,7 +28,7 @@
    ===================================================================== */
 import { Component, inject } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
-import { Visionneuse } from './partage/visionneuse';
+import { Visionneuse } from './shared/visionneuse';
 import { DonneesService } from './core/donnees.service';
 import { NavigationService } from './core/navigation.service';
 import { ToastService } from './core/toast.service';

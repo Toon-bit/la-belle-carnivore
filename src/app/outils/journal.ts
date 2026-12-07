@@ -2,7 +2,7 @@
    Les urnes (nervures, opercule…) ne concernent que les plantes à urnes ; pour les
    autres carnivores, les mêmes colonnes décrivent les pièges ou les feuilles. */
 import { Observation, Plante } from '../core/modeles';
-import { cleSimplifiee } from './texte';
+import { cleSimplifiee } from '../shared/texte';
 
 /** Ce que l'on observe sur les pièges d'un genre (null : pas de pièges, ex. plante d'accompagnement) */
 export interface PiegesGenre {

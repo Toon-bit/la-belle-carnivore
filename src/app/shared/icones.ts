@@ -1,4 +1,4 @@
-/* partage/icones.ts — petits dessins réutilisés (chevron, loupe, +, appareil photo…)
+/* shared/icones.ts — petits dessins réutilisés (chevron, loupe, +, appareil photo…)
    Chacun s'utilise sur une balise <svg>, par exemple : <svg lbc-chevron></svg>. */
 import { Component } from '@angular/core';
 

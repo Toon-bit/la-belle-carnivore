@@ -1,4 +1,4 @@
-/* Tests de outils/texte.ts : accord au pluriel. */
+/* Tests de shared/texte.ts : accord au pluriel. */
 import { describe, expect, it } from 'vitest';
 import { pluriel } from './texte';
 

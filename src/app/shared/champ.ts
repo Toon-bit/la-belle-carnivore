@@ -1,4 +1,4 @@
-/* partage/champ.ts — une ligne « intitulé / valeur » d'une fiche : <div lbc-champ [ligne]="…"></div>
+/* shared/champ.ts — une ligne « intitulé / valeur » d'une fiche : <div lbc-champ [ligne]="…"></div>
    Avec, au besoin, la mention « ❦ fournisseur » et la valeur du genre en repère. */
 import { Component, input } from '@angular/core';
 import { LigneFiche } from '../core/modeles';

@@ -4,17 +4,17 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Cultivar } from '../../core/modeles';
-import { IcoChevron, IcoLoupe } from '../../partage/icones';
-import { Puces } from '../../partage/puces';
-import { Separateur } from '../../partage/separateur';
+import { IcoChevron, IcoLoupe } from '../../shared/icones';
+import { Puces } from '../../shared/puces';
+import { Separateur } from '../../shared/separateur';
 import { SousMenuRegistre } from '../../partage/sous-menu-registre';
 import { GENRES_PRINCIPAUX } from '../../core/constantes';
-import { comparateurFrancais, texteSimplifie } from '../../outils/texte';
+import { comparateurFrancais, texteSimplifie } from '../../shared/texte';
 import { AffichageService } from '../../core/affichage.service';
 import { NavigationService } from '../../core/navigation.service';
 import { RegistreService } from '../../core/registre.service';
-import { Pluriel } from '../../partage/pluriel';
-import { messageDErreur } from '../../services/chargement';
+import { Pluriel } from '../../shared/pluriel';
+import { messageDErreur } from '../../shared/chargement';
 
 @Component({
   selector: 'lbc-liste-registre',

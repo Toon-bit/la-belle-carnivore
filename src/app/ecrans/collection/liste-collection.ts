@@ -3,17 +3,17 @@
    plantes regroupées par genre (titre bordeaux + compteur), miniature de la photo principale. */
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IcoChevron, IcoFeuille, IcoLoupe, IcoPlus } from '../../partage/icones';
-import { Mini } from '../../partage/mini';
-import { NomBotanique } from '../../partage/nom-botanique';
-import { Puces } from '../../partage/puces';
-import { Separateur } from '../../partage/separateur';
+import { IcoChevron, IcoFeuille, IcoLoupe, IcoPlus } from '../../shared/icones';
+import { Mini } from '../../shared/mini';
+import { NomBotanique } from '../../shared/nom-botanique';
+import { Puces } from '../../shared/puces';
+import { Separateur } from '../../shared/separateur';
 import { GENRES_PRINCIPAUX } from '../../core/constantes';
-import { photosDe } from '../../outils/fiches';
-import { comparateurFrancais, groupeFiltre, nomComplet, texteSimplifie } from '../../outils/texte';
+import { photosDe } from '../../shared/fiches';
+import { comparateurFrancais, groupeFiltre, nomComplet, texteSimplifie } from '../../shared/texte';
 import { AffichageService } from '../../core/affichage.service';
 import { DonneesService } from '../../core/donnees.service';
-import { Pluriel } from '../../partage/pluriel';
+import { Pluriel } from '../../shared/pluriel';
 
 /** Une ligne de la liste */
 interface LignePlante { id: string; photo: string | undefined; nom: string; graines: boolean; icps: boolean; sous: string }

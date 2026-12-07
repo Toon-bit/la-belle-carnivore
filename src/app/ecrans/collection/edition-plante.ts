@@ -5,16 +5,16 @@
 import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { Champ, Plante } from '../../core/modeles';
-import { Entete } from '../../partage/entete';
+import { Entete } from '../../shared/entete';
 import { CHAMPS, GENRES_FORMULAIRE, SECTIONS } from '../../core/constantes';
-import { photosDe, nouvelId } from '../../outils/fiches';
-import { nomComplet } from '../../outils/texte';
+import { photosDe, nouvelId } from '../../shared/fiches';
+import { nomComplet } from '../../shared/texte';
 import { DonneesService } from '../../core/donnees.service';
 import { NavigationService } from '../../core/navigation.service';
 import { RegistreService } from '../../core/registre.service';
 import { ToastService } from '../../core/toast.service';
 import { champsFournisseur } from './fiche-plante';
-import { ConfirmationSuppression } from '../../partage/confirmation-suppression';
+import { ConfirmationSuppression } from '../../shared/confirmation-suppression';
 
 /** Un champ prêt à afficher dans le formulaire */
 interface ChampFormulaire extends Champ { id: string; valeur: string; autre: string; suggestions: string[] }

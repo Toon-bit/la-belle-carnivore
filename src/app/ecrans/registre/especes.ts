@@ -4,19 +4,19 @@
    espèce les plantes de ma collection rattachées à elle (champ « Espèce ou groupe »). */
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ChampFiche } from '../../partage/champ';
-import { IcoLoupe } from '../../partage/icones';
-import { NomBotanique } from '../../partage/nom-botanique';
-import { Puces } from '../../partage/puces';
-import { Separateur } from '../../partage/separateur';
+import { ChampFiche } from '../../shared/champ';
+import { IcoLoupe } from '../../shared/icones';
+import { NomBotanique } from '../../shared/nom-botanique';
+import { Puces } from '../../shared/puces';
+import { Separateur } from '../../shared/separateur';
 import { SousMenuRegistre } from '../../partage/sous-menu-registre';
 import { LigneFiche } from '../../core/modeles';
-import { comparateurFrancais, texteSimplifie } from '../../outils/texte';
+import { comparateurFrancais, texteSimplifie } from '../../shared/texte';
 import { AffichageService } from '../../core/affichage.service';
 import { DonneesService } from '../../core/donnees.service';
 import { EspecesService } from '../../services/especes.service';
 import { NavigationService } from '../../core/navigation.service';
-import { messageDErreur } from '../../services/chargement';
+import { messageDErreur } from '../../shared/chargement';
 
 @Component({
   selector: 'lbc-especes',

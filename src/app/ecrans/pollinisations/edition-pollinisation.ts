@@ -3,16 +3,16 @@
    dans la collection, statut, date, date de récolte des graines, notes. */
 import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { Plante, Pollinisation, StatutPollinisation } from '../../core/modeles';
-import { Entete } from '../../partage/entete';
+import { Entete } from '../../shared/entete';
 import { STATUTS_POLLINISATION } from '../../core/constantes';
-import { nouvelId } from '../../outils/fiches';
+import { nouvelId } from '../../shared/fiches';
 import { nomCroisement } from '../../outils/pollinisations';
-import { comparateurFrancais, nomComplet } from '../../outils/texte';
-import { dateDuJour } from '../../outils/dates';
+import { comparateurFrancais, nomComplet } from '../../shared/texte';
+import { dateDuJour } from '../../shared/dates';
 import { DonneesService } from '../../core/donnees.service';
 import { NavigationService } from '../../core/navigation.service';
 import { ToastService } from '../../core/toast.service';
-import { ConfirmationSuppression } from '../../partage/confirmation-suppression';
+import { ConfirmationSuppression } from '../../shared/confirmation-suppression';
 
 /** Champs du formulaire */
 const CHAMPS_POLLINISATION = ['mere', 'pere', 'statut', 'date', 'date_recolte', 'notes'];

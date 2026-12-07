@@ -1,4 +1,4 @@
-/* services/chargement.ts — lecture des fichiers JSON de data/ (registre, espèces, offres en vente).
+/* shared/chargement.ts — lecture des fichiers JSON de data/ (registre, espèces, offres en vente).
    Ces fichiers sont gros : chacun n'est téléchargé qu'une fois, quand un écran en a besoin. */
 
 // Lit un fichier JSON ; un fichier absent (erreur HTTP) est signalé par une erreur.

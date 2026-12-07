@@ -4,14 +4,14 @@
    de la collection qui y sont (choisies dans Modifier), chacune ouvrant sa fiche. */
 import { Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Entete } from '../../partage/entete';
-import { IcoAppareil, IcoChevron, IcoFeuille } from '../../partage/icones';
-import { Mini } from '../../partage/mini';
-import { NomBotanique } from '../../partage/nom-botanique';
-import { Separateur } from '../../partage/separateur';
-import { dateCourte } from '../../outils/dates';
-import { dateDePhoto, photosDe, plantesDe } from '../../outils/fiches';
-import { comparateurFrancais, nomComplet, pluriel } from '../../outils/texte';
+import { Entete } from '../../shared/entete';
+import { IcoAppareil, IcoChevron, IcoFeuille } from '../../shared/icones';
+import { Mini } from '../../shared/mini';
+import { NomBotanique } from '../../shared/nom-botanique';
+import { Separateur } from '../../shared/separateur';
+import { dateCourte } from '../../shared/dates';
+import { dateDePhoto, photosDe, plantesDe } from '../../shared/fiches';
+import { comparateurFrancais, nomComplet, pluriel } from '../../shared/texte';
 import { DonneesService } from '../../core/donnees.service';
 import { PhotosService } from '../../core/photos.service';
 import { ToastService } from '../../core/toast.service';

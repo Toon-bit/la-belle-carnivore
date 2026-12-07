@@ -2,7 +2,7 @@
    (data/especes.json, d'après sarracenia.fr), affichées dans l'onglet Registre → Espèces. */
 import { Injectable, signal } from '@angular/core';
 import { FichierEspeces } from '../core/modeles';
-import { lireJson, uneSeuleFois } from './chargement';
+import { lireJson, uneSeuleFois } from '../shared/chargement';
 
 @Injectable({ providedIn: 'root' })
 export class EspecesService {

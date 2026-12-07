@@ -3,8 +3,8 @@
    Rapproche aussi chaque cultivar des plantes de ma collection (tag « je l'ai »). */
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { FichierEnVente, Plante } from '../core/modeles';
-import { IndexDesPlantes, indexerPlantes, plantesDuCultivar } from '../outils/possession';
-import { lireJson, uneSeuleFois } from './chargement';
+import { IndexDesPlantes, indexerPlantes, plantesDuCultivar } from '../shared/possession';
+import { lireJson, uneSeuleFois } from '../shared/chargement';
 import { DonneesService } from '../core/donnees.service';
 
 @Injectable({ providedIn: 'root' })
@@ -20,7 +20,7 @@ export class EnVenteService {
     return fichier;
   });
 
-  // Mes plantes rangées par nom de cultivar (règle « je l'ai », voir outils/possession.ts).
+  // Mes plantes rangées par nom de cultivar (règle « je l'ai », voir shared/possession.ts).
   private readonly index = computed((): IndexDesPlantes => indexerPlantes(this.donnees.plantes()));
 
   // Mes plantes d'un cultivar en vente (« Sarracenia 'Bella' »).

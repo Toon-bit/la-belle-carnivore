@@ -1,4 +1,4 @@
-/* outils/dates.ts — dates (photos, semis, tourbières) */
+/* shared/dates.ts — dates (photos, semis, tourbières) */
 
 const surDeuxChiffres = (nombre: number): string => String(nombre).padStart(2, '0');
 // Transforme un horodatage en date « AAAA-MM-JJ » (heure du téléphone).

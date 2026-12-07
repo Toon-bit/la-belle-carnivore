@@ -1,4 +1,4 @@
-/* Tests de services/chargement.ts : message d'un chargement qui a échoué. */
+/* Tests de shared/chargement.ts : message d'un chargement qui a échoué. */
 import { describe, expect, it } from 'vitest';
 import { messageDErreur } from './chargement';
 

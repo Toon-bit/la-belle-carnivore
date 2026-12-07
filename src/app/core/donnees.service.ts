@@ -14,9 +14,9 @@
 import { Injectable, WritableSignal, computed, inject, signal } from '@angular/core';
 import { ConseilGenre, Fiche, FichesParSorte, Meta, Observation, Plante, Pollinisation, Semis, Sorte, SorteFiche, Tourbiere } from './modeles';
 import { CLE_META, CLE_PLANTES, GENRES_PRINCIPAUX, SORTES, TIROIRS } from './constantes';
-import { integrerGraines, normaliser, normaliserPhotos, remplacerFiche } from '../outils/fiches';
-import { comparateurFrancais, pluriel } from '../outils/texte';
-import { dateDuJour } from '../outils/dates';
+import { integrerGraines, normaliser, normaliserPhotos, remplacerFiche } from '../shared/fiches';
+import { comparateurFrancais, pluriel } from '../shared/texte';
+import { dateDuJour } from '../shared/dates';
 import { ToastService } from './toast.service';
 
 @Injectable({ providedIn: 'root' })
