@@ -9,7 +9,7 @@ import { IcoLoupe } from '../../shared/icones/icones';
 import { NomBotanique } from '../../shared/nom-botanique/nom-botanique';
 import { Puces } from '../../shared/puces/puces';
 import { Separateur } from '../../shared/separateur/separateur';
-import { SousMenuRegistre } from '../shared/sous-menu-registre';
+import { SousMenuRegistre } from '../shared/sous-menu-registre/sous-menu-registre';
 import { LigneFiche } from '../../core/modeles';
 import { comparateurFrancais, texteSimplifie } from '../../shared/texte';
 import { AffichageService } from '../../core/affichage.service';

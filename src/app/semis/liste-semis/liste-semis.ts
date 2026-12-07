@@ -7,7 +7,7 @@ import { IcoChevron, IcoLoupe, IcoPlus, IcoPot } from '../../shared/icones/icone
 import { Mini } from '../../shared/mini/mini';
 import { NomBotanique } from '../../shared/nom-botanique/nom-botanique';
 import { Separateur } from '../../shared/separateur/separateur';
-import { SousMenuSemis } from '../shared/sous-menu-semis';
+import { SousMenuSemis } from '../shared/sous-menu-semis/sous-menu-semis';
 import { dateCourte } from '../../shared/dates';
 import { datesDe, derniereDate, photosDe } from '../../shared/fiches';
 import { comparateurFrancais, nomComplet, texteSimplifie } from '../../shared/texte';

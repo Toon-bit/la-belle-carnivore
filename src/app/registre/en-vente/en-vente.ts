@@ -9,7 +9,7 @@ import { OffreVente, Plante } from '../../core/modeles';
 import { IcoLoupe } from '../../shared/icones/icones';
 import { Puces } from '../../shared/puces/puces';
 import { Separateur } from '../../shared/separateur/separateur';
-import { SousMenuRegistre } from '../shared/sous-menu-registre';
+import { SousMenuRegistre } from '../shared/sous-menu-registre/sous-menu-registre';
 import { MOIS } from '../../core/constantes';
 import { comparateurFrancais, texteSimplifie } from '../../shared/texte';
 import { AffichageService } from '../../core/affichage.service';

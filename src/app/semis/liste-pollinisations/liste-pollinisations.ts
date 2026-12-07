@@ -7,7 +7,7 @@ import { IcoChevron, IcoPlus } from '../../shared/icones/icones';
 import { NomBotanique } from '../../shared/nom-botanique/nom-botanique';
 import { Puces } from '../../shared/puces/puces';
 import { Separateur } from '../../shared/separateur/separateur';
-import { SousMenuSemis } from '../shared/sous-menu-semis';
+import { SousMenuSemis } from '../shared/sous-menu-semis/sous-menu-semis';
 import { STATUTS_POLLINISATION } from '../../core/constantes';
 import { parentsDe, resumeStatut } from '../shared/pollinisations';
 import { comparateurFrancais, pluriel } from '../../shared/texte';
