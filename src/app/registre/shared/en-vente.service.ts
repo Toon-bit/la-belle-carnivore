@@ -1,11 +1,11 @@
-/* services/en-vente.service.ts — cultivars de Sarracenia en vente sur les sites français
+/* registre/shared/en-vente.service.ts — cultivars de Sarracenia en vente sur les sites français
    (data/en-vente.json, relevé des pépinières), affichés dans l'onglet Registre → En vente.
    Rapproche aussi chaque cultivar des plantes de ma collection (tag « je l'ai »). */
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { FichierEnVente, Plante } from '../core/modeles';
-import { IndexDesPlantes, indexerPlantes, plantesDuCultivar } from '../shared/possession';
-import { lireJson, uneSeuleFois } from '../shared/chargement';
-import { DonneesService } from '../core/donnees.service';
+import { FichierEnVente, Plante } from '../../core/modeles';
+import { IndexDesPlantes, indexerPlantes, plantesDuCultivar } from '../../shared/possession';
+import { lireJson, uneSeuleFois } from '../../shared/chargement';
+import { DonneesService } from '../../core/donnees.service';
 
 @Injectable({ providedIn: 'root' })
 export class EnVenteService {

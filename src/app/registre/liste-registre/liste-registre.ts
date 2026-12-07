@@ -1,4 +1,4 @@
-/* ecrans/registre/liste-registre.ts — écran « Registre » → « Cultivars ICPS » (#/registre)
+/* registre/liste-registre/liste-registre.ts — écran « Registre » → « Cultivars ICPS » (#/registre)
    Liste des cultivars enregistrés à l'ICPS, avec recherche, puces de genre et la case
    « Seulement ceux que j'ai ». Le rond plein indique un cultivar présent dans la collection. */
 import { Component, computed, inject, signal } from '@angular/core';
@@ -7,7 +7,7 @@ import { Cultivar } from '../../core/modeles';
 import { IcoChevron, IcoLoupe } from '../../shared/icones';
 import { Puces } from '../../shared/puces';
 import { Separateur } from '../../shared/separateur';
-import { SousMenuRegistre } from '../../partage/sous-menu-registre';
+import { SousMenuRegistre } from '../shared/sous-menu-registre';
 import { GENRES_PRINCIPAUX } from '../../core/constantes';
 import { comparateurFrancais, texteSimplifie } from '../../shared/texte';
 import { AffichageService } from '../../core/affichage.service';

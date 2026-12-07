@@ -28,10 +28,10 @@ import { ListeCollection } from './collection/liste-collection/liste-collection'
 import { EditionPollinisation } from './semis/edition-pollinisation/edition-pollinisation';
 import { FichePollinisation } from './semis/fiche-pollinisation/fiche-pollinisation';
 import { ListePollinisations } from './semis/liste-pollinisations/liste-pollinisations';
-import { EnVente } from './ecrans/registre/en-vente';
-import { Especes } from './ecrans/registre/especes';
-import { FicheCultivar } from './ecrans/registre/fiche-cultivar';
-import { ListeRegistre } from './ecrans/registre/liste-registre';
+import { EnVente } from './registre/en-vente/en-vente';
+import { Especes } from './registre/especes/especes';
+import { FicheCultivar } from './registre/fiche-cultivar/fiche-cultivar';
+import { ListeRegistre } from './registre/liste-registre/liste-registre';
 import { Sauvegarde } from './ecrans/sauvegarde/sauvegarde';
 import { EditionSemis } from './semis/edition-semis/edition-semis';
 import { FicheSemis } from './semis/fiche-semis/fiche-semis';

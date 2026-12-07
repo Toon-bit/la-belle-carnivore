@@ -1,4 +1,4 @@
-/* ecrans/registre/en-vente.ts — onglet Registre → « En vente » (#/registre/en-vente)
+/* registre/en-vente/en-vente.ts — onglet Registre → « En vente » (#/registre/en-vente)
    Les cultivars de Sarracenia proposés par les pépinières françaises (data/en-vente.json) :
    recherche, puces par site, tri (par cultivar, par site ou par prix) et disponibilité.
    Tag « moins chère » : l'offre en stock la moins chère de chaque cultivar (tous sites confondus).
@@ -9,11 +9,11 @@ import { OffreVente, Plante } from '../../core/modeles';
 import { IcoLoupe } from '../../shared/icones';
 import { Puces } from '../../shared/puces';
 import { Separateur } from '../../shared/separateur';
-import { SousMenuRegistre } from '../../partage/sous-menu-registre';
+import { SousMenuRegistre } from '../shared/sous-menu-registre';
 import { MOIS } from '../../core/constantes';
 import { comparateurFrancais, texteSimplifie } from '../../shared/texte';
 import { AffichageService } from '../../core/affichage.service';
-import { EnVenteService } from '../../services/en-vente.service';
+import { EnVenteService } from '../shared/en-vente.service';
 import { NavigationService } from '../../core/navigation.service';
 import { Pluriel } from '../../shared/pluriel';
 import { messageDErreur } from '../../shared/chargement';

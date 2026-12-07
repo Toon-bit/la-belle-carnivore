@@ -1,4 +1,4 @@
-/* ecrans/registre/especes.ts — onglet Registre → « Espèces de Sarracenia » (#/registre/especes)
+/* registre/especes/especes.ts — onglet Registre → « Espèces de Sarracenia » (#/registre/especes)
    Les 8 espèces de Sarracenia avec leurs sous-espèces, variétés et formes, d'après
    sarracenia.fr (data/especes.json). Recherche, puces par espèce, et pour chaque
    espèce les plantes de ma collection rattachées à elle (champ « Espèce ou groupe »). */
@@ -9,12 +9,12 @@ import { IcoLoupe } from '../../shared/icones';
 import { NomBotanique } from '../../shared/nom-botanique';
 import { Puces } from '../../shared/puces';
 import { Separateur } from '../../shared/separateur';
-import { SousMenuRegistre } from '../../partage/sous-menu-registre';
+import { SousMenuRegistre } from '../shared/sous-menu-registre';
 import { LigneFiche } from '../../core/modeles';
 import { comparateurFrancais, texteSimplifie } from '../../shared/texte';
 import { AffichageService } from '../../core/affichage.service';
 import { DonneesService } from '../../core/donnees.service';
-import { EspecesService } from '../../services/especes.service';
+import { EspecesService } from '../shared/especes.service';
 import { NavigationService } from '../../core/navigation.service';
 import { messageDErreur } from '../../shared/chargement';
 

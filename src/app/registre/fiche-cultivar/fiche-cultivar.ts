@@ -1,4 +1,4 @@
-/* ecrans/registre/fiche-cultivar.ts — fiche d'un cultivar du registre ICPS (#/registre/N),
+/* registre/fiche-cultivar/fiche-cultivar.ts — fiche d'un cultivar du registre ICPS (#/registre/N),
    avec un lien vers mes plantes de ce cultivar, ou « Ajouter à ma collection ». */
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';

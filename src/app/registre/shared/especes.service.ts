@@ -1,8 +1,8 @@
-/* services/especes.service.ts — espèces, sous-espèces, variétés et formes de Sarracenia
+/* registre/shared/especes.service.ts — espèces, sous-espèces, variétés et formes de Sarracenia
    (data/especes.json, d'après sarracenia.fr), affichées dans l'onglet Registre → Espèces. */
 import { Injectable, signal } from '@angular/core';
-import { FichierEspeces } from '../core/modeles';
-import { lireJson, uneSeuleFois } from '../shared/chargement';
+import { FichierEspeces } from '../../core/modeles';
+import { lireJson, uneSeuleFois } from '../../shared/chargement';
 
 @Injectable({ providedIn: 'root' })
 export class EspecesService {
