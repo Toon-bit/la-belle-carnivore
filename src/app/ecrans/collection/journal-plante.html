@@ -157,7 +157,7 @@
       <button class="bouton" type="submit">Enregistrer l’observation</button>
       <button class="bouton secondaire" type="button" (click)="fermer()">Annuler</button>
       @if (ouvert()) {
-        <button class="bouton" [class.danger]="!confirmeSuppression()" type="button" (click)="supprimer()">{{ confirmeSuppression() ? "Toucher encore pour confirmer la suppression" : "Supprimer cette observation" }}</button>
+        <button class="bouton" [class.danger]="!confirmationSuppression.demandee()" type="button" (click)="supprimer()">{{ confirmationSuppression.demandee() ? "Toucher encore pour confirmer la suppression" : "Supprimer cette observation" }}</button>
       }
     </div>
   </form>

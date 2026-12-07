@@ -72,6 +72,18 @@ export class DonneesService {
     else this.plantes.set(remplacerFiche(this.plantes(), fiche));
     this.sauver(sorte);
   }
+  /** Retire une fiche de sa liste et enregistre ; la fonction rendue la remet à sa place et enregistre (« Annuler »). */
+  retirer<S extends Sorte>(sorte: S, fiche: FichesParSorte[S]): () => void {
+    const liste = this.liste(sorte);
+    const position = liste().indexOf(fiche);
+    liste.set(liste().filter(autre => autre !== fiche));
+    this.sauver(sorte);
+    return () => {
+      const remise = liste().slice(); remise.splice(position, 0, fiche);
+      liste.set(remise);
+      this.sauver(sorte);
+    };
+  }
   // Enregistre seulement les informations de suivi (ex. date du dernier export).
   mettreAJourMeta(changement: Partial<Meta>): void {
     this.meta.update(ancienne => ({ ...ancienne, ...changement }));

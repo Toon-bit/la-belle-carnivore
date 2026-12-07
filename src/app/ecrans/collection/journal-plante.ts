@@ -14,6 +14,7 @@ import { comparateurFrancais, nomComplet } from '../../outils/texte';
 import { DonneesService } from '../../services/donnees.service';
 import { NavigationService } from '../../services/navigation.service';
 import { ToastService } from '../../services/toast.service';
+import { ConfirmationSuppression } from '../../partage/confirmation-suppression';
 
 /** Champs du formulaire (la date est obligatoire) */
 const CHAMPS_OBSERVATION = ['date', 'nb_fleurs', 'couleur_fleurs', 'nb_pieges', 'taille_pieges', 'couleur_pieges', 'nervures', 'opercule', 'notes'] as const;
@@ -54,7 +55,7 @@ export class JournalPlante {
   /** Formulaire ouvert : '' pour une nouvelle observation, l'identifiant pour une modification, null fermé */
   protected readonly ouvert = signal<string | null>(null);
   protected readonly erreurDate = signal(false);
-  protected readonly confirmeSuppression = signal(false);
+  protected readonly confirmationSuppression = new ConfirmationSuppression();
   private valeurs: Partial<Record<ChampObs, string>> = {};
 
   protected valeur(champ: ChampObs): string { return this.valeurs[champ] || ''; }
@@ -63,7 +64,7 @@ export class JournalPlante {
     this.valeurs = {};
     for (const champ of CHAMPS_OBSERVATION) this.valeurs[champ] = observation ? String(observation[champ] ?? '') : '';
     if (!observation) this.valeurs.date = dateDuJour();
-    this.erreurDate.set(false); this.confirmeSuppression.set(false);
+    this.erreurDate.set(false); this.confirmationSuppression.oublier();
     this.ouvert.set(observation ? observation.id : '');
     setTimeout(() => document.getElementById('journal-form')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
   }
@@ -97,19 +98,11 @@ export class JournalPlante {
     const id = this.ouvert();
     const existante = id ? this.donnees.journal().find(observation => observation.id === id) : undefined;
     if (!existante) return;
-    if (!this.confirmeSuppression()) {
-      this.confirmeSuppression.set(true);
-      setTimeout(() => this.confirmeSuppression.set(false), 4000);
-      return;
-    }
-    const position = this.donnees.journal().indexOf(existante);
-    this.donnees.journal.set(this.donnees.journal().filter(observation => observation !== existante));
-    this.donnees.sauver('journal');
+    if (!this.confirmationSuppression.estConfirmee()) return;
+    const remettre = this.donnees.retirer('journal', existante);
     this.fermer();
     this.toast.afficher('Observation supprimée', { label: 'Annuler', executer: () => {
-      const journal = this.donnees.journal().slice(); journal.splice(position, 0, existante);
-      this.donnees.journal.set(journal);
-      this.donnees.sauver('journal');
+      remettre();
       this.toast.afficher('Observation restaurée');
     } });
   }

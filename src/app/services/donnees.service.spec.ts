@@ -46,3 +46,16 @@ describe('DonneesService.charger, colonnes « liste »', () => {
     expect(premiereLigne(versCSVTourbieres(donnees.tourbieres()))).toBe('T001,Bac,,,P002|P001,photos/ph1.jpg');
   });
 });
+
+describe('DonneesService.retirer', () => {
+  it('retirer enlève la fiche et enregistre, puis la fonction rendue la remet à sa place et enregistre', async () => {
+    const donnees = await charger({ [CLE_SEMIS]: [{ id: 'S001', nom: 'a' }, { id: 'S002', nom: 'b' }, { id: 'S003', nom: 'c' }] });
+    const remettre = donnees.retirer('semis', donnees.semis()[1]);
+    const enregistres = (): string[] => JSON.parse(localStorage.getItem(CLE_SEMIS) || '[]').map((semis: { id: string }) => semis.id);
+    expect(donnees.semis().map(semis => semis.id)).toEqual(['S001', 'S003']);
+    expect(enregistres()).toEqual(['S001', 'S003']);
+    remettre();
+    expect(donnees.semis().map(semis => semis.id)).toEqual(['S001', 'S002', 'S003']);
+    expect(enregistres()).toEqual(['S001', 'S002', 'S003']);
+  });
+});

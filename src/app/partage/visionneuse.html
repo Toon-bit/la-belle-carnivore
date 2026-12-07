@@ -3,7 +3,7 @@
   <div class="visionneuse" role="dialog" [attr.aria-label]="ouverture.dates ? 'Photos du semis' : 'Photos de la plante'">
     <div class="v-barre">
       <button type="button" class="v-btn" id="v-fermer" (click)="service.fermer()">Fermer</button><span id="v-pos">{{ position() }}</span>
-      <button type="button" class="v-btn" id="v-suppr" (click)="supprimer()">{{ confirmeSuppression() ? "Confirmer" : "Supprimer" }}</button>
+      <button type="button" class="v-btn" id="v-suppr" (click)="supprimer()">{{ confirmationSuppression.demandee() ? "Confirmer" : "Supprimer" }}</button>
     </div>
     <div class="v-defile" #defile (scroll)="defiler()">
       @for (id of ids(); track $index) {

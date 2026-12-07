@@ -31,7 +31,7 @@
       <div class="actions">
         <button class="bouton" type="submit">Enregistrer</button>
         @if (existante) {
-          <button class="bouton" [class.danger]="!confirmeSuppression()" type="button" id="supprimer" (click)="supprimer()">{{ confirmeSuppression() ? "Toucher encore pour confirmer la suppression" : "Supprimer cette plante" }}</button>
+          <button class="bouton" [class.danger]="!confirmationSuppression.demandee()" type="button" id="supprimer" (click)="supprimer()">{{ confirmationSuppression.demandee() ? "Toucher encore pour confirmer la suppression" : "Supprimer cette plante" }}</button>
         }
       </div>
     </form>

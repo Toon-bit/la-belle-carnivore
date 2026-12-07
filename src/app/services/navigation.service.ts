@@ -47,6 +47,13 @@ export class NavigationService {
     window.addEventListener('beforeunload', evenement => { if (this.formModifie) { evenement.preventDefault(); evenement.returnValue = ''; } });
   }
 
+  /** Bouton « Annuler » d'un formulaire : après une saisie, demande `question` ; puis revient à `cible`. */
+  abandonnerFormulaire(question: string, cible: string): void {
+    if (this.formModifie && !confirm(question)) return;
+    this.formModifie = false;
+    this.retour(cible);
+  }
+
   // Appelée à chaque changement d'écran.
   private arrivee(url: string): void {
     this.noterPile(url);

@@ -15,6 +15,7 @@ import { dateDuJour } from '../../outils/dates';
 import { DonneesService } from '../../services/donnees.service';
 import { NavigationService } from '../../services/navigation.service';
 import { ToastService } from '../../services/toast.service';
+import { ConfirmationSuppression } from '../../partage/confirmation-suppression';
 
 /** Champs texte du formulaire (les dates sont à part) */
 const CHAMPS_SEMIS = ['genre', 'nom', 'code', 'fournisseur', 'canal', 'date_acquisition', 'notes'];
@@ -47,7 +48,7 @@ export class EditionSemis implements OnInit {
   protected readonly dates = signal<{ numero: number; valeur: string }[]>([]);
   private prochaine = 0;
   protected readonly erreurNom = signal(false);
-  protected readonly confirmeSuppression = signal(false);
+  protected readonly confirmationSuppression = new ConfirmationSuppression();
   private valeurs: Record<string, string> = {};
 
   ngOnInit(): void {
@@ -102,9 +103,7 @@ export class EditionSemis implements OnInit {
 
   annuler(): void {
     const existant = this.existant;
-    if (this.navigation.formModifie && !confirm(existant ? 'Abandonner les modifications de ce semis ?' : 'Abandonner ce nouveau semis ?')) return;
-    this.navigation.formModifie = false;
-    this.navigation.retour(existant ? `/semis/${existant.id}` : '/semis');
+    this.navigation.abandonnerFormulaire(existant ? 'Abandonner les modifications de ce semis ?' : 'Abandonner ce nouveau semis ?', existant ? `/semis/${existant.id}` : '/semis');
   }
 
   enregistrer(evenement: Event): void {
@@ -136,19 +135,11 @@ export class EditionSemis implements OnInit {
   supprimer(): void {
     const existant = this.existant;
     if (!existant) return;
-    if (!this.confirmeSuppression()) {
-      this.confirmeSuppression.set(true);
-      setTimeout(() => this.confirmeSuppression.set(false), 4000);
-      return;
-    }
-    const position = this.donnees.semis().indexOf(existant);
-    this.donnees.semis.set(this.donnees.semis().filter(semis => semis !== existant));
+    if (!this.confirmationSuppression.estConfirmee()) return;
+    const remettre = this.donnees.retirer('semis', existant);
     this.navigation.formModifie = false;
-    this.donnees.sauver('semis');
     this.toast.afficher(`${nomComplet(existant)} supprimé`, { label: 'Annuler', executer: () => {
-      const listeSemis = this.donnees.semis().slice(); listeSemis.splice(position, 0, existant);
-      this.donnees.semis.set(listeSemis);
-      this.donnees.sauver('semis');
+      remettre();
       this.toast.afficher('Semis restauré');
       this.navigation.aller(`/semis/${existant.id}`);
     } });
