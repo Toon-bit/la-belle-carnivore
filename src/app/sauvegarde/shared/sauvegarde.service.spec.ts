@@ -1,11 +1,13 @@
 /* Tests de l'import d'une sauvegarde (zip de CSV) : les colonnes « liste » écrites « a|b »
    (photos avec leur date, dates de semis, plantes d'une tourbière) deviennent les listes
-   de la fiche, et ressortent à l'identique dans l'export. Les images sont simulées. */
+   de la fiche, et ressortent à l'identique dans l'export. Un fichier fait par « Exporter »
+   se réimporte à l'identique. Les images sont simulées. */
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CLE_AVANT_IMPORT, CLE_JOURNAL, CLE_JOURNAL_AVANT_IMPORT, CLE_PLANTES, CLE_POLLINISATIONS, CLE_POLLINISATIONS_AVANT_IMPORT, CLE_SEMIS, CLE_SEMIS_AVANT_IMPORT, CLE_TOURBIERES, CLE_TOURBIERES_AVANT_IMPORT } from '../../core/constantes';
+import { CLE_AVANT_IMPORT, CLE_JOURNAL, CLE_JOURNAL_AVANT_IMPORT, CLE_PLANTES, CLE_POLLINISATIONS, CLE_POLLINISATIONS_AVANT_IMPORT, CLE_SEMIS, CLE_SEMIS_AVANT_IMPORT, CLE_TOURBIERES, CLE_TOURBIERES_AVANT_IMPORT, SORTES, SORTES_AVEC_PHOTOS } from '../../core/constantes';
+import { FicheBase, FichesParSorte, Sorte } from '../../core/modeles';
 import { versCSV, versCSVSemis, versCSVTourbieres } from './csv';
 import { datesDe, photosDe, plantesDe } from '../../shared/fiches';
 import { creerZip } from './zip';
@@ -136,5 +138,90 @@ describe('Import « Remplacer », copie d’avant import et retour en arrière',
     expect([donnees.plantes(), donnees.semis(), donnees.tourbieres(), donnees.journal(), donnees.pollinisations()]).toEqual(Object.values(AVANT));
     for (const [cle, liste] of Object.entries(AVANT)) expect(lire(cle)).toEqual(liste);
     expect(sauvegarde.aCopieAvantImport()).toBe(false);
+  });
+});
+
+/* ---------- Aller-retour : ce qu'« Exporter » produit, « Importer » le relit à l'identique ---------- */
+const TEXTE_PIEGE = 'Texte, avec "guillemets"; point-virgule\net retour à la ligne, accents éàç 🌱';
+const DONNEES_COMPLETES: { [S in Sorte]: FichesParSorte[S][] } = {
+  plantes: [
+    { id: 'P001', nom: "capensis 'Bainskloof'", genre: 'Drosera', categorie: 'carnivore', groupe: 'capensis', type: 'tempéré', forme: 'plante',
+      icps_statut: 'cultivar', icps_nom: 'Bainskloof', icps_obtenteur: 'Obtenteur', icps_annee: '2001', icps_remarque: TEXTE_PIEGE,
+      fournisseur: 'Pépinière', canal: 'salon', date_acquisition: '2025-04', prix_eur: '12.5', emplacement: 'serre', rusticite_c: '-5',
+      origine_geo: 'Afrique du Sud', temperature: '5-30', exposition: 'soleil', arrosage: 'plateau', substrat: 'tourbe',
+      url: 'https://exemple.fr/fiche?a=1&b=2', titre_fiche: 'Titre', notes: TEXTE_PIEGE, infos_completees: 'oui', a_verifier: 'non',
+      photos: ['phA', 'phB'], datesPhotos: { phB: '2026-05-02' } },
+    { id: 'P002', nom: 'flava', genre: 'Sarracenia' },
+  ],
+  semis: [{ id: 'S001', nom: 'capensis', genre: 'Drosera', code: 'C1', dates: ['2026-03-01', '2026-05-01'], notes: TEXTE_PIEGE,
+    id_plante: 'P001', id_pollinisation: 'X001', photos: ['phC'], datesPhotos: { phC: '2026-05-20' } }],
+  tourbieres: [{ id: 'T001', nom: 'Bac', emplacement: 'jardin', notes: TEXTE_PIEGE, plantes: ['P001', 'P002'], photos: ['phD'], datesPhotos: { phD: '2026-04-01' } }],
+  journal: [{ id: 'O001', plante: 'P001', nom: 'Drosera capensis', date: '2026-06-01', nb_fleurs: '3', couleur_fleurs: 'rose', nb_pieges: '12',
+    taille_pieges: '4', couleur_pieges: 'rouge', nervures: 'oui', opercule: 'non', notes: TEXTE_PIEGE }],
+  pollinisations: [{ id: 'X001', statut: 'graines récoltées', date: '2026-04-10', mere: 'P001', mere_nom: 'Drosera capensis',
+    pere: 'P002', pere_nom: 'Sarracenia flava', date_recolte: '2026-06-01', notes: TEXTE_PIEGE }],
+};
+
+/** Remplit le téléphone simulé avec DONNEES_COMPLETES et ses 4 photos, et capture le fichier proposé au partage */
+function preparerTelephone(): { donnees: DonneesService; sauvegarde: SauvegardeService; photosStockees: Map<string, Blob>; fichierExporte: () => File } {
+  TestBed.configureTestingModule({ providers: [provideRouter([{ path: '**', component: EcranSuivant }])] });
+  const photosStockees = new Map(['phA', 'phB', 'phC', 'phD'].map(id => [id, new Blob([`image ${id}`])]));
+  const photos = TestBed.inject(PhotosService);
+  vi.spyOn(photos, 'lire').mockImplementation(async id => photosStockees.get(id));
+  vi.spyOn(photos, 'enregistrer').mockImplementation(async (id, image) => { photosStockees.set(id, image); });
+  let exporte: File | null = null;
+  vi.stubGlobal('navigator', { canShare: () => true, share: async (partage: { files: File[] }) => { exporte = partage.files[0]; } });
+  const donnees = TestBed.inject(DonneesService);
+  for (const sorte of SORTES) donnees.liste(sorte).set(structuredClone(DONNEES_COMPLETES[sorte]));
+  const fichierExporte = (): File => { if (!exporte) throw new Error('rien n’a été exporté'); return exporte; };
+  return { donnees, sauvegarde: TestBed.inject(SauvegardeService), photosStockees, fichierExporte };
+}
+const contenuDesDonnees = (donnees: DonneesService): unknown => Object.fromEntries(SORTES.map(sorte => [sorte, donnees.liste(sorte)()]));
+const sansPhotos = (fiche: FicheBase): FicheBase => { const { photos, datesPhotos, ...reste } = fiche; return reste; };
+
+describe('Export puis import d’une sauvegarde', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('« Remplacer » sur le même téléphone redonne exactement les 5 sortes de données', async () => {
+    const { donnees, sauvegarde, fichierExporte } = preparerTelephone();
+    await sauvegarde.exporter();
+    await sauvegarde.appliquer(await sauvegarde.lireFichier(fichierExporte()), true);
+    expect(contenuDesDonnees(donnees)).toEqual(DONNEES_COMPLETES);
+  });
+
+  it('« Remplacer » sur un téléphone vide redonne les fiches, et les photos avec leur contenu et leur date', async () => {
+    const { donnees, sauvegarde, photosStockees, fichierExporte } = preparerTelephone();
+    await sauvegarde.exporter();
+    photosStockees.clear();
+    for (const sorte of SORTES) donnees.liste(sorte).set([]);
+    await sauvegarde.appliquer(await sauvegarde.lireFichier(fichierExporte()), true);
+    for (const sorte of SORTES_AVEC_PHOTOS) expect(donnees.liste(sorte)().map(sansPhotos)).toEqual(DONNEES_COMPLETES[sorte].map(sansPhotos));
+    expect(donnees.journal()).toEqual(DONNEES_COMPLETES.journal);
+    expect(donnees.pollinisations()).toEqual(DONNEES_COMPLETES.pollinisations);
+    const plante = donnees.plantes()[0];
+    const contenus = await Promise.all(photosDe(plante).map(id => photosStockees.get(id)?.text()));
+    expect(contenus).toEqual(['image phA', 'image phB']);
+    expect(Object.values(plante.datesPhotos ?? {})).toEqual(['2026-05-02']);
+    expect(Object.values(donnees.semis()[0].datesPhotos ?? {})).toEqual(['2026-05-20']);
+    expect(Object.values(donnees.tourbieres()[0].datesPhotos ?? {})).toEqual(['2026-04-01']);
+  });
+
+  it('« Ajouter à mes données » sur le même téléphone ne crée aucun doublon', async () => {
+    const { donnees, sauvegarde, fichierExporte } = preparerTelephone();
+    await sauvegarde.exporter();
+    await sauvegarde.appliquer(await sauvegarde.lireFichier(fichierExporte()), false);
+    expect(contenuDesDonnees(donnees)).toEqual(DONNEES_COMPLETES);
+  });
+
+  it('une collection seule sans photo, exportée en simple CSV, se réimporte à l’identique', async () => {
+    const { donnees, sauvegarde, fichierExporte } = preparerTelephone();
+    for (const sorte of SORTES) donnees.liste(sorte).set([]);
+    const plantes = [{ id: 'P001', nom: 'flava', genre: 'Sarracenia', notes: TEXTE_PIEGE }];
+    donnees.plantes.set(structuredClone(plantes));
+    await sauvegarde.exporter();
+    expect(fichierExporte().name.endsWith('.csv')).toBe(true);
+    donnees.plantes.set([]);
+    await sauvegarde.appliquer(await sauvegarde.lireFichier(fichierExporte()), true);
+    expect(donnees.plantes()).toEqual(plantes);
   });
 });
