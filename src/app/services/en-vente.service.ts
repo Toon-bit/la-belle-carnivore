@@ -4,6 +4,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { FichierEnVente, Plante } from '../modeles';
 import { cleSimplifiee } from '../outils/texte';
+import { lireJson, uneSeuleFois } from './chargement';
 import { DonneesService } from './donnees.service';
 
 // Partie entre apostrophes d'un nom (de la première à la dernière, pour garder « Brook's Hybrid »).
@@ -29,21 +30,13 @@ export class EnVenteService {
   private readonly donnees = inject(DonneesService);
   /** Le fichier une fois chargé (null avant) */
   readonly donneesVente = signal<FichierEnVente | null>(null);
-  private chargement: Promise<FichierEnVente> | null = null;
 
   // Charge le fichier seulement quand on en a besoin (une seule fois).
-  charger(): Promise<FichierEnVente> {
-    if (!this.chargement) {
-      this.chargement = fetch('data/en-vente.json').then(async reponse => {
-        if (!reponse.ok) throw new Error(`fichier introuvable (${reponse.status})`);
-        const fichier: FichierEnVente = await reponse.json();
-        this.donneesVente.set(fichier);
-        return fichier;
-      });
-      this.chargement.catch(() => { this.chargement = null; });
-    }
-    return this.chargement;
-  }
+  readonly charger = uneSeuleFois(async (): Promise<FichierEnVente> => {
+    const fichier = await lireJson<FichierEnVente>('data/en-vente.json');
+    this.donneesVente.set(fichier);
+    return fichier;
+  });
 
   /* Mes plantes rangées par nom de cultivar simplifié (sans genre, accents, majuscules ni ponctuation).
      Une plante compte par son nom ICPS s'il est rempli, sinon par le nom entre apostrophes

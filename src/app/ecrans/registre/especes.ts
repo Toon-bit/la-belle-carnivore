@@ -16,6 +16,7 @@ import { AffichageService } from '../../services/affichage.service';
 import { DonneesService } from '../../services/donnees.service';
 import { EspecesService } from '../../services/especes.service';
 import { NavigationService } from '../../services/navigation.service';
+import { messageDErreur } from '../../services/chargement';
 
 @Component({
   selector: 'lbc-especes',
@@ -37,7 +38,7 @@ export class Especes {
     const dejaLa = !!this.especes.donnees();
     this.especes.charger()
       .then(() => { if (!dejaLa) this.navigation.restaurerDefilement(); })
-      .catch(erreur => this.erreur.set(erreur instanceof Error && erreur.message || 'erreur inconnue'));
+      .catch(erreur => this.erreur.set(messageDErreur(erreur)));
   }
 
   protected readonly source = computed(() => this.especes.donnees()?.source || '');

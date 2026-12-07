@@ -3,6 +3,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Cultivar, CultivarBrut, Plante } from '../modeles';
 import { cleSimplifiee, texteSimplifie } from '../outils/texte';
+import { lireJson, uneSeuleFois } from './chargement';
 import { DonneesService } from './donnees.service';
 
 @Injectable({ providedIn: 'root' })
@@ -10,29 +11,19 @@ export class RegistreService {
   private readonly donnees = inject(DonneesService);
   /** Le registre une fois chargé (null avant) */
   readonly registre = signal<Cultivar[] | null>(null);
-  private chargement: Promise<Cultivar[]> | null = null;
 
   // Charge le registre ICPS seulement quand on en a besoin (une seule fois).
-  charger(): Promise<Cultivar[]> {
-    if (!this.chargement) {
-      this.chargement = (async () => {
-        const reponse = await fetch('data/registre.json');
-        if (!reponse.ok) throw new Error(`fichier introuvable (${reponse.status})`);
-        const bruts: CultivarBrut[] = await reponse.json();
-        const registre = bruts.map((brut, rang): Cultivar => Object.assign(brut, {
-          position: rang,
-          anneeEnNombre: parseInt(brut.annee || '', 10) || null,
-          cle: cleSimplifiee(brut.genre + brut.cultivar),
-          recherche: texteSimplifie([brut.genre, brut.cultivar, brut.commentaire, brut.auteur].join(' ')),
-        }));
-        this.registre.set(registre);
-        return registre;
-      })();
-      // En cas d'échec, on pourra réessayer plus tard
-      this.chargement.catch(() => { this.chargement = null; });
-    }
-    return this.chargement;
-  }
+  readonly charger = uneSeuleFois(async (): Promise<Cultivar[]> => {
+    const bruts = await lireJson<CultivarBrut[]>('data/registre.json');
+    const registre = bruts.map((brut, rang): Cultivar => Object.assign(brut, {
+      position: rang,
+      anneeEnNombre: parseInt(brut.annee || '', 10) || null,
+      cle: cleSimplifiee(brut.genre + brut.cultivar),
+      recherche: texteSimplifie([brut.genre, brut.cultivar, brut.commentaire, brut.auteur].join(' ')),
+    }));
+    this.registre.set(registre);
+    return registre;
+  });
 
   /* Possession : une plante possède un cultivar si son nom ICPS correspond
      (sans accents, majuscules ni ponctuation). Recalculé quand la collection change. */
