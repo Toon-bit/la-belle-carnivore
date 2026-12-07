@@ -39,6 +39,7 @@ export class SauvegardeService {
     const plantes = donnees.plantes(), semis = donnees.semis(), tourbieres = donnees.tourbieres(), journal = donnees.journal(), pollinisations = donnees.pollinisations();
     const ids = SORTES_AVEC_PHOTOS.flatMap(sorte => donnees.liste(sorte)()).flatMap(photosDe);
     let nom = `la-belle-carnivore-${dateDuJour()}.csv`, contenu: string | Blob = versCSV(plantes), type = 'text/csv';
+    let photosIllisibles = 0;
     if (ids.length || semis.length || tourbieres.length || journal.length || pollinisations.length) {
       if (ids.length) this.toast.afficher('Préparation de l’export avec les photos…');
       const encodeur = new TextEncoder();
@@ -50,6 +51,7 @@ export class SauvegardeService {
       for (const id of ids) {
         const photo = await this.photos.lire(id).catch(() => null);
         if (photo) fichiers.push({ nom: `photos/${id}.jpg`, donnees: new Uint8Array(await photo.arrayBuffer()) });
+        else photosIllisibles++;
       }
       nom = `la-belle-carnivore-${dateDuJour()}.zip`; contenu = creerZip(fichiers); type = 'application/zip';
     }
@@ -71,7 +73,7 @@ export class SauvegardeService {
       setTimeout(() => URL.revokeObjectURL(url), 5000);
     }
     donnees.mettreAJourMeta({ export: Date.now() });
-    this.toast.afficher('Export prêt');
+    this.toast.afficher(photosIllisibles ? `Export prêt, mais il manque ${pluriel(photosIllisibles, 'photo illisible', 'photos illisibles')}` : 'Export prêt');
   }
 
   /* ---------- Import ---------- */
