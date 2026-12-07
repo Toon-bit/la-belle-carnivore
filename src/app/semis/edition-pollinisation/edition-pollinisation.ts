@@ -1,4 +1,4 @@
-/* ecrans/pollinisations/edition-pollinisation.ts — formulaire « Nouvelle pollinisation » / « Modifier »
+/* semis/edition-pollinisation/edition-pollinisation.ts — formulaire « Nouvelle pollinisation » / « Modifier »
    (#/semis/pollinisations/nouvelle, #/semis/pollinisations/ID/modifier) : mère et père choisis
    dans la collection, statut, date, date de récolte des graines, notes. */
 import { Component, OnInit, inject, input, signal } from '@angular/core';
@@ -6,7 +6,7 @@ import { Plante, Pollinisation, StatutPollinisation } from '../../core/modeles';
 import { Entete } from '../../shared/entete';
 import { STATUTS_POLLINISATION } from '../../core/constantes';
 import { nouvelId } from '../../shared/fiches';
-import { nomCroisement } from '../../outils/pollinisations';
+import { nomCroisement } from '../shared/pollinisations';
 import { comparateurFrancais, nomComplet } from '../../shared/texte';
 import { dateDuJour } from '../../shared/dates';
 import { DonneesService } from '../../core/donnees.service';

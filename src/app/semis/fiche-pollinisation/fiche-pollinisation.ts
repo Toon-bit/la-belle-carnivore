@@ -1,4 +1,4 @@
-/* ecrans/pollinisations/fiche-pollinisation.ts — fiche d'une pollinisation (#/semis/pollinisations/ID)
+/* semis/fiche-pollinisation/fiche-pollinisation.ts — fiche d'une pollinisation (#/semis/pollinisations/ID)
    La mère et le père (liens vers leurs fiches), les dates, les notes, un bouton pour
    passer à l'étape suivante, et les semis faits avec les graines de ce croisement
    (bouton « Semer ces graines » : nouveau semis relié à la pollinisation). */
@@ -10,7 +10,7 @@ import { NomBotanique } from '../../shared/nom-botanique';
 import { Separateur } from '../../shared/separateur';
 import { dateCourte, dateDuJour } from '../../shared/dates';
 import { datesDe, remplacerFiche } from '../../shared/fiches';
-import { parentDe, parentsDe, statutSuivant } from '../../outils/pollinisations';
+import { parentDe, parentsDe, statutSuivant } from '../shared/pollinisations';
 import { DonneesService } from '../../core/donnees.service';
 import { ToastService } from '../../core/toast.service';
 

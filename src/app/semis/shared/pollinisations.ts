@@ -1,8 +1,8 @@
-/* outils/pollinisations.ts — petites fonctions sur les pollinisations (croisements) :
+/* semis/shared/pollinisations.ts — petites fonctions sur les pollinisations (croisements) :
    retrouver la mère et le père dans la collection, nommer le croisement. */
-import { Plante, Pollinisation, StatutPollinisation } from '../core/modeles';
-import { dateCourte } from '../shared/dates';
-import { nomComplet } from '../shared/texte';
+import { Plante, Pollinisation, StatutPollinisation } from '../../core/modeles';
+import { dateCourte } from '../../shared/dates';
+import { nomComplet } from '../../shared/texte';
 
 /** Un parent d'un croisement, prêt à afficher */
 export interface Parent {

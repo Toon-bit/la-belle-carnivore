@@ -1,4 +1,4 @@
-/* ecrans/semis/fiche-semis.ts — fiche d'un semis (#/semis/ID)
+/* semis/fiche-semis/fiche-semis.ts — fiche d'un semis (#/semis/ID)
    Dates de semis (avec ajout d'une date), photos datées, origine des graines
    (dont la pollinisation d'où elles viennent, avec un lien vers sa fiche). */
 import { Component, computed, inject, input } from '@angular/core';
@@ -12,7 +12,7 @@ import { NomBotanique } from '../../shared/nom-botanique';
 import { Separateur } from '../../shared/separateur';
 import { dateCourte, dateDuJour } from '../../shared/dates';
 import { datesDe, remplacerFiche } from '../../shared/fiches';
-import { parentsDe, resumeStatut } from '../../outils/pollinisations';
+import { parentsDe, resumeStatut } from '../shared/pollinisations';
 import { formatValeur, lienDe } from '../../shared/texte';
 import { DonneesService } from '../../core/donnees.service';
 import { ToastService } from '../../core/toast.service';

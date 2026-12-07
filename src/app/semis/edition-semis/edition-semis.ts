@@ -1,4 +1,4 @@
-/* ecrans/semis/edition-semis.ts — formulaire « Nouveau semis » / « Modifier »
+/* semis/edition-semis/edition-semis.ts — formulaire « Nouveau semis » / « Modifier »
    (#/semis/nouveau, #/semis/ID/modifier) : genre, nom, code, plusieurs dates,
    fournisseur, canal et date d'achat, notes. Enregistrer ramène à la liste.
    Depuis une pollinisation (#/semis/nouveau/X003, bouton « Semer ces graines ») : le genre
@@ -9,7 +9,7 @@ import { Entete } from '../../shared/entete';
 import { IcoCroix } from '../../shared/icones';
 import { GENRES_PRINCIPAUX } from '../../core/constantes';
 import { datesDe, nouvelId, remplacerFiche } from '../../shared/fiches';
-import { nomCroisement, parentDe } from '../../outils/pollinisations';
+import { nomCroisement, parentDe } from '../shared/pollinisations';
 import { comparateurFrancais, nomComplet } from '../../shared/texte';
 import { dateDuJour } from '../../shared/dates';
 import { DonneesService } from '../../core/donnees.service';

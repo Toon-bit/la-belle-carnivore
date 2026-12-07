@@ -1,4 +1,4 @@
-/* ecrans/pollinisations/liste-pollinisations.ts — Semis → « Pollinisation » (#/semis/pollinisations)
+/* semis/liste-pollinisations/liste-pollinisations.ts — Semis → « Pollinisation » (#/semis/pollinisations)
    Les croisements prévus et réalisés, la date la plus récente en premier, avec des puces
    par statut (prévue, réalisée, graines récoltées, échouée). */
 import { Component, computed, inject, signal } from '@angular/core';
@@ -7,9 +7,9 @@ import { IcoChevron, IcoPlus } from '../../shared/icones';
 import { NomBotanique } from '../../shared/nom-botanique';
 import { Puces } from '../../shared/puces';
 import { Separateur } from '../../shared/separateur';
-import { SousMenuSemis } from '../../partage/sous-menu-semis';
+import { SousMenuSemis } from '../shared/sous-menu-semis';
 import { STATUTS_POLLINISATION } from '../../core/constantes';
-import { parentsDe, resumeStatut } from '../../outils/pollinisations';
+import { parentsDe, resumeStatut } from '../shared/pollinisations';
 import { comparateurFrancais, pluriel } from '../../shared/texte';
 import { AffichageService } from '../../core/affichage.service';
 import { DonneesService } from '../../core/donnees.service';
