@@ -21,25 +21,25 @@ import { DonneesService } from '../../services/donnees.service';
 })
 export class ListeSemis {
   protected readonly donnees = inject(DonneesService);
-  private readonly ui = inject(AffichageService).preferences;
+  private readonly preferences = inject(AffichageService).preferences;
   /** Recherche (gardée quand on change d'écran) */
-  protected readonly q = signal(this.ui.rechercheSemis);
+  protected readonly recherche = signal(this.preferences.rechercheSemis);
 
   protected readonly lignes = computed(() => {
-    const q = texteSimplifie(this.q()).trim();
+    const rechercheSimplifiee = texteSimplifie(this.recherche()).trim();
     return this.donnees.semis()
-      .filter(s => !q || texteSimplifie([nomComplet(s), s.code, s.fournisseur, s.notes].join(' ')).includes(q))
-      .sort((a, b) => derniereDate(b).localeCompare(derniereDate(a)) || comparateurFrancais.compare(nomComplet(a), nomComplet(b)))
-      .map(s => {
-        const d = datesDe(s), ph = photosDe(s);
+      .filter(semis => !rechercheSimplifiee || texteSimplifie([nomComplet(semis), semis.code, semis.fournisseur, semis.notes].join(' ')).includes(rechercheSimplifiee))
+      .sort((semisA, semisB) => derniereDate(semisB).localeCompare(derniereDate(semisA)) || comparateurFrancais.compare(nomComplet(semisA), nomComplet(semisB)))
+      .map(semis => {
+        const dates = datesDe(semis), photos = photosDe(semis);
         return {
-          s,
+          semis,
           // la miniature est la photo la plus récente
-          photo: ph.length ? ph[ph.length - 1] : undefined,
-          quand: d.length > 1 ? `${d.length} semis · dernier le ${dateCourte(d[d.length - 1])}` : d.length ? `semé le ${dateCourte(d[0])}` : 'pas encore semé',
+          photo: photos.length ? photos[photos.length - 1] : undefined,
+          quand: dates.length > 1 ? `${dates.length} semis · dernier le ${dateCourte(dates[dates.length - 1])}` : dates.length ? `semé le ${dateCourte(dates[0])}` : 'pas encore semé',
         };
       });
   });
 
-  chercher(e: Event): void { const v = (e.target as HTMLInputElement).value; this.q.set(v); this.ui.rechercheSemis = v; }
+  chercher(evenement: Event): void { const texte = (evenement.target as HTMLInputElement).value; this.recherche.set(texte); this.preferences.rechercheSemis = texte; }
 }

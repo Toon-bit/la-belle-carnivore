@@ -5,19 +5,19 @@
     <div lbc-entete [titre]="existante ? 'Modifier' : 'Nouvelle pollinisation'" [annuler]="true" enregistrer="form-pollin" (annule)="annuler()"></div>
     <form class="edition" id="form-pollin" novalidate (input)="saisie($event)" (change)="saisie($event)" (submit)="enregistrer($event)">
       <fieldset><legend>Croisement</legend>
-        @for (c of [{ colonne: 'mere', label: 'Mère', aide: 'La plante qui portera les graines' }, { colonne: 'pere', label: 'Père', aide: 'La plante qui donne le pollen' }]; track c.colonne) {
-        <label class="f" [attr.for]="'po-' + c.colonne"><span>{{ c.label }} <b>*</b></span>
-          <select [id]="'po-' + c.colonne" [name]="c.colonne" required>
-            <option value="" [selected]="!valeur(c.colonne)">Choisir dans la collection…</option>
-            @for (a of absents; track a.id) {<option [value]="a.id" [selected]="valeur(c.colonne) === a.id">{{ a.nom }} (plus dans la collection)</option>}
-            @for (g of groupes; track g.genre) {<optgroup [label]="g.genre">@for (p of g.plantes; track p.id) {<option [value]="p.id" [selected]="valeur(c.colonne) === p.id">{{ p.nom }}</option>}</optgroup>}
+        @for (parent of [{ colonne: 'mere', label: 'Mère', aide: 'La plante qui portera les graines' }, { colonne: 'pere', label: 'Père', aide: 'La plante qui donne le pollen' }]; track parent.colonne) {
+        <label class="f" [attr.for]="'po-' + parent.colonne"><span>{{ parent.label }} <b>*</b></span>
+          <select [id]="'po-' + parent.colonne" [name]="parent.colonne" required>
+            <option value="" [selected]="!valeur(parent.colonne)">Choisir dans la collection…</option>
+            @for (absent of absents; track absent.id) {<option [value]="absent.id" [selected]="valeur(parent.colonne) === absent.id">{{ absent.nom }} (plus dans la collection)</option>}
+            @for (groupe of groupes; track groupe.genre) {<optgroup [label]="groupe.genre">@for (plante of groupe.plantes; track plante.id) {<option [value]="plante.id" [selected]="valeur(parent.colonne) === plante.id">{{ plante.nom }}</option>}</optgroup>}
           </select>
-          <div class="aide">{{ c.aide }}</div><div class="erreur" [class.cache]="!erreurs()[c.colonne]">Choisissez {{ c.colonne === 'mere' ? 'la mère' : 'le père' }}.</div></label>
+          <div class="aide">{{ parent.aide }}</div><div class="erreur" [class.cache]="!erreurs()[parent.colonne]">Choisissez {{ parent.colonne === 'mere' ? 'la mère' : 'le père' }}.</div></label>
         }
       </fieldset>
       <fieldset><legend>Suivi</legend>
         <label class="f" for="po-statut"><span>Statut</span><select id="po-statut" name="statut">
-          @for (s of statuts; track s) {<option [value]="s" [selected]="statut() === s">{{ s }}</option>}</select></label>
+          @for (statutPossible of statuts; track statutPossible) {<option [value]="statutPossible" [selected]="statut() === statutPossible">{{ statutPossible }}</option>}</select></label>
         <label class="f" for="po-date"><span>{{ statut() === 'prévue' ? 'Date prévue' : 'Date de pollinisation' }}</span><input id="po-date" name="date" type="date" [value]="valeur('date')"></label>
         @if (statut() === 'graines récoltées') {<label class="f" for="po-date_recolte"><span>Récolte des graines</span><input id="po-date_recolte" name="date_recolte" type="date" [value]="valeur('date_recolte')"></label>}
         <label class="f" for="po-notes"><span>Notes</span><textarea id="po-notes" name="notes" rows="3" [value]="valeur('notes')"></textarea>
