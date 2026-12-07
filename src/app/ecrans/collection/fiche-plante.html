@@ -16,7 +16,7 @@
     @switch (onglet()) {
     @case ('journal') {<section lbc-journal [plante]="fiche.plante"></section>}
     @case ('culture') {
-    @if (fiche.lignesCulture.length) {<section class="encart culture"><h2>Culture@if (fiche.conseil; as conseil) { <span class="petit">des {{ conseil.genre }}</span>}</h2>
+    @if (fiche.lignesCulture.length) {<section class="encart culture"><h2>Culture@if (fiche.conseil; as conseil) {&ngsp;<span class="petit">des {{ conseil.genre }}</span>}</h2>
       <dl class="champs">@for (ligne of fiche.lignesCulture; track ligne.label) {<div lbc-champ [ligne]="ligne"></div>}</dl>
       @if (fiche.ligneGenre) {<p class="petit">Conseils généraux pour le genre : <a [href]="fiche.conseil?.source" target="_blank" rel="noopener">Les Dents de la Terre</a>. Une valeur saisie sur cette fiche les remplace.</p>}</section>}
     @else {<p class="vide">Pas d’indication de culture pour cette plante. Touchez Modifier pour en saisir.</p>}

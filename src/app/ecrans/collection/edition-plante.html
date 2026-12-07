@@ -15,7 +15,7 @@
 }
 
 <!-- Un champ du formulaire : liste déroulante, zone de texte ou champ de saisie -->
-<ng-template #champ let-champFormulaire><label class="f" [for]="champFormulaire.id" [class.cache]="champFormulaire.siGenre && genre() !== champFormulaire.siGenre"><span>{{ champFormulaire.label }}@if (champFormulaire.requis) { <b>*</b>}</span>@switch (champFormulaire.type) {
+<ng-template #champ let-champFormulaire><label class="f" [for]="champFormulaire.id" [class.cache]="champFormulaire.siGenre && genre() !== champFormulaire.siGenre"><span>{{ champFormulaire.label }}@if (champFormulaire.requis) {&ngsp;<b>*</b>}</span>@switch (champFormulaire.type) {
   @case ('select') {<select [id]="champFormulaire.id" [name]="champFormulaire.colonne"><option value="">—</option>@for (option of champFormulaire.options; track option) {<option [selected]="option === champFormulaire.valeur">{{ option }}</option>}
         @if (champFormulaire.autre) {<option selected>{{ champFormulaire.autre }}</option>}</select>}
   @case ('genre') {<select [id]="champFormulaire.id" name="genre_choix"><option value="">—</option>@for (option of champFormulaire.options; track option) {<option [selected]="option === genreChoix()">{{ option }}</option>}

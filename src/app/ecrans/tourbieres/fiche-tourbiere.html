@@ -11,7 +11,7 @@
       <input id="t-photo" type="file" accept="image/*" multiple class="cache-visuel" (change)="choisir($event)">
     </div>
     <div id="suivi">@if (indisponible()) {<p class="petit">Les photos ne sont pas disponibles sur cet appareil.</p>}@else if (suivi(); as photos) {@if (photos.length) {<div class="grille-suivi">@for (photo of photos; track photo.url) {<button class="vignette suivi" type="button" [attr.aria-label]="'Voir la photo' + (photo.date ? ' du ' + photo.date : '')" (click)="ouvrir(photo.rang)"><img [src]="photo.url" alt="">@if (photo.date) {<span class="badge-principale">{{ photo.date }}</span>}</button>}</div>}@else{<p class="vide">Prenez une première photo : les suivantes s’afficheront ici, datées, pour voir la tourbière évoluer.</p>}}</div>
-    <section class="section plantes-tourbiere"><h2>Plantes@if (plantes().length) { <span class="petit">{{ plantes().length }}</span>}</h2>
+    <section class="section plantes-tourbiere"><h2>Plantes@if (plantes().length) {&ngsp;<span class="petit">{{ plantes().length }}</span>}</h2>
       @if (plantes().length) {<ul class="liste">@for (plante of plantes(); track plante.id) {<li><a class="ligne" [routerLink]="['/plante', plante.id]">
         <span lbc-mini [photo]="plante.photo"><svg lbc-feuille></svg></span>
         <div class="corps"><div class="nom"><lbc-nom [genre]="plante.genre" [nom]="plante.nom" /></div>@if (plante.sous) {<div class="sous">{{ plante.sous }}</div>}</div><svg lbc-chevron></svg></a></li>}</ul>}

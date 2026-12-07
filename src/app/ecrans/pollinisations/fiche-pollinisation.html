@@ -2,14 +2,14 @@
 @if (vue(); as fiche) {
     <div lbc-entete [modifier]="'/semis/pollinisations/' + fiche.pollinisation.id + '/modifier'" retourDefaut="/semis/pollinisations"></div>
     <div class="fiche-tete">
-      <h1><lbc-nom [genre]="fiche.mere.genre" [nom]="fiche.mere.nom" /> <span class="croix">×</span> <lbc-nom [genre]="fiche.pereTitre" [nom]="fiche.pere.nom" /></h1>
+      <h1><lbc-nom [genre]="fiche.mere.genre" [nom]="fiche.mere.nom" />&ngsp;<span class="croix">×</span>&ngsp;<lbc-nom [genre]="fiche.pereTitre" [nom]="fiche.pere.nom" /></h1>
       <p class="capitales">{{ fiche.statut }}</p>
     </div>
     <div lbc-separateur></div>
     <section class="section"><h2>Croisement</h2>
       <dl class="champs">
-        <div class="champ"><dt>Mère <span class="sexe">♀</span></dt><dd>@if (fiche.mere.plante; as plante) {<a [routerLink]="['/plante', plante.id]"><lbc-nom [genre]="fiche.mere.genre" [nom]="fiche.mere.nom" /></a>}@else{<lbc-nom [nom]="fiche.mere.nom" /> <span class="petit">(plus dans la collection)</span>}</dd></div>
-        <div class="champ"><dt>Père <span class="sexe">♂</span></dt><dd>@if (fiche.pere.plante; as plante) {<a [routerLink]="['/plante', plante.id]"><lbc-nom [genre]="fiche.pere.genre" [nom]="fiche.pere.nom" /></a>}@else{<lbc-nom [nom]="fiche.pere.nom" /> <span class="petit">(plus dans la collection)</span>}</dd></div>
+        <div class="champ"><dt>Mère <span class="sexe">♀</span></dt><dd>@if (fiche.mere.plante; as plante) {<a [routerLink]="['/plante', plante.id]"><lbc-nom [genre]="fiche.mere.genre" [nom]="fiche.mere.nom" /></a>}@else{<lbc-nom [nom]="fiche.mere.nom" />&ngsp;<span class="petit">(plus dans la collection)</span>}</dd></div>
+        <div class="champ"><dt>Père <span class="sexe">♂</span></dt><dd>@if (fiche.pere.plante; as plante) {<a [routerLink]="['/plante', plante.id]"><lbc-nom [genre]="fiche.pere.genre" [nom]="fiche.pere.nom" /></a>}@else{<lbc-nom [nom]="fiche.pere.nom" />&ngsp;<span class="petit">(plus dans la collection)</span>}</dd></div>
         @if (fiche.date) {<div class="champ"><dt>{{ fiche.libelleDate }}</dt><dd>{{ fiche.date }}</dd></div>}
         @if (fiche.recolte) {<div class="champ"><dt>Graines récoltées le</dt><dd>{{ fiche.recolte }}</dd></div>}
         @if (fiche.pollinisation.notes) {<div class="champ"><dt>Notes</dt><dd>{{ fiche.pollinisation.notes }}</dd></div>}
@@ -17,7 +17,7 @@
       @if (fiche.suivant) {<div class="actions"><button class="bouton secondaire" type="button" id="avancer" (click)="avancer()">{{ fiche.suivant === 'réalisée' ? 'Pollinisation faite aujourd’hui' : 'Graines récoltées' }}</button></div>}
     </section>
     <section class="section"><h2>Semis de ces graines</h2>
-      @if (fiche.semis.length) {<ul class="liste">@for (issu of fiche.semis; track issu.semis.id) {<li><a class="ligne" [routerLink]="['/semis', issu.semis.id]"><div class="corps"><div class="nom"><lbc-nom [genre]="issu.semis.genre" [nom]="issu.semis.nom" />@if (issu.semis.code) { <span class="etiquette code">{{ issu.semis.code }}</span>}</div>
+      @if (fiche.semis.length) {<ul class="liste">@for (issu of fiche.semis; track issu.semis.id) {<li><a class="ligne" [routerLink]="['/semis', issu.semis.id]"><div class="corps"><div class="nom"><lbc-nom [genre]="issu.semis.genre" [nom]="issu.semis.nom" />@if (issu.semis.code) {&ngsp;<span class="etiquette code">{{ issu.semis.code }}</span>}</div>
         <div class="sous">{{ issu.quand }}</div></div><svg lbc-chevron></svg></a></li>}</ul>}@else{<p class="petit">Aucun semis pour l’instant.</p>}
       @if (fiche.statut !== 'prévue' && fiche.statut !== 'échouée') {<div class="actions"><a class="bouton" id="semer" [routerLink]="['/semis/nouveau', fiche.pollinisation.id]">Semer ces graines</a></div>}
     </section>

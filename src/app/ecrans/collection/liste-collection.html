@@ -12,6 +12,6 @@
     </div>
     <div id="liste">@for (groupe of groupes(); track groupe.genre) {<h3 class="groupe-titre">{{ groupe.genre }} <span class="compte" [attr.aria-label]="groupe.plantes.length + ' plante' + (groupe.plantes.length > 1 ? 's' : '')">{{ groupe.plantes.length }}</span></h3><ul class="liste">@for (plante of groupe.plantes; track plante.id) {<li><a class="ligne" [routerLink]="['/plante', plante.id]">
         <span lbc-mini [photo]="plante.photo"><svg lbc-feuille></svg></span>
-        <div class="corps"><div class="nom"><lbc-nom [nom]="plante.nom" />@if (plante.graines) { <span class="etiquette">graines</span>}@if (plante.icps) { <span class="etiquette icps">ICPS</span>}</div>
+        <div class="corps"><div class="nom"><lbc-nom [nom]="plante.nom" />@if (plante.graines) {&ngsp;<span class="etiquette">graines</span>}@if (plante.icps) {&ngsp;<span class="etiquette icps">ICPS</span>}</div>
         @if (plante.sous) {<div class="sous">{{ plante.sous }}</div>}</div><svg lbc-chevron></svg></a></li>}</ul>}@empty {<p class="vide">{{ donnees.plantes().length ? 'Aucune plante ne correspond.' : 'La collection est vide. Touchez + pour ajouter une plante.' }}</p>}</div>
     <a class="flottant" routerLink="/nouvelle" aria-label="Ajouter une plante"><svg lbc-plus></svg></a>

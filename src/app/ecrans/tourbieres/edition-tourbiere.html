@@ -11,11 +11,11 @@
         <label class="f" for="t-notes"><span>Notes</span><textarea id="t-notes" name="notes" rows="3" [value]="valeur('notes')"></textarea></label>
       </fieldset>
       <fieldset class="plantes-tourbiere"><legend>Plantes</legend>
-        <p class="aide">Cochez les plantes de votre collection qui sont dans cette tourbière.@if (choisies().size) { <strong>{{ choisies().size }} cochée{{ choisies().size > 1 ? 's' : '' }}.</strong>}</p>
+        <p class="aide">Cochez les plantes de votre collection qui sont dans cette tourbière.@if (choisies().size) {&ngsp;<strong>{{ choisies().size }} cochée{{ choisies().size > 1 ? 's' : '' }}.</strong>}</p>
         @if (donnees.plantes().length) {
         <div class="recherche"><svg lbc-loupe></svg><input type="search" placeholder="Rechercher une plante" [value]="recherche()" (input)="chercher($event)" (keydown.enter)="$event.preventDefault()" autocomplete="off" enterkeyhint="search"></div>
         @for (groupe of groupesPlantes(); track groupe.genre) {<h3 class="groupe-titre">{{ groupe.genre }}</h3>
-          @for (plante of groupe.plantes; track plante.id) {<label class="case"><input type="checkbox" [checked]="choisies().has(plante.id)" (change)="cocher(plante.id, $event)"><span><lbc-nom [genre]="plante.genre" [nom]="plante.nom" />@if (plante.ailleurs) { <span class="petit">· dans {{ plante.ailleurs }}</span>}</span></label>}
+          @for (plante of groupe.plantes; track plante.id) {<label class="case"><input type="checkbox" [checked]="choisies().has(plante.id)" (change)="cocher(plante.id, $event)"><span><lbc-nom [genre]="plante.genre" [nom]="plante.nom" />@if (plante.ailleurs) {&ngsp;<span class="petit">· dans {{ plante.ailleurs }}</span>}</span></label>}
         }@empty {<p class="vide">Aucune plante ne correspond.</p>}
         }@else {<p class="vide">La collection est vide.</p>}
       </fieldset>

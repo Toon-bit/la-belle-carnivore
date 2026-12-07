@@ -16,7 +16,7 @@
       </form>
     </section>
     <section class="section"><h2>Photos</h2><div id="photos" class="photos"><lbc-bande-photos [fiche]="fiche.semis" sorte="semis" [dates]="true" /></div></section>
-    @if (fiche.pollinisation; as pollinisation) {<section class="section"><h2>Pollinisation</h2><ul class="liste"><li><a class="ligne" [routerLink]="['/semis/pollinisations', pollinisation.id]"><span class="symbole" aria-hidden="true">×</span><div class="corps"><div class="nom"><lbc-nom [genre]="pollinisation.mere.genre" [nom]="pollinisation.mere.nom" /> <span class="croix">×</span> <lbc-nom [genre]="pollinisation.pere.genre" [nom]="pollinisation.pere.nom" /></div><div class="sous">{{ pollinisation.sous }}</div></div><svg lbc-chevron></svg></a></li></ul></section>}
+    @if (fiche.pollinisation; as pollinisation) {<section class="section"><h2>Pollinisation</h2><ul class="liste"><li><a class="ligne" [routerLink]="['/semis/pollinisations', pollinisation.id]"><span class="symbole" aria-hidden="true">×</span><div class="corps"><div class="nom"><lbc-nom [genre]="pollinisation.mere.genre" [nom]="pollinisation.mere.nom" />&ngsp;<span class="croix">×</span>&ngsp;<lbc-nom [genre]="pollinisation.pere.genre" [nom]="pollinisation.pere.nom" /></div><div class="sous">{{ pollinisation.sous }}</div></div><svg lbc-chevron></svg></a></li></ul></section>}
     @if (fiche.autres.length) {<section class="section"><h2>Origine des graines</h2><dl class="champs">@for (ligne of fiche.autres; track ligne.label) {<div lbc-champ [ligne]="ligne"></div>}</dl></section>}
     <p class="petit" style="text-align:center;margin-top:18px">Semis {{ fiche.semis.id }}</p>
 } @else {

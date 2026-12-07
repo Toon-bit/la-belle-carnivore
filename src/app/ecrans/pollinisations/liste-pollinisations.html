@@ -9,6 +9,6 @@
     </div>}
     <div id="liste">@if (lignes().length) {<ul class="liste">@for (ligne of lignes(); track ligne.pollinisation.id) {<li><a class="ligne" [routerLink]="['/semis/pollinisations', ligne.pollinisation.id]" [class.echouee]="ligne.pollinisation.statut === 'échouée'">
         <span class="symbole" aria-hidden="true">×</span>
-        <div class="corps"><div class="nom"><lbc-nom [genre]="ligne.mere.genre" [nom]="ligne.mere.nom" /> <span class="croix">×</span> <lbc-nom [genre]="ligne.pere.genre" [nom]="ligne.pere.nom" /></div>
+        <div class="corps"><div class="nom"><lbc-nom [genre]="ligne.mere.genre" [nom]="ligne.mere.nom" />&ngsp;<span class="croix">×</span>&ngsp;<lbc-nom [genre]="ligne.pere.genre" [nom]="ligne.pere.nom" /></div>
         <div class="sous">{{ ligne.sous }}</div></div><svg lbc-chevron></svg></a></li>}</ul>}@else{<p class="vide">{{ donnees.pollinisations().length ? 'Aucune pollinisation avec ce statut.' : 'Aucune pollinisation pour l’instant. Touchez + pour noter un croisement prévu ou réalisé.' }}</p>}</div>
     <a class="flottant" routerLink="/semis/pollinisations/nouvelle" aria-label="Ajouter une pollinisation"><svg lbc-plus></svg></a>

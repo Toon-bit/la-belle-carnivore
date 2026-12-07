@@ -13,8 +13,8 @@
         @for (filtre of filtres(); track filtre) {<button class="puce" [attr.aria-pressed]="choix() === filtre" (click)="filtrer(filtre)">@if (filtre === 'Toutes') {Toutes}@else{<i>{{ filtre }}</i>}</button>}
       </div>
     </div>
-    @for (section of liste(); track section.espece.espece) {<section class="espece"><h3 class="groupe-titre"><i>Sarracenia {{ section.espece.espece }}</i> <span class="compte" [attr.aria-label]="section.espece.taxons.length + ' taxons'">{{ section.espece.taxons.length }}</span></h3>
-      @if (section.espece.note) {<p class="note-espece">{{ section.espece.note }}@if (section.espece.lien; as lien) { <a [href]="lien" target="_blank" rel="noopener">Voir la page</a>}</p>}
+    @for (section of liste(); track section.espece.espece) {<section class="espece"><h3 class="groupe-titre"><i>Sarracenia {{ section.espece.espece }}</i>&ngsp;<span class="compte" [attr.aria-label]="section.espece.taxons.length + ' taxons'">{{ section.espece.taxons.length }}</span></h3>
+      @if (section.espece.note) {<p class="note-espece">{{ section.espece.note }}@if (section.espece.lien; as lien) {&ngsp;<a [href]="lien" target="_blank" rel="noopener">Voir la page</a>}</p>}
       <dl class="champs">@for (ligne of section.lignes; track ligne.label) {<div lbc-champ [ligne]="ligne"></div>}</dl>
       @if (section.miennes.length) {<h4 class="capitales titre-possede">Dans ma collection</h4><p class="petit possede-espece">@for (plante of section.miennes; track plante.id; let dernier = $last) {<a [routerLink]="['/plante', plante.id]"><lbc-nom [nom]="plante.nom" /></a>@if (!dernier) { · }}</p>}
     </section>}@empty {<p class="vide">Aucune espèce ne correspond.</p>}

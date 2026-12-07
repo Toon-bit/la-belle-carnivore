@@ -24,11 +24,11 @@
         <option value="stock" [selected]="stock() === 'stock'">En stock</option></select></label>
     </div>
     <div id="liste" class="en-vente">@for (groupe of groupes(); track groupe.cle) {
-      @if (groupe.titre) {<h3 class="groupe-titre">@if (groupe.genre) {<span><i>{{ groupe.genre }}</i> <span class="cv">{{ groupe.titre }}</span></span>} @else {{{ groupe.titre }}}
+      @if (groupe.titre) {<h3 class="groupe-titre">@if (groupe.genre) {<span><i>{{ groupe.genre }}</i>&ngsp;<span class="cv">{{ groupe.titre }}</span></span>} @else {{{ groupe.titre }}}
         <span class="compte" [attr.aria-label]="groupe.lignes.length + ' offre' + (groupe.lignes.length > 1 ? 's' : '')">{{ groupe.lignes.length }}</span>
         @if (groupe.miennes.length) {<a class="pastille oui" [routerLink]="['/plante', groupe.miennes[0].id]">je l’ai</a>}</h3>}
       <ul class="liste">@for (ligne of groupe.lignes; track $index) {<li [class.rupture]="!ligne.offre.stock"><a class="ligne" [href]="ligne.offre.url" target="_blank" rel="noopener"><div class="corps">
-        <div class="nom">@if (tri() === 'cultivar') {{{ ligne.offre.site }}} @else {<i>{{ ligne.genre }}</i> {{ ligne.cultivar }}}@if (ligne.moinsChere) { <span class="etiquette moins-chere">moins chère</span>}@if (tri() !== 'cultivar' && ligne.miennes.length) { <span class="etiquette je-l-ai">je l’ai</span>}</div>
+        <div class="nom">@if (tri() === 'cultivar') {{{ ligne.offre.site }}} @else {<i>{{ ligne.genre }}</i> {{ ligne.cultivar }}}@if (ligne.moinsChere) {&ngsp;<span class="etiquette moins-chere">moins chère</span>}@if (tri() !== 'cultivar' && ligne.miennes.length) {&ngsp;<span class="etiquette je-l-ai">je l’ai</span>}</div>
         <div class="sous">{{ sous(ligne) }}</div></div>
         <div class="prix"><b>{{ ligne.prix }}</b><span>{{ ligne.offre.stock ? 'en stock' : 'rupture' }}</span></div></a></li>}</ul>
     }@empty {<p class="vide">Aucune offre ne correspond.</p>}</div>
