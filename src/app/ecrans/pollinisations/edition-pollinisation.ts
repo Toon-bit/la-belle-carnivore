@@ -7,10 +7,12 @@ import { Entete } from '../../partage/entete';
 import { STATUTS_POLLINISATION } from '../../outils/constantes';
 import { nouvelId } from '../../outils/fiches';
 import { nomCroisement } from '../../outils/pollinisations';
-import { dateDuJour, comparateurFrancais, nomComplet } from '../../outils/texte';
+import { comparateurFrancais, nomComplet } from '../../outils/texte';
+import { dateDuJour } from '../../outils/dates';
 import { DonneesService } from '../../services/donnees.service';
 import { NavigationService } from '../../services/navigation.service';
 import { ToastService } from '../../services/toast.service';
+import { ConfirmationSuppression } from '../../partage/confirmation-suppression';
 
 /** Champs du formulaire */
 const CHAMPS_POLLINISATION = ['mere', 'pere', 'statut', 'date', 'date_recolte', 'notes'];
@@ -38,7 +40,7 @@ export class EditionPollinisation implements OnInit {
   protected absents: { id: string; nom: string }[] = [];
   protected readonly statut = signal<StatutPollinisation>('réalisée');
   protected readonly erreurs = signal<Record<string, boolean>>({});
-  protected readonly confirmeSuppression = signal(false);
+  protected readonly confirmationSuppression = new ConfirmationSuppression();
   private valeurs: Record<string, string> = {};
 
   ngOnInit(): void {
@@ -78,9 +80,7 @@ export class EditionPollinisation implements OnInit {
 
   annuler(): void {
     const existante = this.existante;
-    if (this.navigation.formModifie && !confirm(existante ? 'Abandonner les modifications de cette pollinisation ?' : 'Abandonner cette nouvelle pollinisation ?')) return;
-    this.navigation.formModifie = false;
-    this.navigation.retour(existante ? `/semis/pollinisations/${existante.id}` : '/semis/pollinisations');
+    this.navigation.abandonnerFormulaire(existante ? 'Abandonner les modifications de cette pollinisation ?' : 'Abandonner cette nouvelle pollinisation ?', existante ? `/semis/pollinisations/${existante.id}` : '/semis/pollinisations');
   }
 
   enregistrer(evenement: Event): void {
@@ -106,7 +106,7 @@ export class EditionPollinisation implements OnInit {
     else { donnees.id = nouvelId(liste, 'X'); liste.push(donnees); }
     this.navigation.formModifie = false;
     this.donnees.pollinisations.set(liste);
-    this.donnees.sauverPollinisations();
+    this.donnees.sauver('pollinisations');
     this.toast.afficher(existante ? 'Pollinisation enregistrée' : 'Pollinisation ajoutée');
     if (existante) this.navigation.revenirA(`/semis/pollinisations/${existante.id}`);
     else this.navigation.remplacer(`/semis/pollinisations/${donnees.id}`);
@@ -115,19 +115,11 @@ export class EditionPollinisation implements OnInit {
   supprimer(): void {
     const existante = this.existante;
     if (!existante) return;
-    if (!this.confirmeSuppression()) {
-      this.confirmeSuppression.set(true);
-      setTimeout(() => this.confirmeSuppression.set(false), 4000);
-      return;
-    }
-    const position = this.donnees.pollinisations().indexOf(existante);
-    this.donnees.pollinisations.set(this.donnees.pollinisations().filter(pollinisation => pollinisation !== existante));
+    if (!this.confirmationSuppression.estConfirmee()) return;
+    const remettre = this.donnees.retirer('pollinisations', existante);
     this.navigation.formModifie = false;
-    this.donnees.sauverPollinisations();
     this.toast.afficher(`${nomCroisement(existante, this.donnees.plantes())} supprimée`, { label: 'Annuler', executer: () => {
-      const pollinisations = this.donnees.pollinisations().slice(); pollinisations.splice(position, 0, existante);
-      this.donnees.pollinisations.set(pollinisations);
-      this.donnees.sauverPollinisations();
+      remettre();
       this.toast.afficher('Pollinisation restaurée');
       this.navigation.aller(`/semis/pollinisations/${existante.id}`);
     } });

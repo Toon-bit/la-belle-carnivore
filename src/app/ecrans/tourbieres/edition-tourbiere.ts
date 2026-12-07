@@ -11,10 +11,12 @@ import { comparateurFrancais, nomComplet, texteSimplifie } from '../../outils/te
 import { DonneesService } from '../../services/donnees.service';
 import { NavigationService } from '../../services/navigation.service';
 import { ToastService } from '../../services/toast.service';
+import { Pluriel } from '../../partage/pluriel';
+import { ConfirmationSuppression } from '../../partage/confirmation-suppression';
 
 @Component({
   selector: 'lbc-edition-tourbiere',
-  imports: [Entete, IcoLoupe, NomBotanique],
+  imports: [Entete, IcoLoupe, NomBotanique, Pluriel],
   templateUrl: './edition-tourbiere.html',
 })
 export class EditionTourbiere implements OnInit {
@@ -29,7 +31,7 @@ export class EditionTourbiere implements OnInit {
   private brouillon: Partial<Tourbiere> = {};
   private valeurs: Record<string, string> = {};
   protected readonly erreurNom = signal(false);
-  protected readonly confirmeSuppression = signal(false);
+  protected readonly confirmationSuppression = new ConfirmationSuppression();
 
   /** Plantes cochées (identifiants) et recherche dans la liste */
   protected readonly choisies = signal<Set<string>>(new Set());
@@ -79,9 +81,7 @@ export class EditionTourbiere implements OnInit {
   }
 
   annuler(): void {
-    if (this.navigation.formModifie && !confirm('Abandonner les modifications ?')) return;
-    this.navigation.formModifie = false;
-    this.navigation.retour(this.existante ? `/tourbieres/${this.existante.id}` : '/tourbieres');
+    this.navigation.abandonnerFormulaire('Abandonner les modifications ?', this.existante ? `/tourbieres/${this.existante.id}` : '/tourbieres');
   }
 
   enregistrer(evenement: Event): void {
@@ -100,7 +100,7 @@ export class EditionTourbiere implements OnInit {
     else { donnees.id = nouvelId(liste, 'T'); liste.push(donnees); }
     this.navigation.formModifie = false;
     this.donnees.tourbieres.set(liste);
-    this.donnees.sauverTourbieres();
+    this.donnees.sauver('tourbieres');
     this.toast.afficher(existante ? 'Tourbière enregistrée' : 'Tourbière ajoutée');
     if (existante) this.navigation.revenirA(`/tourbieres/${donnees.id}`);
     else this.navigation.remplacer(`/tourbieres/${donnees.id}`); // nouvelle : directement sur sa fiche, pour la première photo
@@ -109,19 +109,11 @@ export class EditionTourbiere implements OnInit {
   supprimer(): void {
     const existante = this.existante;
     if (!existante) return;
-    if (!this.confirmeSuppression()) {
-      this.confirmeSuppression.set(true);
-      setTimeout(() => this.confirmeSuppression.set(false), 4000);
-      return;
-    }
-    const position = this.donnees.tourbieres().indexOf(existante);
-    this.donnees.tourbieres.set(this.donnees.tourbieres().filter(tourbiere => tourbiere !== existante));
+    if (!this.confirmationSuppression.estConfirmee()) return;
+    const remettre = this.donnees.retirer('tourbieres', existante);
     this.navigation.formModifie = false;
-    this.donnees.sauverTourbieres();
     this.toast.afficher(`${existante.nom} supprimée`, { label: 'Annuler', executer: () => {
-      const tourbieres = this.donnees.tourbieres().slice(); tourbieres.splice(position, 0, existante);
-      this.donnees.tourbieres.set(tourbieres);
-      this.donnees.sauverTourbieres();
+      remettre();
       this.toast.afficher('Tourbière restaurée');
       this.navigation.aller(`/tourbieres/${existante.id}`);
     } });

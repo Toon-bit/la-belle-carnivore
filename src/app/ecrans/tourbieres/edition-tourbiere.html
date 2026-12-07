@@ -29,7 +29,7 @@
       <legend>Plantes</legend>
       <p class="aide">Cochez les plantes de votre collection qui sont dans cette tourbière.
         @if (choisies().size) {
-          &ngsp;<strong>{{ choisies().size }} cochée{{ choisies().size > 1 ? "s" : "" }}.</strong>
+          &ngsp;<strong>{{ choisies().size | pluriel: "cochée" : "cochées" }}.</strong>
         }
       </p>
       @if (donnees.plantes().length) {
@@ -66,7 +66,7 @@
     <div class="actions">
       <button class="bouton" type="submit">Enregistrer</button>
       @if (existante) {
-        <button class="bouton" [class.danger]="!confirmeSuppression()" type="button" id="supprimer" (click)="supprimer()">{{ confirmeSuppression() ? "Toucher encore pour confirmer la suppression" : "Supprimer cette tourbière" }}</button>
+        <button class="bouton" [class.danger]="!confirmationSuppression.demandee()" type="button" id="supprimer" (click)="supprimer()">{{ confirmationSuppression.demandee() ? "Toucher encore pour confirmer la suppression" : "Supprimer cette tourbière" }}</button>
       }
     </div>
   </form>

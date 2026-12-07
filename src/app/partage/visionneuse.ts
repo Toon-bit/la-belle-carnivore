@@ -10,6 +10,7 @@ import { DonneesService } from '../services/donnees.service';
 import { ToastService } from '../services/toast.service';
 import { VisionneuseService } from '../services/visionneuse.service';
 import { IcoEtoile } from './icones';
+import { ConfirmationSuppression } from './confirmation-suppression';
 
 @Component({
   selector: 'lbc-visionneuse',
@@ -27,8 +28,7 @@ export class Visionneuse {
   /** Position de la photo affichée */
   protected readonly courant = signal(0);
   /** Vrai après un premier toucher sur « Supprimer » (il faut confirmer) */
-  protected readonly confirmeSuppression = signal(false);
-  private minuteurSuppression: ReturnType<typeof setTimeout> | undefined;
+  protected readonly confirmationSuppression = new ConfirmationSuppression();
 
   protected readonly etat = this.service.etat;
   protected readonly ids = computed(() => { const etat = this.etat(); return etat ? photosDe(etat.fiche) : []; });
@@ -46,7 +46,7 @@ export class Visionneuse {
     effect(() => {
       const etat = this.etat();
       if (!etat) return;
-      untracked(() => { this.courant.set(etat.depart); this.confirmeSuppression.set(false); });
+      untracked(() => { this.courant.set(etat.depart); this.confirmationSuppression.oublier(); });
       afterNextRender(() => { const defilement = this.defile()?.nativeElement; if (defilement) defilement.scrollLeft = etat.depart * defilement.clientWidth; }, { injector: this.injector });
     });
   }
@@ -75,12 +75,7 @@ export class Visionneuse {
   supprimer(): void {
     const etat = this.etat();
     if (!etat) return;
-    if (!this.confirmeSuppression()) {
-      this.confirmeSuppression.set(true);
-      clearTimeout(this.minuteurSuppression);
-      this.minuteurSuppression = setTimeout(() => this.confirmeSuppression.set(false), 4000);
-      return;
-    }
+    if (!this.confirmationSuppression.estConfirmee()) return;
     const ids = this.ids(), rangCourant = this.courant(), retiree = ids[rangCourant];
     const sansLaPhoto: Fiche = { ...etat.fiche, photos: ids.filter((photo, rang) => rang !== rangCourant) };
     if (!photosDe(sansLaPhoto).length) delete sansLaPhoto.photos;

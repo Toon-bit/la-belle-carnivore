@@ -2,7 +2,7 @@
      recherche, puces de genre, puis la liste des plantes regroupées par genre. -->
 <img class="logo" src="icons/logo.jpg" alt="La Belle Carnivore, collectionneur de plantes carnivores" />
 <div lbc-separateur></div>
-<p class="compteur capitales" id="compteur">{{ donnees.plantes().length }} plante{{ donnees.plantes().length > 1 ? "s" : "" }} dans la collection</p>
+<p class="compteur capitales" id="compteur">{{ donnees.plantes().length | pluriel: "plante" : "plantes" }} dans la collection</p>
 @if (donnees.rappelSauvegarde(); as rappel) {
   <p class="alerte">{{ rappel }} <a routerLink="/reglages">Faire une sauvegarde</a></p>
 }
@@ -29,7 +29,7 @@
 <div id="liste">
   @for (groupe of groupes(); track groupe.genre) {
     <h3 class="groupe-titre">{{ groupe.genre }}
-      <span class="compte" [attr.aria-label]="groupe.plantes.length + ' plante' + (groupe.plantes.length > 1 ? 's' : '')">{{
+      <span class="compte" [attr.aria-label]="groupe.plantes.length | pluriel: 'plante' : 'plantes'">{{
         groupe.plantes.length
       }}</span>
     </h3>

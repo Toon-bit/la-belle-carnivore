@@ -10,10 +10,12 @@ import { IcoCroix } from '../../partage/icones';
 import { GENRES_PRINCIPAUX } from '../../outils/constantes';
 import { datesDe, nouvelId, remplacerFiche } from '../../outils/fiches';
 import { nomCroisement, parentDe } from '../../outils/pollinisations';
-import { dateDuJour, comparateurFrancais, nomComplet } from '../../outils/texte';
+import { comparateurFrancais, nomComplet } from '../../outils/texte';
+import { dateDuJour } from '../../outils/dates';
 import { DonneesService } from '../../services/donnees.service';
 import { NavigationService } from '../../services/navigation.service';
 import { ToastService } from '../../services/toast.service';
+import { ConfirmationSuppression } from '../../partage/confirmation-suppression';
 
 /** Champs texte du formulaire (les dates sont à part) */
 const CHAMPS_SEMIS = ['genre', 'nom', 'code', 'fournisseur', 'canal', 'date_acquisition', 'notes'];
@@ -46,7 +48,7 @@ export class EditionSemis implements OnInit {
   protected readonly dates = signal<{ numero: number; valeur: string }[]>([]);
   private prochaine = 0;
   protected readonly erreurNom = signal(false);
-  protected readonly confirmeSuppression = signal(false);
+  protected readonly confirmationSuppression = new ConfirmationSuppression();
   private valeurs: Record<string, string> = {};
 
   ngOnInit(): void {
@@ -101,9 +103,7 @@ export class EditionSemis implements OnInit {
 
   annuler(): void {
     const existant = this.existant;
-    if (this.navigation.formModifie && !confirm(existant ? 'Abandonner les modifications de ce semis ?' : 'Abandonner ce nouveau semis ?')) return;
-    this.navigation.formModifie = false;
-    this.navigation.retour(existant ? `/semis/${existant.id}` : '/semis');
+    this.navigation.abandonnerFormulaire(existant ? 'Abandonner les modifications de ce semis ?' : 'Abandonner ce nouveau semis ?', existant ? `/semis/${existant.id}` : '/semis');
   }
 
   enregistrer(evenement: Event): void {
@@ -119,13 +119,13 @@ export class EditionSemis implements OnInit {
     else { donnees.id = nouvelId(semis, 'S'); semis.push(donnees); }
     this.navigation.formModifie = false;
     this.donnees.semis.set(semis);
-    this.donnees.sauverSemis();
+    this.donnees.sauver('semis');
     // Graines semées : la pollinisation d'origine passe à « graines récoltées » si ce n'était pas fait
     const pollinisationOrigine = !existant && this.origine ? this.origine.pollinisation : null;
     if (pollinisationOrigine && (pollinisationOrigine.statut === 'prévue' || pollinisationOrigine.statut === 'réalisée' || !pollinisationOrigine.statut)) {
       const recoltee: Pollinisation = { ...pollinisationOrigine, statut: 'graines récoltées', date_recolte: pollinisationOrigine.date_recolte || dateDuJour() };
       this.donnees.pollinisations.set(remplacerFiche(this.donnees.pollinisations(), recoltee));
-      this.donnees.sauverPollinisations();
+      this.donnees.sauver('pollinisations');
     }
     this.toast.afficher(existant ? 'Semis enregistré' : 'Semis ajouté');
     // (un semis fait depuis une pollinisation ramène à la fiche de celle-ci)
@@ -135,19 +135,11 @@ export class EditionSemis implements OnInit {
   supprimer(): void {
     const existant = this.existant;
     if (!existant) return;
-    if (!this.confirmeSuppression()) {
-      this.confirmeSuppression.set(true);
-      setTimeout(() => this.confirmeSuppression.set(false), 4000);
-      return;
-    }
-    const position = this.donnees.semis().indexOf(existant);
-    this.donnees.semis.set(this.donnees.semis().filter(semis => semis !== existant));
+    if (!this.confirmationSuppression.estConfirmee()) return;
+    const remettre = this.donnees.retirer('semis', existant);
     this.navigation.formModifie = false;
-    this.donnees.sauverSemis();
     this.toast.afficher(`${nomComplet(existant)} supprimé`, { label: 'Annuler', executer: () => {
-      const listeSemis = this.donnees.semis().slice(); listeSemis.splice(position, 0, existant);
-      this.donnees.semis.set(listeSemis);
-      this.donnees.sauverSemis();
+      remettre();
       this.toast.afficher('Semis restauré');
       this.navigation.aller(`/semis/${existant.id}`);
     } });

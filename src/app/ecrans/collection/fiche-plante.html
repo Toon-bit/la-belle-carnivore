@@ -6,7 +6,7 @@
     <p class="capitales">{{ fiche.sousTitre }}</p>
   </div>
   <div lbc-separateur></div>
-  <div id="photos" class="photos"><lbc-bande-photos [fiche]="fiche.plante" sorte="plante" /></div>
+  <div id="photos" class="photos"><lbc-bande-photos [fiche]="fiche.plante" sorte="plantes" /></div>
   @if (fiche.plante.a_verifier) {
     <p class="alerte"><strong>À vérifier :</strong> {{ fiche.plante.a_verifier }}</p>
   }
@@ -89,7 +89,7 @@
       }
     }
   }
-  <p class="petit" style="text-align: center; margin-top: 18px">Fiche {{ fiche.plante.id }}</p>
+  <p class="petit identifiant-fiche">Fiche {{ fiche.plante.id }}</p>
 } @else {
   <div lbc-entete titre="Plante introuvable"></div>
   <p class="vide">Cette plante n’existe plus.</p>

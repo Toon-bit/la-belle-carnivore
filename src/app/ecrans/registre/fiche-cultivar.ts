@@ -9,6 +9,7 @@ import { IcoChevron } from '../../partage/icones';
 import { NomBotanique } from '../../partage/nom-botanique';
 import { Separateur } from '../../partage/separateur';
 import { RegistreService } from '../../services/registre.service';
+import { messageDErreur } from '../../services/chargement';
 
 // Champs affichés, dans l'ordre (textes d'origine, en anglais)
 const CHAMPS: [keyof CultivarBrut, string][] = [
@@ -29,7 +30,7 @@ export class FicheCultivar {
   protected readonly erreur = signal('');
 
   constructor() {
-    this.registre.charger().catch(erreur => this.erreur.set(erreur instanceof Error && erreur.message || 'erreur inconnue'));
+    this.registre.charger().catch(erreur => this.erreur.set(messageDErreur(erreur)));
   }
 
   protected readonly charge = computed(() => !!this.registre.registre());

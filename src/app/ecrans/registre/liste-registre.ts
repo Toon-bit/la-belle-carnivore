@@ -13,10 +13,12 @@ import { comparateurFrancais, texteSimplifie } from '../../outils/texte';
 import { AffichageService } from '../../services/affichage.service';
 import { NavigationService } from '../../services/navigation.service';
 import { RegistreService } from '../../services/registre.service';
+import { Pluriel } from '../../partage/pluriel';
+import { messageDErreur } from '../../services/chargement';
 
 @Component({
   selector: 'lbc-liste-registre',
-  imports: [RouterLink, IcoChevron, IcoLoupe, Puces, Separateur, SousMenuRegistre],
+  imports: [RouterLink, IcoChevron, IcoLoupe, Puces, Separateur, SousMenuRegistre, Pluriel],
   templateUrl: './liste-registre.html',
 })
 export class ListeRegistre {
@@ -34,7 +36,7 @@ export class ListeRegistre {
     const dejaLa = !!this.registre.registre();
     this.registre.charger()
       .then(() => { if (!dejaLa) this.navigation.restaurerDefilement(); })
-      .catch(erreur => this.erreur.set(erreur instanceof Error && erreur.message || 'erreur inconnue'));
+      .catch(erreur => this.erreur.set(messageDErreur(erreur)));
   }
 
   protected readonly cultivars = computed(() => this.registre.registre() || []);

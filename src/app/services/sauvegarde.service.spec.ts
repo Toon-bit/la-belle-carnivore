@@ -5,12 +5,14 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CLE_AVANT_IMPORT, CLE_JOURNAL, CLE_JOURNAL_AVANT_IMPORT, CLE_PLANTES, CLE_POLLINISATIONS, CLE_POLLINISATIONS_AVANT_IMPORT, CLE_SEMIS, CLE_SEMIS_AVANT_IMPORT, CLE_TOURBIERES, CLE_TOURBIERES_AVANT_IMPORT } from '../outils/constantes';
 import { versCSV, versCSVSemis, versCSVTourbieres } from '../outils/csv';
 import { datesDe, photosDe, plantesDe } from '../outils/fiches';
 import { creerZip } from '../outils/zip';
 import { DonneesService } from './donnees.service';
 import { PhotosService } from './photos.service';
 import { SauvegardeService } from './sauvegarde.service';
+import { ToastService } from './toast.service';
 
 /** Écran affiché après l'import (l'adresse suffit à ces tests) */
 @Component({ template: '' })
@@ -65,5 +67,74 @@ describe('Import d’une sauvegarde, colonnes « liste »', () => {
     expect(plantesDe(tourbiere)).toEqual(['P002', 'P001']);
     expect(photosDe(tourbiere)).toEqual(['ph4']);
     expect(premiereLigne(versCSVTourbieres(donnees.tourbieres()))).toBe('T001,Bac,,,P002|P001,photos/ph4.jpg@2026-04-01');
+  });
+});
+
+/* ---------- Copie d'avant import et « Annuler » : les 5 sortes de données ---------- */
+const AVANT = {
+  [CLE_PLANTES]: [{ id: 'P001', nom: 'avant' }],
+  [CLE_SEMIS]: [{ id: 'S001', nom: 'avant', dates: ['2026-01-01'] }],
+  [CLE_TOURBIERES]: [{ id: 'T001', nom: 'avant' }],
+  [CLE_JOURNAL]: [{ id: 'O001', plante: 'P001', nom: 'avant', date: '2026-01-01' }],
+  [CLE_POLLINISATIONS]: [{ id: 'X001', mere: 'P001', pere: 'P001' }],
+};
+const COPIES: Record<string, string> = {
+  [CLE_PLANTES]: CLE_AVANT_IMPORT, [CLE_SEMIS]: CLE_SEMIS_AVANT_IMPORT, [CLE_TOURBIERES]: CLE_TOURBIERES_AVANT_IMPORT,
+  [CLE_JOURNAL]: CLE_JOURNAL_AVANT_IMPORT, [CLE_POLLINISATIONS]: CLE_POLLINISATIONS_AVANT_IMPORT,
+};
+const lire = (cle: string): unknown => JSON.parse(localStorage.getItem(cle) || 'null');
+
+async function remplacerToutParUnImport(): Promise<{ donnees: DonneesService; sauvegarde: SauvegardeService }> {
+  TestBed.configureTestingModule({ providers: [provideRouter([{ path: '**', component: EcranSuivant }])] });
+  vi.stubGlobal('fetch', vi.fn(async () => new Response('[]')));
+  for (const [cle, liste] of Object.entries(AVANT)) localStorage.setItem(cle, JSON.stringify(liste));
+  const donnees = TestBed.inject(DonneesService);
+  await donnees.charger();
+  vi.spyOn(TestBed.inject(PhotosService), 'lire').mockResolvedValue(undefined);
+  const encodeur = new TextEncoder();
+  const zip = creerZip([
+    { nom: 'collection.csv', donnees: encodeur.encode('id,nom\r\nP001,nouvelle\r\nP002,autre\r\n') },
+    { nom: 'semis.csv', donnees: encodeur.encode('id,nom,dates\r\nS001,nouveau,2026-05-01\r\n') },
+    { nom: 'tourbieres.csv', donnees: encodeur.encode('id,nom,emplacement,notes,plantes,photos\r\nT001,nouvelle,,,,\r\n') },
+    { nom: 'journal.csv', donnees: encodeur.encode('id,plante,nom,date\r\nO001,P001,nouvelle,2026-05-01\r\n') },
+    { nom: 'pollinisations.csv', donnees: encodeur.encode('id,mere,pere,statut\r\nX001,P001,P002,prévue\r\n') },
+  ]);
+  const sauvegarde = TestBed.inject(SauvegardeService);
+  await sauvegarde.appliquer(await sauvegarde.lireFichier(new File([zip], 'sauvegarde.zip')), true);
+  return { donnees, sauvegarde };
+}
+
+describe('Import « Remplacer », copie d’avant import et retour en arrière', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('import remplace les 5 sortes de données et garde une copie de chacune d’avant l’import', async () => {
+    const { donnees } = await remplacerToutParUnImport();
+    expect(donnees.plantes().map(plante => plante.nom)).toEqual(['nouvelle', 'autre']);
+    expect(donnees.journal()[0].nom).toBe('nouvelle');
+    expect(donnees.pollinisations()[0]['statut']).toBe('prévue');
+    for (const [cle, liste] of Object.entries(AVANT)) {
+      expect(lire(COPIES[cle])).toEqual(liste);
+      expect(lire(cle)).not.toEqual(liste);
+    }
+  });
+
+  it('« Annuler » après l’import remet les 5 sortes de données, les enregistre et efface les copies', async () => {
+    const { donnees } = await remplacerToutParUnImport();
+    TestBed.inject(ToastService).agir();
+    expect([donnees.plantes(), donnees.semis(), donnees.tourbieres(), donnees.journal(), donnees.pollinisations()]).toEqual(Object.values(AVANT));
+    for (const [cle, liste] of Object.entries(AVANT)) {
+      expect(lire(cle)).toEqual(liste);
+      expect(localStorage.getItem(COPIES[cle])).toBeNull();
+    }
+    expect(TestBed.inject(ToastService).message()).toBe('Données d’avant l’import restaurées (1 plantes, 1 semis)');
+  });
+
+  it('« Revenir aux données d’avant le dernier import » relit les copies et remet les 5 sortes de données', async () => {
+    const { donnees, sauvegarde } = await remplacerToutParUnImport();
+    expect(sauvegarde.aCopieAvantImport()).toBe(true);
+    sauvegarde.revenirAvantImport();
+    expect([donnees.plantes(), donnees.semis(), donnees.tourbieres(), donnees.journal(), donnees.pollinisations()]).toEqual(Object.values(AVANT));
+    for (const [cle, liste] of Object.entries(AVANT)) expect(lire(cle)).toEqual(liste);
+    expect(sauvegarde.aCopieAvantImport()).toBe(false);
   });
 });

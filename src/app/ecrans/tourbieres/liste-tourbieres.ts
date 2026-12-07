@@ -8,7 +8,7 @@ import { Mini } from '../../partage/mini';
 import { Separateur } from '../../partage/separateur';
 import { dateCourte } from '../../outils/dates';
 import { dateDePhoto, photosDe } from '../../outils/fiches';
-import { comparateurFrancais } from '../../outils/texte';
+import { comparateurFrancais, pluriel } from '../../outils/texte';
 import { DonneesService } from '../../services/donnees.service';
 
 @Component({
@@ -19,7 +19,7 @@ import { DonneesService } from '../../services/donnees.service';
 export class ListeTourbieres {
   protected readonly donnees = inject(DonneesService);
 
-  protected readonly nombre = computed(() => { const total = this.donnees.tourbieres().length; return `${total} tourbière${total > 1 ? 's' : ''}`; });
+  protected readonly nombre = computed(() => pluriel(this.donnees.tourbieres().length, 'tourbière', 'tourbières'));
 
   protected readonly lignes = computed(() => {
     const derniereDate = (tourbiere: Tourbiere): string => photosDe(tourbiere).map(id => dateDePhoto(tourbiere, id)).sort().pop() || '';
@@ -28,7 +28,7 @@ export class ListeTourbieres {
       .map(tourbiere => {
         const photos = photosDe(tourbiere);
         const derniere = photos[photos.length - 1];
-        const quand = photos.length ? `${photos.length} photo${photos.length > 1 ? 's' : ''}${dateDePhoto(tourbiere, derniere) ? ` · dernière le ${dateCourte(dateDePhoto(tourbiere, derniere))}` : ''}` : 'pas encore de photo';
+        const quand = photos.length ? `${pluriel(photos.length, 'photo', 'photos')}${dateDePhoto(tourbiere, derniere) ? ` · dernière le ${dateCourte(dateDePhoto(tourbiere, derniere))}` : ''}` : 'pas encore de photo';
         return { tourbiere, photo: derniere, sous: [tourbiere.emplacement || '', quand].filter(Boolean).join(' · ') };
       });
   });

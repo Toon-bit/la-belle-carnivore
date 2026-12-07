@@ -29,7 +29,7 @@ export class BandePhotos {
   /** La fiche dont on montre les photos */
   readonly fiche = input.required<Fiche>();
   /** Liste où remplacer la fiche après un ajout */
-  readonly sorte = input<SorteFiche>('plante');
+  readonly sorte = input<SorteFiche>('plantes');
   /** Photos datées, dans l'ordre chronologique (semis) */
   readonly dates = input(false);
 

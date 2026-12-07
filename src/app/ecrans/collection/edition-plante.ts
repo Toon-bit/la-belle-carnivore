@@ -14,6 +14,7 @@ import { NavigationService } from '../../services/navigation.service';
 import { RegistreService } from '../../services/registre.service';
 import { ToastService } from '../../services/toast.service';
 import { champsFournisseur } from './fiche-plante';
+import { ConfirmationSuppression } from '../../partage/confirmation-suppression';
 
 /** Un champ prêt à afficher dans le formulaire */
 interface ChampFormulaire extends Champ { id: string; valeur: string; autre: string; suggestions: string[] }
@@ -41,7 +42,7 @@ export class EditionPlante implements OnInit {
   protected readonly pret = signal(false);
   protected sections: { titre: string; rangees: Rangee[] }[] = [];
   protected readonly erreurNom = signal(false);
-  protected readonly confirmeSuppression = signal(false);
+  protected readonly confirmationSuppression = new ConfirmationSuppression();
   /** Genre choisi dans la liste : un des GENRES_FORMULAIRE, « Autre » ou rien */
   protected readonly genreChoix = signal('');
   /** Genre saisi à la main quand « Autre » est choisi */
@@ -110,9 +111,7 @@ export class EditionPlante implements OnInit {
 
   annuler(): void {
     const existante = this.existante;
-    if (this.navigation.formModifie && !confirm(existante ? 'Abandonner les modifications de cette fiche ?' : 'Abandonner cette nouvelle plante ?')) return;
-    this.navigation.formModifie = false;
-    this.navigation.retour(existante ? `/plante/${existante.id}` : '/');
+    this.navigation.abandonnerFormulaire(existante ? 'Abandonner les modifications de cette fiche ?' : 'Abandonner cette nouvelle plante ?', existante ? `/plante/${existante.id}` : '/');
   }
 
   enregistrer(evenement: Event): void {
@@ -151,7 +150,7 @@ export class EditionPlante implements OnInit {
     }
     this.navigation.formModifie = false;
     this.donnees.plantes.set(plantes);
-    this.donnees.sauver();
+    this.donnees.sauver('plantes');
     this.toast.afficher(existante ? 'Fiche enregistrée' : 'Plante ajoutée');
     this.navigation.revenirA(existante ? `/plante/${donnees.id}` : '/');
   }
@@ -160,19 +159,11 @@ export class EditionPlante implements OnInit {
   supprimer(): void {
     const existante = this.existante;
     if (!existante) return;
-    if (!this.confirmeSuppression()) {
-      this.confirmeSuppression.set(true);
-      setTimeout(() => this.confirmeSuppression.set(false), 4000);
-      return;
-    }
-    const position = this.donnees.plantes().indexOf(existante);
-    this.donnees.plantes.set(this.donnees.plantes().filter(plante => plante !== existante));
+    if (!this.confirmationSuppression.estConfirmee()) return;
+    const remettre = this.donnees.retirer('plantes', existante);
     this.navigation.formModifie = false;
-    this.donnees.sauver();
     this.toast.afficher(`${nomComplet(existante)} supprimée`, { label: 'Annuler', executer: () => {
-      const plantes = this.donnees.plantes().slice(); plantes.splice(position, 0, existante);
-      this.donnees.plantes.set(plantes);
-      this.donnees.sauver();
+      remettre();
       this.toast.afficher('Plante restaurée');
       this.navigation.aller(`/plante/${existante.id}`);
     } });

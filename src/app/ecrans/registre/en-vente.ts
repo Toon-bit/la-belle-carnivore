@@ -15,6 +15,8 @@ import { comparateurFrancais, texteSimplifie } from '../../outils/texte';
 import { AffichageService } from '../../services/affichage.service';
 import { EnVenteService } from '../../services/en-vente.service';
 import { NavigationService } from '../../services/navigation.service';
+import { Pluriel } from '../../partage/pluriel';
+import { messageDErreur } from '../../services/chargement';
 
 /** Une offre prête à afficher */
 interface LigneVente {
@@ -41,7 +43,7 @@ const euros = (montant: number | null): string => montant === null ? 'prix non a
 
 @Component({
   selector: 'lbc-en-vente',
-  imports: [RouterLink, IcoLoupe, Puces, Separateur, SousMenuRegistre],
+  imports: [RouterLink, IcoLoupe, Puces, Separateur, SousMenuRegistre, Pluriel],
   templateUrl: './en-vente.html',
 })
 export class EnVente {
@@ -60,7 +62,7 @@ export class EnVente {
     const dejaLa = !!this.vente.donneesVente();
     this.vente.charger()
       .then(() => { if (!dejaLa) this.navigation.restaurerDefilement(); })
-      .catch(erreur => this.erreur.set(erreur instanceof Error && erreur.message || 'erreur inconnue'));
+      .catch(erreur => this.erreur.set(messageDErreur(erreur)));
   }
 
   // Date du relevé, ex. « 2 décembre 2026 »

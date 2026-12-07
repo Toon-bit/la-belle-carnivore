@@ -30,9 +30,9 @@ function service(plantes: Plante[] = []): RegistreService {
 describe('RegistreService.charger', () => {
   it('numérote les cultivars, lit l’année en nombre et prépare la recherche sans accents ni majuscules', async () => {
     const registre = await service().charger();
-    expect(registre.map(cultivar => [cultivar.position, cultivar.anneeEnNombre, cultivar.cle, cultivar.recherche])).toEqual([
-      [0, 2006, 'sarraceniabella', "sarracenia 'bella' hybride celebre b.rice"],
-      [1, null, 'dionaeab52', "dionaea 'b52'  "],
+    expect(registre.map(cultivar => [cultivar.position, cultivar.anneeEnNombre, cultivar.recherche])).toEqual([
+      [0, 2006, "sarracenia 'bella' hybride celebre b.rice"],
+      [1, null, "dionaea 'b52'  "],
     ]);
   });
 
@@ -57,26 +57,30 @@ describe('RegistreService.charger', () => {
   });
 });
 
-describe('RegistreService : cultivars de ma collection', () => {
+describe('RegistreService : cultivars de ma collection (même règle « je l’ai » que l’onglet En vente)', () => {
   const bella: Plante = { id: 'P001', genre: 'Sarracenia', nom: "'Bella'", icps_nom: "Sarracenia 'Bella'" };
   const sansGenre: Plante = { id: 'P002', genre: 'Sarracenia', nom: 'x', icps_nom: "'bella'" };
   const sansNomIcps: Plante = { id: 'P003', genre: 'Sarracenia', nom: "'Bella'" };
+  const croisement: Plante = { id: 'P004', genre: 'Sarracenia', nom: "flava x 'Bella'" };
+  const espece: Plante = { id: 'P005', genre: 'Sarracenia', nom: 'flava' };
 
-  it('rattache une plante à un cultivar par son nom ICPS, avec ou sans le genre, sans tenir compte des majuscules ni de la ponctuation', async () => {
-    const registreService = service([bella, sansGenre, sansNomIcps]);
+  it('rattache une plante à un cultivar par son nom ICPS, ou à défaut par son nom, sans tenir compte des majuscules ni de la ponctuation', async () => {
+    const registreService = service([bella, sansGenre, sansNomIcps, croisement]);
     const [cultivarBella, cultivarB52] = await registreService.charger();
-    expect(registreService.plantesDuCultivar(cultivarBella).map(plante => plante.id)).toEqual(['P001', 'P002']);
+    expect(registreService.plantesDuCultivar(cultivarBella).map(plante => plante.id)).toEqual(['P001', 'P002', 'P003']);
     expect(registreService.plantesDuCultivar(cultivarB52)).toEqual([]);
   });
 
-  it('retrouve le cultivar d’une plante, ou rien si la plante n’a pas de nom ICPS', async () => {
-    const registreService = service();
+  it('retrouve le cultivar d’une plante par son nom ICPS ou son nom, ou rien si aucun ne correspond', async () => {
+    const registreService = service([bella, sansNomIcps, croisement, espece]);
     await registreService.charger();
     expect(registreService.cultivarDePlante(bella)?.cultivar).toBe("'Bella'");
-    expect(registreService.cultivarDePlante(sansNomIcps)).toBeNull();
+    expect(registreService.cultivarDePlante(sansNomIcps)?.cultivar).toBe("'Bella'");
+    expect(registreService.cultivarDePlante(croisement)).toBeNull();
+    expect(registreService.cultivarDePlante(espece)).toBeNull();
   });
 
   it('ne retrouve aucun cultivar tant que le registre n’est pas chargé', () => {
-    expect(service().cultivarDePlante(bella)).toBeNull();
+    expect(service([bella]).cultivarDePlante(bella)).toBeNull();
   });
 });

@@ -7,16 +7,20 @@
    ou « Remplacer… ». Une copie des données d'avant l'import est gardée pour
    pouvoir revenir en arrière. Même format de fichiers qu'avant Angular. */
 import { Injectable, inject } from '@angular/core';
-import { DatesPhotos, EntreesZip, FicheBase, FichierZip, IdPhoto, LectureImport, Observation, Plante, Pollinisation, Semis, Tourbiere } from '../modeles';
-import { CLE_AVANT_IMPORT, CLE_JOURNAL_AVANT_IMPORT, CLE_POLLINISATIONS_AVANT_IMPORT, CLE_SEMIS_AVANT_IMPORT, CLE_TOURBIERES_AVANT_IMPORT, COLONNES_CSV, COLONNES_JOURNAL, COLONNES_POLLINISATIONS, COLONNES_SEMIS, COLONNES_TOURBIERES } from '../outils/constantes';
+import { DatesPhotos, EntreesZip, FicheBase, FichesParSorte, FichierZip, IdPhoto, LectureImport, Observation, Plante, Pollinisation, Semis, Sorte, Tourbiere } from '../modeles';
+import { COLONNES_CSV, COLONNES_JOURNAL, COLONNES_POLLINISATIONS, COLONNES_SEMIS, COLONNES_TOURBIERES, SORTES, SORTES_AVEC_PHOTOS, TIROIRS } from '../outils/constantes';
 import { csvVersFiches, lireCSV, versCSV, versCSVJournal, versCSVPollinisations, versCSVSemis, versCSVTourbieres } from '../outils/csv';
-import { fusionner, integrerGraines, normaliserPhotos, normaliserSemis, normaliserTourbiere, nouvelIdPhoto, photosDe, sansMarque } from '../outils/fiches';
-import { dateDuJour, nomComplet, cleSimplifiee } from '../outils/texte';
+import { fusionner, integrerGraines, normaliser, normaliserPhotos, normaliserSemis, normaliserTourbiere, nouvelIdPhoto, photosDe, sansMarque } from '../outils/fiches';
+import { nomComplet, cleSimplifiee, pluriel } from '../outils/texte';
+import { dateDuJour } from '../outils/dates';
 import { creerZip, lireEntree, lireZip } from '../outils/zip';
 import { DonneesService } from './donnees.service';
 import { NavigationService } from './navigation.service';
 import { PhotosService } from './photos.service';
 import { ToastService } from './toast.service';
+
+/** La liste d'une sorte de données d'avant un import, pour « Annuler » (null : rien à remettre) */
+type ListeAvant = <S extends Sorte>(sorte: S) => FichesParSorte[S][] | null;
 
 @Injectable({ providedIn: 'root' })
 export class SauvegardeService {
@@ -26,14 +30,14 @@ export class SauvegardeService {
   private readonly navigation = inject(NavigationService);
 
   /** Vrai si une copie des données d'avant le dernier import est gardée */
-  aCopieAvantImport(): boolean { return !!localStorage.getItem(CLE_AVANT_IMPORT); }
+  aCopieAvantImport(): boolean { return !!localStorage.getItem(TIROIRS.plantes.avantImport); }
 
   /* ---------- Export ---------- */
   // Fabrique le zip de sauvegarde et le propose au partage (iPhone) ou au téléchargement.
   async exporter(): Promise<void> {
     const donnees = this.donnees;
     const plantes = donnees.plantes(), semis = donnees.semis(), tourbieres = donnees.tourbieres(), journal = donnees.journal(), pollinisations = donnees.pollinisations();
-    const ids = [...plantes, ...semis, ...tourbieres].flatMap(photosDe);
+    const ids = SORTES_AVEC_PHOTOS.flatMap(sorte => donnees.liste(sorte)()).flatMap(photosDe);
     let nom = `la-belle-carnivore-${dateDuJour()}.csv`, contenu: string | Blob = versCSV(plantes), type = 'text/csv';
     if (ids.length || semis.length || tourbieres.length || journal.length || pollinisations.length) {
       if (ids.length) this.toast.afficher('Préparation de l’export avec les photos…');
@@ -167,11 +171,7 @@ export class SauvegardeService {
     for (const fiche of [...plantesLues, ...semisLus, ...tourbieresLues]) await this.resoudrePhotos(fiche, lecture.entrees);
     const plantesAvant = donnees.plantes(), semisAvant = donnees.semis(), tourbieresAvant = donnees.tourbieres(), journalAvant = donnees.journal(), pollinisationsAvant = donnees.pollinisations(), importeAvant = donnees.meta().importe;
     try {
-      localStorage.setItem(CLE_AVANT_IMPORT, JSON.stringify(plantesAvant));
-      localStorage.setItem(CLE_SEMIS_AVANT_IMPORT, JSON.stringify(semisAvant));
-      localStorage.setItem(CLE_TOURBIERES_AVANT_IMPORT, JSON.stringify(tourbieresAvant));
-      localStorage.setItem(CLE_JOURNAL_AVANT_IMPORT, JSON.stringify(journalAvant));
-      localStorage.setItem(CLE_POLLINISATIONS_AVANT_IMPORT, JSON.stringify(pollinisationsAvant));
+      for (const sorte of SORTES) localStorage.setItem(TIROIRS[sorte].avantImport, JSON.stringify(donnees.liste(sorte)()));
     } catch (erreur) { /* place insuffisante : l'annulation immédiate reste possible */ }
     let nouvellesPlantes: Plante[], nouveauxSemis: Semis[], nouvellesTourbieres: Tourbiere[], nouveauJournal: Observation[], nouvellesPollinisations: Pollinisation[], bilan: string;
     if (remplacer) {
@@ -186,7 +186,7 @@ export class SauvegardeService {
       // (le journal n'entre pas dans le bilan : ce sont des observations, pas des fiches)
       nouvellesPlantes = fusionPlantes.liste; nouveauxSemis = fusionSemis.liste; nouvellesTourbieres = fusionTourbieres.liste; nouveauJournal = fusionner(journalAvant, journalLu, 'O').liste; nouvellesPollinisations = fusionPollinisations.liste;
       const ajouts = fusionPlantes.ajout + fusionSemis.ajout + fusionTourbieres.ajout + fusionPollinisations.ajout, misesAJour = fusionPlantes.misesAJour + fusionSemis.misesAJour + fusionTourbieres.misesAJour + fusionPollinisations.misesAJour;
-      bilan = [ajouts ? `${ajouts} ajouté${ajouts > 1 ? 's' : ''}` : '', misesAJour ? `${misesAJour} mis à jour` : ''].filter(Boolean).join(', ') || 'Rien à importer';
+      bilan = [ajouts ? pluriel(ajouts, 'ajouté', 'ajoutés') : '', misesAJour ? `${misesAJour} mis à jour` : ''].filter(Boolean).join(', ') || 'Rien à importer';
     }
     const migration = integrerGraines(nouvellesPlantes, nouveauxSemis);
     donnees.plantes.set(migration.plantes.map(sansMarque));
@@ -195,8 +195,9 @@ export class SauvegardeService {
     donnees.journal.set(nouveauJournal.map(sansMarque));
     donnees.pollinisations.set(nouvellesPollinisations.map(sansMarque));
     donnees.meta.update(ancienne => ({ ...ancienne, importe: dateDuJour() }));
-    donnees.sauver(); donnees.sauverSemis(); donnees.sauverTourbieres(); donnees.sauverJournal(); donnees.sauverPollinisations();
-    this.toast.afficher(bilan, { label: 'Annuler', executer: () => this.annulerImport(plantesAvant, importeAvant, semisAvant, tourbieresAvant, journalAvant, pollinisationsAvant) });
+    for (const sorte of SORTES) donnees.sauver(sorte);
+    const avant: { [S in Sorte]: FichesParSorte[S][] } = { plantes: plantesAvant, semis: semisAvant, tourbieres: tourbieresAvant, journal: journalAvant, pollinisations: pollinisationsAvant };
+    this.toast.afficher(bilan, { label: 'Annuler', executer: () => this.annulerImport(sorte => avant[sorte], importeAvant) });
     this.navigation.aller('/');
   }
 
@@ -228,27 +229,20 @@ export class SauvegardeService {
 
   // « Revenir aux données d'avant le dernier import » (copie gardée sur le téléphone).
   revenirAvantImport(): void {
-    const lire = <T>(cle: string): T | null => JSON.parse(localStorage.getItem(cle) || 'null');
-    const semisAvant = lire<Semis[]>(CLE_SEMIS_AVANT_IMPORT), tourbieresAvant = lire<Tourbiere[]>(CLE_TOURBIERES_AVANT_IMPORT);
-    this.annulerImport((lire<Plante[]>(CLE_AVANT_IMPORT) || []).map(normaliserPhotos), this.donnees.meta().importe, semisAvant && semisAvant.map(normaliserSemis),
-      tourbieresAvant && tourbieresAvant.map(normaliserTourbiere), lire<Observation[]>(CLE_JOURNAL_AVANT_IMPORT), lire<Pollinisation[]>(CLE_POLLINISATIONS_AVANT_IMPORT));
+    const lireCopie: ListeAvant = sorte => {
+      const liste: FichesParSorte[typeof sorte][] | null = JSON.parse(localStorage.getItem(TIROIRS[sorte].avantImport) || 'null');
+      return liste && liste.map(fiche => normaliser(sorte, fiche));
+    };
+    this.annulerImport(lireCopie, this.donnees.meta().importe);
   }
 
-  // Bouton « Annuler » après un import : remet les données d'avant.
-  private annulerImport(plantesAvant: Plante[], importeAvant: string | undefined, semisAvant: Semis[] | null, tourbieresAvant: Tourbiere[] | null, journalAvant: Observation[] | null, pollinisationsAvant: Pollinisation[] | null = null): void {
+  // Bouton « Annuler » après un import : remet les données d'avant (une liste absente reste telle quelle).
+  private annulerImport(listeAvant: ListeAvant, importeAvant: string | undefined): void {
     const donnees = this.donnees;
-    donnees.plantes.set(plantesAvant);
-    if (semisAvant) donnees.semis.set(semisAvant);
-    if (tourbieresAvant) donnees.tourbieres.set(tourbieresAvant);
-    if (journalAvant) donnees.journal.set(journalAvant);
-    if (pollinisationsAvant) donnees.pollinisations.set(pollinisationsAvant);
+    const remettre = <S extends Sorte>(sorte: S): void => { const liste = listeAvant(sorte); if (liste) donnees.liste(sorte).set(liste); };
+    SORTES.forEach(remettre);
     donnees.meta.update(ancienne => ({ ...ancienne, importe: importeAvant }));
-    donnees.sauver(); donnees.sauverSemis(); donnees.sauverTourbieres(); donnees.sauverJournal(); donnees.sauverPollinisations();
-    localStorage.removeItem(CLE_AVANT_IMPORT);
-    localStorage.removeItem(CLE_SEMIS_AVANT_IMPORT);
-    localStorage.removeItem(CLE_TOURBIERES_AVANT_IMPORT);
-    localStorage.removeItem(CLE_JOURNAL_AVANT_IMPORT);
-    localStorage.removeItem(CLE_POLLINISATIONS_AVANT_IMPORT);
+    for (const sorte of SORTES) { donnees.sauver(sorte); localStorage.removeItem(TIROIRS[sorte].avantImport); }
     this.toast.afficher(`Données d’avant l’import restaurées (${donnees.plantes().length} plantes, ${donnees.semis().length} semis)`);
     this.navigation.aller('/');
   }
