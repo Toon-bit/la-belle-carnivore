@@ -1,8 +1,8 @@
-/* outils/csv.ts — conversion fiches ⇄ tableau CSV (lisible dans Excel ou Numbers) */
-import { FicheBase, Observation, Plante, Pollinisation, ResultatCSV, Semis, Tourbiere } from '../core/modeles';
-import { COLONNES_CSV, COLONNES_JOURNAL, COLONNES_POLLINISATIONS, COLONNES_SEMIS, COLONNES_TOURBIERES } from '../core/constantes';
-import { dateDePhoto, datesDe, photosDe, plantesDe } from '../shared/fiches';
-import { comparateurFrancais } from '../shared/texte';
+/* sauvegarde/shared/csv.ts — conversion fiches ⇄ tableau CSV (lisible dans Excel ou Numbers) */
+import { FicheBase, Observation, Plante, Pollinisation, ResultatCSV, Semis, Tourbiere } from '../../core/modeles';
+import { COLONNES_CSV, COLONNES_JOURNAL, COLONNES_POLLINISATIONS, COLONNES_SEMIS, COLONNES_TOURBIERES } from '../../core/constantes';
+import { dateDePhoto, datesDe, photosDe, plantesDe } from '../../shared/fiches';
+import { comparateurFrancais } from '../../shared/texte';
 
 // Protège une valeur (guillemets, virgules, retours à la ligne) pour le CSV.
 const champCSV = (valeur: unknown): string => {

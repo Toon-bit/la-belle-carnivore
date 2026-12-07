@@ -1,5 +1,5 @@
 /* =====================================================================
-   services/sauvegarde.service.ts — export et import des données
+   sauvegarde/shared/sauvegarde.service.ts — export et import des données
    =====================================================================
    « Exporter » crée un zip (collection.csv, semis.csv, pollinisations.csv, tourbieres.csv, journal.csv, photos/)
    ou un simple CSV s'il n'y a que des plantes sans photo.
@@ -7,17 +7,17 @@
    ou « Remplacer… ». Une copie des données d'avant l'import est gardée pour
    pouvoir revenir en arrière. Même format de fichiers qu'avant Angular. */
 import { Injectable, inject } from '@angular/core';
-import { DatesPhotos, EntreesZip, FicheBase, FichesParSorte, FichierZip, IdPhoto, LectureImport, Observation, Plante, Pollinisation, Semis, Sorte, Tourbiere } from '../core/modeles';
-import { COLONNES_CSV, COLONNES_JOURNAL, COLONNES_POLLINISATIONS, COLONNES_SEMIS, COLONNES_TOURBIERES, SORTES, SORTES_AVEC_PHOTOS, TIROIRS } from '../core/constantes';
-import { csvVersFiches, lireCSV, versCSV, versCSVJournal, versCSVPollinisations, versCSVSemis, versCSVTourbieres } from '../outils/csv';
-import { fusionner, integrerGraines, normaliser, normaliserPhotos, normaliserSemis, normaliserTourbiere, nouvelIdPhoto, photosDe, sansMarque } from '../shared/fiches';
-import { nomComplet, cleSimplifiee, pluriel } from '../shared/texte';
-import { dateDuJour } from '../shared/dates';
-import { creerZip, lireEntree, lireZip } from '../outils/zip';
-import { DonneesService } from '../core/donnees.service';
-import { NavigationService } from '../core/navigation.service';
-import { PhotosService } from '../core/photos.service';
-import { ToastService } from '../core/toast.service';
+import { DatesPhotos, EntreesZip, FicheBase, FichesParSorte, FichierZip, IdPhoto, LectureImport, Observation, Plante, Pollinisation, Semis, Sorte, Tourbiere } from '../../core/modeles';
+import { COLONNES_CSV, COLONNES_JOURNAL, COLONNES_POLLINISATIONS, COLONNES_SEMIS, COLONNES_TOURBIERES, SORTES, SORTES_AVEC_PHOTOS, TIROIRS } from '../../core/constantes';
+import { csvVersFiches, lireCSV, versCSV, versCSVJournal, versCSVPollinisations, versCSVSemis, versCSVTourbieres } from './csv';
+import { fusionner, integrerGraines, normaliser, normaliserPhotos, normaliserSemis, normaliserTourbiere, nouvelIdPhoto, photosDe, sansMarque } from '../../shared/fiches';
+import { nomComplet, cleSimplifiee, pluriel } from '../../shared/texte';
+import { dateDuJour } from '../../shared/dates';
+import { creerZip, lireEntree, lireZip } from './zip';
+import { DonneesService } from '../../core/donnees.service';
+import { NavigationService } from '../../core/navigation.service';
+import { PhotosService } from '../../core/photos.service';
+import { ToastService } from '../../core/toast.service';
 
 /** La liste d'une sorte de données d'avant un import, pour « Annuler » (null : rien à remettre) */
 type ListeAvant = <S extends Sorte>(sorte: S) => FichesParSorte[S][] | null;

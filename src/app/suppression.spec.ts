@@ -6,16 +6,16 @@ import { Component, Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { FichesParSorte, Plante, Sorte } from '../core/modeles';
-import { CLE_JOURNAL, CLE_PLANTES, CLE_POLLINISATIONS, CLE_SEMIS, CLE_TOURBIERES } from '../core/constantes';
-import { DonneesService } from '../core/donnees.service';
-import { NavigationService } from '../core/navigation.service';
-import { ToastService } from '../core/toast.service';
-import { EditionPlante } from '../collection/edition-plante/edition-plante';
-import { JournalPlante } from '../collection/fiche-plante/journal-plante';
-import { EditionPollinisation } from '../semis/edition-pollinisation/edition-pollinisation';
-import { EditionSemis } from '../semis/edition-semis/edition-semis';
-import { EditionTourbiere } from '../tourbieres/edition-tourbiere/edition-tourbiere';
+import { FichesParSorte, Plante, Sorte } from './core/modeles';
+import { CLE_JOURNAL, CLE_PLANTES, CLE_POLLINISATIONS, CLE_SEMIS, CLE_TOURBIERES } from './core/constantes';
+import { DonneesService } from './core/donnees.service';
+import { NavigationService } from './core/navigation.service';
+import { ToastService } from './core/toast.service';
+import { EditionPlante } from './collection/edition-plante/edition-plante';
+import { JournalPlante } from './collection/fiche-plante/journal-plante';
+import { EditionPollinisation } from './semis/edition-pollinisation/edition-pollinisation';
+import { EditionSemis } from './semis/edition-semis/edition-semis';
+import { EditionTourbiere } from './tourbieres/edition-tourbiere/edition-tourbiere';
 
 /** Écran affiché après la suppression (l'adresse suffit à ces tests) */
 @Component({ template: '' })

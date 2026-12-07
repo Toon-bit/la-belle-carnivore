@@ -32,7 +32,7 @@ import { EnVente } from './registre/en-vente/en-vente';
 import { Especes } from './registre/especes/especes';
 import { FicheCultivar } from './registre/fiche-cultivar/fiche-cultivar';
 import { ListeRegistre } from './registre/liste-registre/liste-registre';
-import { Sauvegarde } from './ecrans/sauvegarde/sauvegarde';
+import { Sauvegarde } from './sauvegarde/sauvegarde/sauvegarde';
 import { EditionSemis } from './semis/edition-semis/edition-semis';
 import { FicheSemis } from './semis/fiche-semis/fiche-semis';
 import { ListeSemis } from './semis/liste-semis/liste-semis';

@@ -1,8 +1,8 @@
-/* ecrans/sauvegarde/sauvegarde.ts — onglet « Sauvegarde » (#/reglages)
+/* sauvegarde/sauvegarde/sauvegarde.ts — onglet « Sauvegarde » (#/reglages)
    « Exporter » crée un zip (collection, semis, pollinisations, tourbières, journal, photos) ;
    « Importer » lit un zip ou un CSV, puis propose « Ajouter à mes données » ou « Remplacer… » ;
    « Nouvelles plantes » ajoute à la collection les plantes d'un CSV préparé à part.
-   Le travail lui-même est fait par services/sauvegarde.service.ts. */
+   Le travail lui-même est fait par sauvegarde/shared/sauvegarde.service.ts. */
 import { Component, computed, inject, signal } from '@angular/core';
 import { LectureImport, Plante } from '../../core/modeles';
 import { Separateur } from '../../shared/separateur';
@@ -10,7 +10,7 @@ import { VERSION } from '../../core/constantes';
 import { photosDe } from '../../shared/fiches';
 import { pluriel } from '../../shared/texte';
 import { DonneesService } from '../../core/donnees.service';
-import { SauvegardeService } from '../../services/sauvegarde.service';
+import { SauvegardeService } from '../shared/sauvegarde.service';
 import { Pluriel } from '../../shared/pluriel';
 
 /** Résumé du fichier choisi, avant de l'importer */

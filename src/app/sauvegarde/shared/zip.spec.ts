@@ -1,4 +1,4 @@
-/* Tests de caractérisation de outils/zip.ts : une archive créée par l'export
+/* Tests de caractérisation de sauvegarde/shared/zip.ts : une archive créée par l'export
    doit se relire à l'identique à l'import. */
 import { describe, expect, it } from 'vitest';
 import { creerZip, lireEntree, lireZip } from './zip';

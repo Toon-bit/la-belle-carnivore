@@ -4,7 +4,7 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CLE_PLANTES, CLE_SEMIS, CLE_TOURBIERES } from './constantes';
-import { versCSV, versCSVSemis, versCSVTourbieres } from '../outils/csv';
+import { versCSV, versCSVSemis, versCSVTourbieres } from '../sauvegarde/shared/csv';
 import { datesDe, photosDe, plantesDe } from '../shared/fiches';
 import { DonneesService } from './donnees.service';
 
