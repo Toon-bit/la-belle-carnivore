@@ -1,4 +1,4 @@
-/* ecrans/collection/liste-collection.ts — écran « Collection » (#/)
+/* collection/liste-collection/liste-collection.ts — écran « Collection » (#/)
    Liste des plantes : barre de recherche et puces de filtre collées en haut,
    plantes regroupées par genre (titre bordeaux + compteur), miniature de la photo principale. */
 import { Component, computed, inject, signal } from '@angular/core';

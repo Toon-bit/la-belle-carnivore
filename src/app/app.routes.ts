@@ -22,9 +22,9 @@
      Sauvegarde                #/reglages                  Sauvegarde
    Une adresse inconnue affiche la Collection. */
 import { Routes } from '@angular/router';
-import { EditionPlante } from './ecrans/collection/edition-plante';
-import { FichePlante } from './ecrans/collection/fiche-plante';
-import { ListeCollection } from './ecrans/collection/liste-collection';
+import { EditionPlante } from './collection/edition-plante/edition-plante';
+import { FichePlante } from './collection/fiche-plante/fiche-plante';
+import { ListeCollection } from './collection/liste-collection/liste-collection';
 import { EditionPollinisation } from './ecrans/pollinisations/edition-pollinisation';
 import { FichePollinisation } from './ecrans/pollinisations/fiche-pollinisation';
 import { ListePollinisations } from './ecrans/pollinisations/liste-pollinisations';

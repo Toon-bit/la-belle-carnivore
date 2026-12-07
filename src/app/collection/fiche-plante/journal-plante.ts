@@ -1,15 +1,15 @@
-/* ecrans/collection/journal-plante.ts — section « Journal » de la fiche plante :
+/* collection/fiche-plante/journal-plante.ts — section « Journal » de la fiche plante :
    <section lbc-journal [plante]="p"></section>
    Observations datées (fleurs, urnes ou pièges, notes), de la plus récente à la
    plus ancienne. « Ajouter une observation » ou « Modifier » ouvre un petit
    formulaire sur place ; les champs des urnes (nervures, opercule) n'apparaissent
-   que pour les plantes à urnes (voir outils/journal.ts). */
+   que pour les plantes à urnes (voir collection/shared/journal.ts). */
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { Observation, Plante } from '../../core/modeles';
 import { dateCourte, dateDuJour } from '../../shared/dates';
 import { nouvelId } from '../../shared/fiches';
-import { piegesDe, resumeObservation } from '../../outils/journal';
+import { piegesDe, resumeObservation } from '../shared/journal';
 import { comparateurFrancais, nomComplet } from '../../shared/texte';
 import { DonneesService } from '../../core/donnees.service';
 import { NavigationService } from '../../core/navigation.service';

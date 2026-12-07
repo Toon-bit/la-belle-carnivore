@@ -1,8 +1,8 @@
-/* outils/journal.ts — journal d'observation des plantes : champs selon le genre, résumé d'une observation.
+/* collection/shared/journal.ts — journal d'observation des plantes : champs selon le genre, résumé d'une observation.
    Les urnes (nervures, opercule…) ne concernent que les plantes à urnes ; pour les
    autres carnivores, les mêmes colonnes décrivent les pièges ou les feuilles. */
-import { Observation, Plante } from '../core/modeles';
-import { cleSimplifiee } from '../shared/texte';
+import { Observation, Plante } from '../../core/modeles';
+import { cleSimplifiee } from '../../shared/texte';
 
 /** Ce que l'on observe sur les pièges d'un genre (null : pas de pièges, ex. plante d'accompagnement) */
 export interface PiegesGenre {

@@ -11,8 +11,8 @@ import { CLE_JOURNAL, CLE_PLANTES, CLE_POLLINISATIONS, CLE_SEMIS, CLE_TOURBIERES
 import { DonneesService } from '../core/donnees.service';
 import { NavigationService } from '../core/navigation.service';
 import { ToastService } from '../core/toast.service';
-import { EditionPlante } from './collection/edition-plante';
-import { JournalPlante } from './collection/journal-plante';
+import { EditionPlante } from '../collection/edition-plante/edition-plante';
+import { JournalPlante } from '../collection/fiche-plante/journal-plante';
 import { EditionPollinisation } from './pollinisations/edition-pollinisation';
 import { EditionSemis } from './semis/edition-semis';
 import { EditionTourbiere } from './tourbieres/edition-tourbiere';

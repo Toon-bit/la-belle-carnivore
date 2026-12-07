@@ -1,4 +1,4 @@
-/* ecrans/collection/fiche-plante.ts — fiche d'une plante (#/plante/ID)
+/* collection/fiche-plante/fiche-plante.ts — fiche d'une plante (#/plante/ID)
    Photos, puis trois onglets pour garder la page courte :
      Fiche ..... identité, acquisition, registre ICPS, liens et notes ;
      Journal ... observations datées (journal-plante.ts) ;

@@ -1,7 +1,7 @@
 /* core/modeles/journal.ts — une observation du journal d'une plante (colonnes de journal.csv)
    Le journal est une liste à part (comme les semis) : chaque observation désigne
    sa plante par son identifiant (P012…). Les champs « pièges » s'appellent urnes,
-   pièges ou feuilles selon le genre (voir outils/journal.ts). */
+   pièges ou feuilles selon le genre (voir collection/shared/journal.ts). */
 import type { FicheBase } from './fiche';
 
 export interface Observation extends FicheBase {
