@@ -234,6 +234,15 @@ describe('Export puis import d’une sauvegarde', () => {
     expect(TestBed.inject(ToastService).message()).toBe('Export prêt');
   });
 
+  it('appliquer ne modifie pas les fiches lues dans le fichier', async () => {
+    const { sauvegarde, fichierExporte } = preparerTelephone();
+    await sauvegarde.exporter();
+    const lecture = await sauvegarde.lireFichier(fichierExporte());
+    const lectureAvant = structuredClone({ ...lecture, entrees: null });
+    await sauvegarde.appliquer(lecture, false);
+    expect({ ...lecture, entrees: null }).toEqual(lectureAvant);
+  });
+
   it('une collection seule sans photo, exportée en simple CSV, se réimporte à l’identique', async () => {
     const { donnees, sauvegarde, fichierExporte } = preparerTelephone();
     for (const sorte of SORTES) donnees.liste(sorte).set([]);

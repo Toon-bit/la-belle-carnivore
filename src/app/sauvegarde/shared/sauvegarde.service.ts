@@ -105,29 +105,30 @@ export class SauvegardeService {
       else if (!entetes.includes('genre') && entetes.every(entete => COLONNES_TOURBIERES.includes(entete))) texteTourbieres = texte;
       else texteCollection = texte;
     }
-    // photos : « photos/xxx.jpg@2026-09-29 » -> nom de fichier + date
-    const separerPhotos = (fiche: FicheBase): void => {
+    // photos : « photos/xxx.jpg@2026-09-29 » -> nom de fichier + date (rend une nouvelle fiche)
+    const separerPhotos = <T extends FicheBase>(fiche: T): T => {
       const dates: DatesPhotos = {};
-      fiche.photos = photosDe(fiche).map(photo => { const [nom, date] = photo.split('@'); if (date) dates[nom] = date; return nom; });
-      if (!fiche.photos.length) delete fiche.photos;
-      fiche._datesNoms = dates;
+      const photos = photosDe(fiche).map(photo => { const [nom, date] = photo.split('@'); if (date) dates[nom] = date; return nom; });
+      const separee: T = { ...fiche, photos, _datesNoms: dates };
+      if (!photos.length) delete separee.photos;
+      return separee;
     };
     const lecture: LectureImport & { ignorees: number } = { entrees, ignorees: 0 };
     if (texteCollection !== null) {
       const resultat = csvVersFiches<Plante>(lireCSV(texteCollection), COLONNES_CSV, 'P');
       if (resultat.erreur !== undefined && texteSemis === null && texteTourbieres === null) return { erreur: resultat.erreur };
-      if (resultat.erreur === undefined) { lecture.plantes = resultat.plantes.map(normaliserPhotos); lecture.plantes.forEach(separerPhotos); lecture.ignorees += resultat.ignorees; }
+      if (resultat.erreur === undefined) { lecture.plantes = resultat.plantes.map(normaliserPhotos).map(separerPhotos); lecture.ignorees += resultat.ignorees; }
     }
     if (texteSemis !== null) {
       const resultat = csvVersFiches<Semis>(lireCSV(texteSemis), COLONNES_SEMIS, 'S');
       if (resultat.erreur !== undefined && !lecture.plantes && texteTourbieres === null) return { erreur: resultat.erreur };
       if (resultat.erreur === undefined) {
-        lecture.semis = resultat.plantes.map(normaliserSemis); lecture.semis.forEach(separerPhotos); lecture.ignorees += resultat.ignorees;
+        lecture.semis = resultat.plantes.map(normaliserSemis).map(separerPhotos); lecture.ignorees += resultat.ignorees;
       }
     }
     if (texteTourbieres !== null) {
       const resultat = csvVersFiches<Tourbiere>(lireCSV(texteTourbieres), COLONNES_TOURBIERES, 'T');
-      if (resultat.erreur === undefined) { lecture.tourbieres = resultat.plantes.map(normaliserTourbiere); lecture.tourbieres.forEach(separerPhotos); lecture.ignorees += resultat.ignorees; }
+      if (resultat.erreur === undefined) { lecture.tourbieres = resultat.plantes.map(normaliserTourbiere).map(separerPhotos); lecture.ignorees += resultat.ignorees; }
     }
     if (texteJournal !== null) {
       // (identifiants O001… ; une observation sans date ou sans plante est laissée de côté)
@@ -146,8 +147,8 @@ export class SauvegardeService {
     return lecture;
   }
 
-  /* Rattache les photos importées : prises dans le zip, ou déjà présentes sur le téléphone */
-  private async resoudrePhotos(fiche: FicheBase, entrees: EntreesZip | null | undefined): Promise<void> {
+  /* Rattache les photos importées : prises dans le zip, ou déjà présentes sur le téléphone (rend une nouvelle fiche) */
+  private async resoudrePhotos<T extends FicheBase>(fiche: T, entrees: EntreesZip | null | undefined): Promise<T> {
     const ids: IdPhoto[] = [], dates: DatesPhotos = {};
     for (const nom of photosDe(fiche)) {
       const base = nom.replace(/^.*\//, '').replace(/\.jpe?g$/i, '');
@@ -161,16 +162,26 @@ export class SauvegardeService {
       } catch (erreur) { /* photo illisible : ignorée */ }
       if (id) { ids.push(id); if (fiche._datesNoms && fiche._datesNoms[nom]) dates[id] = fiche._datesNoms[nom]; }
     }
-    delete fiche._datesNoms;
-    if (ids.length) fiche.photos = ids; else delete fiche.photos;
-    if (Object.keys(dates).length) fiche.datesPhotos = dates;
+    const resolue: T = { ...fiche, photos: ids };
+    delete resolue._datesNoms;
+    if (!ids.length) delete resolue.photos;
+    if (Object.keys(dates).length) resolue.datesPhotos = dates;
+    return resolue;
+  }
+  // Rattache les photos de chaque fiche, une fiche après l'autre.
+  private async resoudrePhotosDe<T extends FicheBase>(fiches: T[], entrees: EntreesZip | null | undefined): Promise<T[]> {
+    const resolues: T[] = [];
+    for (const fiche of fiches) resolues.push(await this.resoudrePhotos(fiche, entrees));
+    return resolues;
   }
 
   // Applique un import lu par lireFichier : remplacer = true pour « Remplacer », false pour « Ajouter ».
   async appliquer(lecture: LectureImport, remplacer: boolean): Promise<void> {
     const donnees = this.donnees;
-    const plantesLues = lecture.plantes || [], semisLus = lecture.semis || [], tourbieresLues = lecture.tourbieres || [], journalLu = lecture.journal || [], pollinisationsLues = lecture.pollinisations || [];
-    for (const fiche of [...plantesLues, ...semisLus, ...tourbieresLues]) await this.resoudrePhotos(fiche, lecture.entrees);
+    const plantesLues = await this.resoudrePhotosDe(lecture.plantes || [], lecture.entrees);
+    const semisLus = await this.resoudrePhotosDe(lecture.semis || [], lecture.entrees);
+    const tourbieresLues = await this.resoudrePhotosDe(lecture.tourbieres || [], lecture.entrees);
+    const journalLu = lecture.journal || [], pollinisationsLues = lecture.pollinisations || [];
     const plantesAvant = donnees.plantes(), semisAvant = donnees.semis(), tourbieresAvant = donnees.tourbieres(), journalAvant = donnees.journal(), pollinisationsAvant = donnees.pollinisations(), importeAvant = donnees.meta().importe;
     try {
       for (const sorte of SORTES) localStorage.setItem(TIROIRS[sorte].avantImport, JSON.stringify(donnees.liste(sorte)()));
@@ -215,9 +226,9 @@ export class SauvegardeService {
     const cle = (plante: Plante): string => cleSimplifiee(nomComplet(plante));
     const deja = this.donnees.plantes();
     const plantes: Plante[] = [], doublons: string[] = [];
-    for (const plante of resultat.plantes) {
-      delete plante.photos; // pas de photos dans ce fichier : on les ajoute ensuite sur la fiche
-      plante._idGenere = true; // toujours une nouvelle fiche
+    for (const { photos, ...champs } of resultat.plantes) {
+      // (pas de photos dans ce fichier : on les ajoute ensuite sur la fiche ; toujours une nouvelle fiche)
+      const plante: Plante = { ...champs, _idGenere: true };
       const present = [...deja, ...plantes].some(autre => cle(autre) === cle(plante) &&
         ((!!plante.url && autre.url === plante.url) || cleSimplifiee(autre.fournisseur) === cleSimplifiee(plante.fournisseur)));
       if (present) doublons.push(nomComplet(plante)); else plantes.push(plante);
