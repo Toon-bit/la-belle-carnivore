@@ -3,11 +3,11 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CultivarBrut, LigneFiche } from '../../core/modeles';
-import { ChampFiche } from '../../shared/champ';
-import { Entete } from '../../shared/entete';
-import { IcoChevron } from '../../shared/icones';
-import { NomBotanique } from '../../shared/nom-botanique';
-import { Separateur } from '../../shared/separateur';
+import { ChampFiche } from '../../shared/champ/champ';
+import { Entete } from '../../shared/entete/entete';
+import { IcoChevron } from '../../shared/icones/icones';
+import { NomBotanique } from '../../shared/nom-botanique/nom-botanique';
+import { Separateur } from '../../shared/separateur/separateur';
 import { RegistreService } from '../../core/registre.service';
 import { messageDErreur } from '../../shared/chargement';
 

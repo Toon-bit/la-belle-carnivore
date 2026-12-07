@@ -3,11 +3,11 @@
    plantes regroupées par genre (titre bordeaux + compteur), miniature de la photo principale. */
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IcoChevron, IcoFeuille, IcoLoupe, IcoPlus } from '../../shared/icones';
-import { Mini } from '../../shared/mini';
-import { NomBotanique } from '../../shared/nom-botanique';
-import { Puces } from '../../shared/puces';
-import { Separateur } from '../../shared/separateur';
+import { IcoChevron, IcoFeuille, IcoLoupe, IcoPlus } from '../../shared/icones/icones';
+import { Mini } from '../../shared/mini/mini';
+import { NomBotanique } from '../../shared/nom-botanique/nom-botanique';
+import { Puces } from '../../shared/puces/puces';
+import { Separateur } from '../../shared/separateur/separateur';
 import { GENRES_PRINCIPAUX } from '../../core/constantes';
 import { photosDe } from '../../shared/fiches';
 import { comparateurFrancais, groupeFiltre, nomComplet, texteSimplifie } from '../../shared/texte';

@@ -4,10 +4,10 @@
    (bouton « Semer ces graines » : nouveau semis relié à la pollinisation). */
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IcoChevron } from '../../shared/icones';
-import { Entete } from '../../shared/entete';
-import { NomBotanique } from '../../shared/nom-botanique';
-import { Separateur } from '../../shared/separateur';
+import { IcoChevron } from '../../shared/icones/icones';
+import { Entete } from '../../shared/entete/entete';
+import { NomBotanique } from '../../shared/nom-botanique/nom-botanique';
+import { Separateur } from '../../shared/separateur/separateur';
 import { dateCourte, dateDuJour } from '../../shared/dates';
 import { datesDe, remplacerFiche } from '../../shared/fiches';
 import { parentDe, parentsDe, statutSuivant } from '../shared/pollinisations';

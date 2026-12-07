@@ -67,7 +67,7 @@ export interface ActionToast {
   executer: () => void;
 }
 
-/** Une ligne « intitulé / valeur » d'une fiche (voir shared/champ.ts) */
+/** Une ligne « intitulé / valeur » d'une fiche (voir shared/champ/champ.ts) */
 export interface LigneFiche {
   label: string;
   /** Valeur déjà mise en forme (texte simple) */

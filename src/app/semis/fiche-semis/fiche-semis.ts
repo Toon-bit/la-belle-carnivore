@@ -4,12 +4,12 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LigneFiche } from '../../core/modeles';
-import { BandePhotos } from '../../shared/bande-photos';
-import { ChampFiche } from '../../shared/champ';
-import { Entete } from '../../shared/entete';
-import { IcoChevron } from '../../shared/icones';
-import { NomBotanique } from '../../shared/nom-botanique';
-import { Separateur } from '../../shared/separateur';
+import { BandePhotos } from '../../shared/bande-photos/bande-photos';
+import { ChampFiche } from '../../shared/champ/champ';
+import { Entete } from '../../shared/entete/entete';
+import { IcoChevron } from '../../shared/icones/icones';
+import { NomBotanique } from '../../shared/nom-botanique/nom-botanique';
+import { Separateur } from '../../shared/separateur/separateur';
 import { dateCourte, dateDuJour } from '../../shared/dates';
 import { datesDe, remplacerFiche } from '../../shared/fiches';
 import { parentsDe, resumeStatut } from '../shared/pollinisations';

@@ -1,4 +1,4 @@
-/* collection/fiche-plante/journal-plante.ts — section « Journal » de la fiche plante :
+/* collection/journal-plante/journal-plante.ts — section « Journal » de la fiche plante :
    <section lbc-journal [plante]="p"></section>
    Observations datées (fleurs, urnes ou pièges, notes), de la plus récente à la
    plus ancienne. « Ajouter une observation » ou « Modifier » ouvre un petit

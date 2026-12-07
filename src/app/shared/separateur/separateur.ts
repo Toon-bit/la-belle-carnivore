@@ -1,4 +1,4 @@
-/* shared/separateur.ts — ornement de séparation sous les titres : <div lbc-separateur></div> */
+/* shared/separateur/separateur.ts — ornement de séparation sous les titres : <div lbc-separateur></div> */
 import { Component } from '@angular/core';
 
 @Component({

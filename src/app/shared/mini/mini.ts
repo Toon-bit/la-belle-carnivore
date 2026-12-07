@@ -1,7 +1,7 @@
-/* shared/mini.ts — miniature d'une photo dans une liste : <span lbc-mini [photo]="id">dessin</span>
+/* shared/mini/mini.ts — miniature d'une photo dans une liste : <span lbc-mini [photo]="id">dessin</span>
    Affiche le dessin (feuille, pot…) tant que la photo n'est pas chargée, ou s'il n'y en a pas. */
 import { Component, effect, inject, input, signal } from '@angular/core';
-import { PhotosService } from '../core/photos.service';
+import { PhotosService } from '../../core/photos.service';
 
 @Component({
   selector: 'span[lbc-mini]',

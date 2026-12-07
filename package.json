@@ -1,6 +1,6 @@
 {
   "name": "la-belle-carnivore",
-  "version": "3.6.4",
+  "version": "3.6.5",
   "private": true,
   "description": "Web app de collection de plantes carnivores (Angular)",
   "scripts": {

@@ -3,9 +3,9 @@
    puis les plantes de la collection qui sont dans la tourbière (cases à cocher par genre). */
 import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { Tourbiere } from '../../core/modeles';
-import { Entete } from '../../shared/entete';
-import { IcoLoupe } from '../../shared/icones';
-import { NomBotanique } from '../../shared/nom-botanique';
+import { Entete } from '../../shared/entete/entete';
+import { IcoLoupe } from '../../shared/icones/icones';
+import { NomBotanique } from '../../shared/nom-botanique/nom-botanique';
 import { nouvelId, plantesDe } from '../../shared/fiches';
 import { comparateurFrancais, nomComplet, texteSimplifie } from '../../shared/texte';
 import { DonneesService } from '../../core/donnees.service';

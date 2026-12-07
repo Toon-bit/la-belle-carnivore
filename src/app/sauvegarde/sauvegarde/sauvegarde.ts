@@ -5,7 +5,7 @@
    Le travail lui-même est fait par sauvegarde/shared/sauvegarde.service.ts. */
 import { Component, computed, inject, signal } from '@angular/core';
 import { LectureImport, Plante } from '../../core/modeles';
-import { Separateur } from '../../shared/separateur';
+import { Separateur } from '../../shared/separateur/separateur';
 import { VERSION } from '../../core/constantes';
 import { photosDe } from '../../shared/fiches';
 import { pluriel } from '../../shared/texte';

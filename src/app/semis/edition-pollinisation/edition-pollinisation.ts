@@ -3,7 +3,7 @@
    dans la collection, statut, date, date de récolte des graines, notes. */
 import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { Plante, Pollinisation, StatutPollinisation } from '../../core/modeles';
-import { Entete } from '../../shared/entete';
+import { Entete } from '../../shared/entete/entete';
 import { STATUTS_POLLINISATION } from '../../core/constantes';
 import { nouvelId } from '../../shared/fiches';
 import { nomCroisement } from '../shared/pollinisations';

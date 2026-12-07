@@ -1,4 +1,4 @@
-/* semis/shared/sous-menu-semis.ts — les deux sous-menus de l'onglet Semis :
+/* semis/shared/sous-menu-semis/sous-menu-semis.ts — les deux sous-menus de l'onglet Semis :
    « Semis » (#/semis) et « Pollinisation » (#/semis/pollinisations).
    Utilisation : <nav lbc-sous-menu-semis actif="semis"></nav> */
 import { Component, input } from '@angular/core';

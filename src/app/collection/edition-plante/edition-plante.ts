@@ -5,7 +5,7 @@
 import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { Champ, Plante } from '../../core/modeles';
-import { Entete } from '../../shared/entete';
+import { Entete } from '../../shared/entete/entete';
 import { CHAMPS, GENRES_FORMULAIRE, SECTIONS } from '../../core/constantes';
 import { photosDe, nouvelId } from '../../shared/fiches';
 import { nomComplet } from '../../shared/texte';

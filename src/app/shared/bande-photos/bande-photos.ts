@@ -1,16 +1,16 @@
-/* shared/bande-photos.ts — bandeau de photos d'une fiche (plante ou semis), avec le
+/* shared/bande-photos/bande-photos.ts — bandeau de photos d'une fiche (plante ou semis), avec le
    bouton « Ajouter une photo ». Toucher une photo l'ouvre en plein écran (visionneuse).
    Photos datées (semis) : la date s'affiche sur chaque vignette ;
    sinon la première photo porte la mention « principale ». */
 import { Component, DestroyRef, effect, inject, input, signal, untracked } from '@angular/core';
-import { Fiche, IdPhoto, SorteFiche } from '../core/modeles';
-import { dateCourte } from './dates';
-import { dateDePhoto, photosDe } from './fiches';
-import { DonneesService } from '../core/donnees.service';
-import { PhotosService } from '../core/photos.service';
-import { ToastService } from '../core/toast.service';
-import { VisionneuseService } from '../core/visionneuse.service';
-import { IcoAppareil } from './icones';
+import { Fiche, IdPhoto, SorteFiche } from '../../core/modeles';
+import { dateCourte } from '../dates';
+import { dateDePhoto, photosDe } from '../fiches';
+import { DonneesService } from '../../core/donnees.service';
+import { PhotosService } from '../../core/photos.service';
+import { ToastService } from '../../core/toast.service';
+import { VisionneuseService } from '../../core/visionneuse.service';
+import { IcoAppareil } from '../icones/icones';
 
 /** Une vignette du bandeau */
 interface Vignette { rang: number; url: string; etiquette: string; badge: string }

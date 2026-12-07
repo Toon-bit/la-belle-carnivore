@@ -1,4 +1,4 @@
-/* registre/shared/sous-menu-registre.ts — les trois sous-menus de l'onglet Registre :
+/* registre/shared/sous-menu-registre/sous-menu-registre.ts — les trois sous-menus de l'onglet Registre :
    « Cultivars ICPS » (#/registre), « Espèces » (#/registre/especes) et « En vente » (#/registre/en-vente).
    Utilisation : <nav lbc-sous-menu-registre actif="icps"></nav> */
 import { Component, input } from '@angular/core';

@@ -47,37 +47,18 @@ L'ordre de priorité en cas de conflit est : **comportement correct > lisibilit�
 
 ## Architecture
 
-Arborescence du guide de style Angular : un dossier par fonctionnalité, pas de dossier par type de fichier (`components/`, `services/`, `modeles/`). Repères : l'arborescence du [guide v17](https://v17.angular.io/guide/styleguide#file-tree) pour les dossiers `core/` et `shared/`, et le [guide actuel](https://angular.dev/style-guide) pour les noms de fichiers (Angular 22 : composants autonomes, aucun `NgModule`).
+Dossiers du [guide de style Angular v17](https://v17.angular.io/guide/styleguide#file-tree), noms de fichiers du [guide actuel](https://angular.dev/style-guide) (`user-profile.ts`, sans suffixe `.component`, sans `NgModule`) :
 
 ```
-src/
-  main.ts                 Point d'entrée : démarre l'app (app.config.ts).
-  index.html
-  styles/                 Styles globaux, une feuille par onglet.
-  app/
-    app.ts|html|spec.ts   Composant racine.
-    app.config.ts         Fournisseurs de l'app.
-    app.routes.ts         Routes.
-    core/                 Services uniques de l'app, utilisés par plusieurs
-                          fonctionnalités (données, navigation, toast…), et
-                          types des fiches.
-    shared/               Composants, filtres et fonctions pures utilisés par
-                          plusieurs fonctionnalités.
-    <fonctionnalite>/     Un dossier par onglet : collection, semis (avec les
-                          pollinisations), tourbieres, registre, sauvegarde.
-      <ecran>/            Un dossier par écran : <ecran>.ts|html|spec.ts.
-      shared/             Services, types et fonctions pures propres à cette
-                          fonctionnalité, utilisés par plusieurs de ses écrans.
+src/app/
+  core/                services uniques de l'app, modèles de données, constantes
+  shared/              ce que plusieurs fonctionnalités partagent
+  <fonctionnalite>/    un dossier par fonctionnalité
+    <composant>/       un dossier par composant : .ts, .html et .spec.ts
+    shared/            ce que plusieurs composants de la fonctionnalité partagent
 ```
 
-- Fichiers : mots séparés par des tirets, sans suffixe de type (`fiche-plante.ts`, pas `fiche-plante.component.ts`). Le `.ts`, le `.html` et le `.spec.ts` d'un composant sont côte à côte et portent le même nom.
-- Un fichier, un concept (un composant, un service ou un ensemble de fonctions sur un même sujet). Pas de nom fourre-tout (`utils.ts`, `helpers.ts`).
-- Un fichier va dans le dossier le plus proche de ceux qui l'utilisent : l'écran, puis le `shared/` de la fonctionnalité, puis `shared/` ou `core/`. On le remonte quand une deuxième fonctionnalité en a besoin.
-- Un écran n'importe jamais un fichier d'un autre écran ni d'une autre fonctionnalité : ce qui est partagé passe par un `shared/` ou par `core/`.
-- Logique métier en fonctions pures, dans des fichiers sans Angular (ex. `shared/possession.ts`) : aucun accès au DOM, au réseau, au stockage ni à l'horloge ; 100 % testables unitairement.
-- Les services Angular (`<nom>.service.ts`, comme `donnees.service.ts`) font les accès externes (fetch, localStorage, IndexedDB) et appellent ces fonctions pures.
-- Un composant ne contient aucune règle métier : un gestionnaire d'événement fait au plus lire l'entrée, appeler une fonction pure ou un service, afficher le résultat.
-- Pas d'état global mutable hors des services de `core/`.
+- La logique métier est en fonctions pures (sans DOM, réseau, stockage ni horloge), testées unitairement. Les services font les accès externes ; les composants affichent et appellent, sans règle métier.
 
 ## TypeScript
 
@@ -87,7 +68,7 @@ src/
 - Préfère les fonctions pures et `const`. Utilise les classes seulement quand un état encapsulé le justifie.
 - Typage explicite des paramètres et des retours des fonctions exportées.
 - Nommage : des noms métier explicites, pas d'abréviations (`calculerTotalTTC`, pas `calc`). Fonctions = verbe, booléens = `est`/`a`/`peut` ou `is`/`has`/`can`.
-- Chaque variable, constante, paramètre (y compris ceux des fonctions fléchées courtes) et propriété porte un nom qui dit ce qu'il contient : `plante`, `observation`, `cultivarA`, pas `p`, `o`, `a`. Pas de nom d'une ou deux lettres ni d'abréviation (`res`, `nb`, `idx`, `po`). Seule exception : `i` et `j` comme compteurs de boucle `for`.
+- Chaque variable, constante, paramètre (y compris ceux des fonctions fléchées courtes) et propriété porte un nom qui dit ce qu'il contient : `client`, `commande`, `produitA`, pas `c`, `cmd`, `a`. Pas de nom d'une ou deux lettres ni d'abréviation (`res`, `nb`, `idx`, `po`). Seule exception : `i` et `j` comme compteurs de boucle `for`.
 - Fonctions courtes : au-delà d'une trentaine de lignes, envisage un découpage.
 - Gestion d'erreurs : jamais de `catch` vide. Soit on traite l'erreur, soit on la propage.
 
@@ -115,7 +96,7 @@ src/
 4. **Séparer les intentions** : ne mélange pas refactoring et nouvelle fonctionnalité dans la même étape.
 5. **Règle du boy-scout** : tu peux améliorer légèrement le code que tu touches (nom, petite extraction), mais signale tout refactoring plus large au lieu de le faire.
 6. **Résumé final** : indique ce qui a changé, pourquoi, et ce qui reste à faire ou te paraît risqué.
-7. **Numéro de version** : chaque PR monte le champ `version` de `package.json` (avec `npm version <numéro> --no-git-tag-version`, qui met aussi `package-lock.json` à jour). Le deuxième chiffre pour une nouvelle fonction (3.6.1 → 3.7.0), le dernier pour une correction ou un nettoyage (3.6.0 → 3.6.1). C'est la seule source du numéro : l'onglet Sauvegarde et le cache hors connexion le reprennent.
+7. **Numéro de version** : chaque PR monte le champ `version` de `package.json` (avec `npm version <numéro> --no-git-tag-version`, qui met aussi `package-lock.json` à jour). Le deuxième chiffre pour une nouvelle fonction (1.2.3 → 1.3.0), le dernier pour une correction ou un nettoyage (1.2.3 → 1.2.4). C'est la seule source du numéro de version.
 
 ## Definition of Done
 
