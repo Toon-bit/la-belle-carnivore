@@ -151,7 +151,7 @@ export class EditionPlante implements OnInit {
     }
     this.navigation.formModifie = false;
     this.donnees.plantes.set(plantes);
-    this.donnees.sauver();
+    this.donnees.sauver('plantes');
     this.toast.afficher(existante ? 'Fiche enregistrée' : 'Plante ajoutée');
     this.navigation.revenirA(existante ? `/plante/${donnees.id}` : '/');
   }
@@ -168,11 +168,11 @@ export class EditionPlante implements OnInit {
     const position = this.donnees.plantes().indexOf(existante);
     this.donnees.plantes.set(this.donnees.plantes().filter(plante => plante !== existante));
     this.navigation.formModifie = false;
-    this.donnees.sauver();
+    this.donnees.sauver('plantes');
     this.toast.afficher(`${nomComplet(existante)} supprimée`, { label: 'Annuler', executer: () => {
       const plantes = this.donnees.plantes().slice(); plantes.splice(position, 0, existante);
       this.donnees.plantes.set(plantes);
-      this.donnees.sauver();
+      this.donnees.sauver('plantes');
       this.toast.afficher('Plante restaurée');
       this.navigation.aller(`/plante/${existante.id}`);
     } });

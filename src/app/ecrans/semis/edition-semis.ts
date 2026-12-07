@@ -120,13 +120,13 @@ export class EditionSemis implements OnInit {
     else { donnees.id = nouvelId(semis, 'S'); semis.push(donnees); }
     this.navigation.formModifie = false;
     this.donnees.semis.set(semis);
-    this.donnees.sauverSemis();
+    this.donnees.sauver('semis');
     // Graines semées : la pollinisation d'origine passe à « graines récoltées » si ce n'était pas fait
     const pollinisationOrigine = !existant && this.origine ? this.origine.pollinisation : null;
     if (pollinisationOrigine && (pollinisationOrigine.statut === 'prévue' || pollinisationOrigine.statut === 'réalisée' || !pollinisationOrigine.statut)) {
       const recoltee: Pollinisation = { ...pollinisationOrigine, statut: 'graines récoltées', date_recolte: pollinisationOrigine.date_recolte || dateDuJour() };
       this.donnees.pollinisations.set(remplacerFiche(this.donnees.pollinisations(), recoltee));
-      this.donnees.sauverPollinisations();
+      this.donnees.sauver('pollinisations');
     }
     this.toast.afficher(existant ? 'Semis enregistré' : 'Semis ajouté');
     // (un semis fait depuis une pollinisation ramène à la fiche de celle-ci)
@@ -144,11 +144,11 @@ export class EditionSemis implements OnInit {
     const position = this.donnees.semis().indexOf(existant);
     this.donnees.semis.set(this.donnees.semis().filter(semis => semis !== existant));
     this.navigation.formModifie = false;
-    this.donnees.sauverSemis();
+    this.donnees.sauver('semis');
     this.toast.afficher(`${nomComplet(existant)} supprimé`, { label: 'Annuler', executer: () => {
       const listeSemis = this.donnees.semis().slice(); listeSemis.splice(position, 0, existant);
       this.donnees.semis.set(listeSemis);
-      this.donnees.sauverSemis();
+      this.donnees.sauver('semis');
       this.toast.afficher('Semis restauré');
       this.navigation.aller(`/semis/${existant.id}`);
     } });

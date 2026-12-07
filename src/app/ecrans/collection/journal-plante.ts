@@ -88,7 +88,7 @@ export class JournalPlante {
     for (const champ of CHAMPS_OBSERVATION) { if (champ !== 'date') { if (valeurSaisie(champ)) observation[champ] = valeurSaisie(champ); else delete observation[champ]; } }
     if (existante) journal[journal.indexOf(existante)] = observation; else journal.push(observation);
     this.donnees.journal.set(journal);
-    this.donnees.sauverJournal();
+    this.donnees.sauver('journal');
     this.fermer();
     this.toast.afficher(existante ? 'Observation enregistrée' : `Observation du ${dateCourte(observation.date)} ajoutée`);
   }
@@ -104,12 +104,12 @@ export class JournalPlante {
     }
     const position = this.donnees.journal().indexOf(existante);
     this.donnees.journal.set(this.donnees.journal().filter(observation => observation !== existante));
-    this.donnees.sauverJournal();
+    this.donnees.sauver('journal');
     this.fermer();
     this.toast.afficher('Observation supprimée', { label: 'Annuler', executer: () => {
       const journal = this.donnees.journal().slice(); journal.splice(position, 0, existante);
       this.donnees.journal.set(journal);
-      this.donnees.sauverJournal();
+      this.donnees.sauver('journal');
       this.toast.afficher('Observation restaurée');
     } });
   }

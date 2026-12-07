@@ -10,12 +10,11 @@
    Les listes sont des « signaux » Angular : chaque écran qui les lit se
    redessine tout seul quand elles changent. Une fiche n'est jamais modifiée sur
    place : on met dans la liste une nouvelle fiche (voir remplacerFiche), puis on
-   appelle sauver(), sauverSemis(), sauverPollinisations(), sauverTourbieres() ou
-   sauverJournal() (ou simplement remplacer(sorte, fiche)). */
-import { Injectable, computed, inject, signal } from '@angular/core';
-import { ConseilGenre, Fiche, Meta, Observation, Plante, Pollinisation, Semis, SorteFiche, Tourbiere } from '../modeles';
-import { CLE_JOURNAL, CLE_META, CLE_PLANTES, CLE_POLLINISATIONS, CLE_SEMIS, CLE_TOURBIERES, GENRES_PRINCIPAUX } from '../outils/constantes';
-import { integrerGraines, normaliserPhotos, normaliserSemis, normaliserTourbiere, remplacerFiche } from '../outils/fiches';
+   appelle sauver(sorte) (ou simplement remplacer(sorte, fiche)). */
+import { Injectable, WritableSignal, computed, inject, signal } from '@angular/core';
+import { ConseilGenre, Fiche, FichesParSorte, Meta, Observation, Plante, Pollinisation, Semis, Sorte, SorteFiche, Tourbiere } from '../modeles';
+import { CLE_META, CLE_PLANTES, GENRES_PRINCIPAUX, SORTES, TIROIRS } from '../outils/constantes';
+import { integrerGraines, normaliser, normaliserPhotos, remplacerFiche } from '../outils/fiches';
 import { comparateurFrancais, pluriel } from '../outils/texte';
 import { dateDuJour } from '../outils/dates';
 import { ToastService } from './toast.service';
@@ -32,6 +31,11 @@ export class DonneesService {
   readonly pollinisations = signal<Pollinisation[]>([]);
   /** Journal d'observation des plantes (toutes les plantes, chaque observation porte l'id de sa plante) */
   readonly journal = signal<Observation[]>([]);
+  // La liste d'une sorte de données (voir SORTES).
+  private readonly listes: { [S in Sorte]: WritableSignal<FichesParSorte[S][]> } = {
+    plantes: this.plantes, semis: this.semis, tourbieres: this.tourbieres, journal: this.journal, pollinisations: this.pollinisations,
+  };
+  liste<S extends Sorte>(sorte: S): WritableSignal<FichesParSorte[S][]> { return this.listes[sorte]; }
   readonly meta = signal<Meta>({});
   /** Conseils de culture par genre (data/conseils.json) */
   readonly conseils = signal<ConseilGenre[]>([]);
@@ -59,17 +63,14 @@ export class DonneesService {
       this.toast.afficher('Enregistrement impossible : stockage du téléphone plein ou bloqué');
     }
   }
-  // Enregistre les plantes (appelée après chaque changement de la liste).
-  sauver(): void { this.ecrire(CLE_PLANTES, this.plantes()); }
-  sauverSemis(): void { this.ecrire(CLE_SEMIS, this.semis()); }
-  sauverTourbieres(): void { this.ecrire(CLE_TOURBIERES, this.tourbieres()); }
-  sauverPollinisations(): void { this.ecrire(CLE_POLLINISATIONS, this.pollinisations()); }
-  sauverJournal(): void { this.ecrire(CLE_JOURNAL, this.journal()); }
+  // Enregistre la liste d'une sorte de données (appelée après chaque changement de la liste).
+  sauver(sorte: Sorte): void { this.ecrire(TIROIRS[sorte].courant, this.liste(sorte)()); }
   // Remplace une fiche (même identifiant) dans la liste de sa sorte, puis enregistre cette liste (utilisé par les photos).
   remplacer(sorte: SorteFiche, fiche: Fiche): void {
-    if (sorte === 'semis') { this.semis.set(remplacerFiche(this.semis(), fiche)); this.sauverSemis(); }
-    else if (sorte === 'tourbiere') { this.tourbieres.set(remplacerFiche(this.tourbieres(), fiche)); this.sauverTourbieres(); }
-    else { this.plantes.set(remplacerFiche(this.plantes(), fiche)); this.sauver(); }
+    if (sorte === 'semis') this.semis.set(remplacerFiche(this.semis(), fiche));
+    else if (sorte === 'tourbieres') this.tourbieres.set(remplacerFiche(this.tourbieres(), fiche));
+    else this.plantes.set(remplacerFiche(this.plantes(), fiche));
+    this.sauver(sorte);
   }
   // Enregistre seulement les informations de suivi (ex. date du dernier export).
   mettreAJourMeta(changement: Partial<Meta>): void {
@@ -96,20 +97,23 @@ export class DonneesService {
     }
     this.meta.set(meta);
     this.plantes.set(plantes);
-    this.semis.set(JSON.parse(localStorage.getItem(CLE_SEMIS) || '[]').map(normaliserSemis));
-    this.tourbieres.set(JSON.parse(localStorage.getItem(CLE_TOURBIERES) || '[]').map(normaliserTourbiere));
-    this.journal.set(JSON.parse(localStorage.getItem(CLE_JOURNAL) || '[]'));
-    this.pollinisations.set(JSON.parse(localStorage.getItem(CLE_POLLINISATIONS) || '[]'));
+    for (const sorte of SORTES) if (sorte !== 'plantes') this.lireTiroir(sorte);
     // Les plantes « graines » partent dans l'onglet Semis
     const migration = integrerGraines(this.plantes(), this.semis());
     if (migration.nombreGraines) {
       this.plantes.set(migration.plantes); this.semis.set(migration.semis);
-      this.sauver(); this.sauverSemis();
+      this.sauver('plantes'); this.sauver('semis');
       setTimeout(() => this.toast.afficher(`${pluriel(migration.nombreGraines, 'lot de graines déplacé', 'lots de graines déplacés')} vers Semis`), 600);
     }
     fetch('data/conseils.json').then(reponse => reponse.json()).then((conseils: ConseilGenre[]) => this.conseils.set(conseils)).catch(() => {});
     // Demande au navigateur de ne pas effacer les données de lui-même
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  }
+
+  // Reprend la liste d'une sorte de données enregistrée sur le téléphone.
+  private lireTiroir<S extends Sorte>(sorte: S): void {
+    const liste: FichesParSorte[S][] = JSON.parse(localStorage.getItem(TIROIRS[sorte].courant) || '[]');
+    this.liste(sorte).set(liste.map(fiche => normaliser(sorte, fiche)));
   }
 
   /* ---------- Suggestions des formulaires ---------- */

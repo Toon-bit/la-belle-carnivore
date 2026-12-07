@@ -6,7 +6,7 @@
     <p class="capitales">{{ fiche.sousTitre }}</p>
   </div>
   <div lbc-separateur></div>
-  <div id="photos" class="photos"><lbc-bande-photos [fiche]="fiche.plante" sorte="plante" /></div>
+  <div id="photos" class="photos"><lbc-bande-photos [fiche]="fiche.plante" sorte="plantes" /></div>
   @if (fiche.plante.a_verifier) {
     <p class="alerte"><strong>À vérifier :</strong> {{ fiche.plante.a_verifier }}</p>
   }

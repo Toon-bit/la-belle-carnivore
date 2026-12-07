@@ -85,12 +85,12 @@ export class FicheTourbiere {
     this.toast.afficher(fichiers.length > 1 ? `Ajout de ${fichiers.length} photos…` : 'Ajout de la photo…');
     const { fiche, nombreAjoutees } = await this.photos.ajouter(tourbiere, fichiers, true, message => this.toast.afficher(message));
     if (!nombreAjoutees) return;
-    this.donnees.remplacer('tourbiere', fiche);
+    this.donnees.remplacer('tourbieres', fiche);
     this.toast.afficher(nombreAjoutees > 1 ? `${nombreAjoutees} photos ajoutées` : 'Photo ajoutée');
   }
 
   ouvrir(rang: number): void {
     const tourbiere = this.tourbiere();
-    if (tourbiere) this.visionneuse.ouvrir({ fiche: tourbiere, sorte: 'tourbiere', depart: rang, urls: this.urls, dates: true });
+    if (tourbiere) this.visionneuse.ouvrir({ fiche: tourbiere, sorte: 'tourbieres', depart: rang, urls: this.urls, dates: true });
   }
 }

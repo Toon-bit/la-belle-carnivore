@@ -54,7 +54,7 @@ export class FichePollinisation {
     if (vue.suivant === 'réalisée') pollinisation.date = dateDuJour();
     if (vue.suivant === 'graines récoltées' && !pollinisation.date_recolte) pollinisation.date_recolte = dateDuJour();
     this.donnees.pollinisations.set(remplacerFiche(this.donnees.pollinisations(), pollinisation));
-    this.donnees.sauverPollinisations();
+    this.donnees.sauver('pollinisations');
     this.toast.afficher(vue.suivant === 'réalisée' ? 'Pollinisation notée comme réalisée' : 'Graines récoltées');
   }
 }

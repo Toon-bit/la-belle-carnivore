@@ -101,7 +101,7 @@ export class EditionTourbiere implements OnInit {
     else { donnees.id = nouvelId(liste, 'T'); liste.push(donnees); }
     this.navigation.formModifie = false;
     this.donnees.tourbieres.set(liste);
-    this.donnees.sauverTourbieres();
+    this.donnees.sauver('tourbieres');
     this.toast.afficher(existante ? 'Tourbière enregistrée' : 'Tourbière ajoutée');
     if (existante) this.navigation.revenirA(`/tourbieres/${donnees.id}`);
     else this.navigation.remplacer(`/tourbieres/${donnees.id}`); // nouvelle : directement sur sa fiche, pour la première photo
@@ -118,11 +118,11 @@ export class EditionTourbiere implements OnInit {
     const position = this.donnees.tourbieres().indexOf(existante);
     this.donnees.tourbieres.set(this.donnees.tourbieres().filter(tourbiere => tourbiere !== existante));
     this.navigation.formModifie = false;
-    this.donnees.sauverTourbieres();
+    this.donnees.sauver('tourbieres');
     this.toast.afficher(`${existante.nom} supprimée`, { label: 'Annuler', executer: () => {
       const tourbieres = this.donnees.tourbieres().slice(); tourbieres.splice(position, 0, existante);
       this.donnees.tourbieres.set(tourbieres);
-      this.donnees.sauverTourbieres();
+      this.donnees.sauver('tourbieres');
       this.toast.afficher('Tourbière restaurée');
       this.navigation.aller(`/tourbieres/${existante.id}`);
     } });

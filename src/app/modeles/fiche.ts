@@ -29,5 +29,5 @@ export interface FicheBase {
   [colonne: string]: ValeurChamp;
 }
 
-/** Les trois sortes de fiches, pour savoir quelle liste enregistrer */
-export type SorteFiche = 'plante' | 'semis' | 'tourbiere';
+/** Les trois sortes de fiches qui ont des photos, pour savoir quelle liste enregistrer */
+export type SorteFiche = 'plantes' | 'semis' | 'tourbieres';

@@ -5,7 +5,7 @@
    données, champs des fiches, colonnes des fichiers CSV, mois.
    Ne pas changer les noms des tiroirs : ce sont eux qui retrouvent les
    données déjà enregistrées sur l'iPhone. */
-import { Section, StatutPollinisation } from '../modeles';
+import { Section, Sorte, SorteFiche, StatutPollinisation } from '../modeles';
 import paquet from '../../../package.json';
 
 // Numéro affiché dans l'onglet Sauvegarde : le champ « version » de package.json.
@@ -23,6 +23,18 @@ export const CLE_JOURNAL = 'lbc.journal.v1';
 export const CLE_JOURNAL_AVANT_IMPORT = 'lbc.journal.avant-import';
 export const CLE_POLLINISATIONS = 'lbc.pollinisations.v1';
 export const CLE_POLLINISATIONS_AVANT_IMPORT = 'lbc.pollinisations.avant-import';
+
+// Les 5 sortes de données, dans l'ordre, avec leur tiroir et celui de leur copie d'avant import.
+export const SORTES: Sorte[] = ['plantes', 'semis', 'tourbieres', 'journal', 'pollinisations'];
+// Les sortes de fiches qui ont des photos.
+export const SORTES_AVEC_PHOTOS: SorteFiche[] = ['plantes', 'semis', 'tourbieres'];
+export const TIROIRS: Record<Sorte, { courant: string; avantImport: string }> = {
+  plantes: { courant: CLE_PLANTES, avantImport: CLE_AVANT_IMPORT },
+  semis: { courant: CLE_SEMIS, avantImport: CLE_SEMIS_AVANT_IMPORT },
+  tourbieres: { courant: CLE_TOURBIERES, avantImport: CLE_TOURBIERES_AVANT_IMPORT },
+  journal: { courant: CLE_JOURNAL, avantImport: CLE_JOURNAL_AVANT_IMPORT },
+  pollinisations: { courant: CLE_POLLINISATIONS, avantImport: CLE_POLLINISATIONS_AVANT_IMPORT },
+};
 
 // Étapes d'une pollinisation, dans l'ordre (la dernière est un abandon).
 export const STATUTS_POLLINISATION: StatutPollinisation[] = ['prévue', 'réalisée', 'graines récoltées', 'échouée'];

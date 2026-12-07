@@ -55,7 +55,7 @@ export class FicheSemis {
     if (datesDe(vue.semis).includes(date)) { this.toast.afficher('Cette date est déjà notée'); return; }
     const semis = { ...vue.semis, dates: datesDe({ dates: [...datesDe(vue.semis), date] }) };
     this.donnees.semis.set(remplacerFiche(this.donnees.semis(), semis));
-    this.donnees.sauverSemis();
+    this.donnees.sauver('semis');
     this.toast.afficher(`Semis du ${dateCourte(date)} ajouté`);
     champ.value = this.aujourdhui;
   }

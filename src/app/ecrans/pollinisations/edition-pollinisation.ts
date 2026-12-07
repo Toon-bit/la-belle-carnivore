@@ -107,7 +107,7 @@ export class EditionPollinisation implements OnInit {
     else { donnees.id = nouvelId(liste, 'X'); liste.push(donnees); }
     this.navigation.formModifie = false;
     this.donnees.pollinisations.set(liste);
-    this.donnees.sauverPollinisations();
+    this.donnees.sauver('pollinisations');
     this.toast.afficher(existante ? 'Pollinisation enregistrée' : 'Pollinisation ajoutée');
     if (existante) this.navigation.revenirA(`/semis/pollinisations/${existante.id}`);
     else this.navigation.remplacer(`/semis/pollinisations/${donnees.id}`);
@@ -124,11 +124,11 @@ export class EditionPollinisation implements OnInit {
     const position = this.donnees.pollinisations().indexOf(existante);
     this.donnees.pollinisations.set(this.donnees.pollinisations().filter(pollinisation => pollinisation !== existante));
     this.navigation.formModifie = false;
-    this.donnees.sauverPollinisations();
+    this.donnees.sauver('pollinisations');
     this.toast.afficher(`${nomCroisement(existante, this.donnees.plantes())} supprimée`, { label: 'Annuler', executer: () => {
       const pollinisations = this.donnees.pollinisations().slice(); pollinisations.splice(position, 0, existante);
       this.donnees.pollinisations.set(pollinisations);
-      this.donnees.sauverPollinisations();
+      this.donnees.sauver('pollinisations');
       this.toast.afficher('Pollinisation restaurée');
       this.navigation.aller(`/semis/pollinisations/${existante.id}`);
     } });

@@ -1,6 +1,6 @@
 /* outils/fiches.ts — outils communs aux plantes, semis et tourbières :
    photos d'une fiche, dates de semis, identifiants, graines → semis, fusion d'un import. */
-import { FicheBase, IdPhoto, Plante, Semis, Tourbiere } from '../modeles';
+import { FicheBase, FichesParSorte, IdPhoto, Plante, Semis, Sorte, Tourbiere } from '../modeles';
 
 // Liste des identifiants de photos d'une fiche (plante, semis ou tourbière).
 export const photosDe = (fiche: Pick<FicheBase, 'photos'>): IdPhoto[] => fiche.photos ?? [];
@@ -34,6 +34,12 @@ export function normaliserTourbiere(tourbiere: Tourbiere): Tourbiere {
   const lue = normaliserPhotos(tourbiere);
   return tourbiere.plantes === undefined ? lue : { ...lue, plantes: listeLue(tourbiere.plantes, /[|,;\s]+/) };
 }
+// Fiche lue d'une sorte de données (le journal et les pollinisations n'ont pas de colonne « liste »).
+const NORMALISATIONS: { [S in Sorte]: (fiche: FichesParSorte[S]) => FichesParSorte[S] } = {
+  plantes: normaliserPhotos, semis: normaliserSemis, tourbieres: normaliserTourbiere,
+  journal: observation => observation, pollinisations: pollinisation => pollinisation,
+};
+export const normaliser = <S extends Sorte>(sorte: S, fiche: FichesParSorte[S]): FichesParSorte[S] => NORMALISATIONS[sorte](fiche);
 export const derniereDate = (semis: Semis): string => datesDe(semis).slice(-1)[0] || '';
 
 // Nouvelle liste où la fiche de même identifiant est remplacée (les fiches ne sont jamais
