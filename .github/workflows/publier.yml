@@ -30,6 +30,10 @@ jobs:
           cache: npm
       - name: Installer les outils (Angular, TypeScript)
         run: npm ci
+      - name: Vérifier les types
+        run: npm run verifier
+      - name: Lancer les tests (l'app n'est pas publiée s'ils échouent)
+        run: npm test
       - name: Compiler l'app
         run: npm run build
       - uses: actions/configure-pages@v6

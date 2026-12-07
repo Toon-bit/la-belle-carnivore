@@ -7,7 +7,10 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build && node scripts/apres-compilation.mjs",
-    "verifier": "ngc -p tsconfig.app.json --noEmit"
+    "verifier": "ngc -p tsconfig.app.json --noEmit && tsc -p tsconfig.spec.json --noEmit",
+    "test": "npm run test:app && npm run test:releve",
+    "test:app": "ng test --watch=false",
+    "test:releve": "node --test \"scripts/**/*.test.mjs\""
   },
   "dependencies": {
     "@angular/common": "^22.3.0",
@@ -22,6 +25,8 @@
     "@angular/build": "^22.3.0",
     "@angular/cli": "^22.3.0",
     "@angular/compiler-cli": "^22.3.0",
-    "typescript": "~6.0.2"
+    "jsdom": "^31.0.1",
+    "typescript": "~6.0.2",
+    "vitest": "^5.1.2"
   }
 }

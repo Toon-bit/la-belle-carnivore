@@ -54,6 +54,10 @@
             "development": { "buildTarget": "la-belle-carnivore:build:development" }
           },
           "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": { "tsConfig": "tsconfig.spec.json" }
         }
       }
     }

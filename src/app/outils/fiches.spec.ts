@@ -1,0 +1,117 @@
+/* Tests de caractérisation de outils/fiches.ts : identifiants, photos et dates
+   des fiches, déplacement des graines vers les semis, fusion d'un import. */
+import { describe, expect, it } from 'vitest';
+import { Plante, Semis } from '../modeles';
+import { datesDe, fusionner, integrerGraines, nouvelId, photosDe, plantesDe, sansMarque } from './fiches';
+
+describe('photosDe', () => {
+  it('renvoie la liste telle quelle quand les photos sont déjà une liste', () => {
+    expect(photosDe({ photos: ['ph1', 'ph2'] })).toEqual(['ph1', 'ph2']);
+  });
+  it('découpe le texte « a|b » d’un CSV importé, sans morceaux vides', () => {
+    expect(photosDe({ photos: 'a.jpg||b.jpg' })).toEqual(['a.jpg', 'b.jpg']);
+  });
+  it('renvoie une liste vide quand la fiche n’a pas de photo', () => {
+    expect(photosDe({})).toEqual([]);
+  });
+});
+
+describe('plantesDe', () => {
+  it('accepte « | », virgule, point-virgule et espaces comme séparateurs', () => {
+    expect(plantesDe({ plantes: 'P001|P002, P003; P004' })).toEqual(['P001', 'P002', 'P003', 'P004']);
+  });
+  it('renvoie une liste vide pour une tourbière sans plante', () => {
+    expect(plantesDe({})).toEqual([]);
+  });
+});
+
+describe('datesDe', () => {
+  it('trie les dates et retire les doublons et les vides', () => {
+    expect(datesDe({ dates: ['2026-03-02', '', '2026-01-10', '2026-03-02'] })).toEqual(['2026-01-10', '2026-03-02']);
+  });
+  it('découpe le texte « d1|d2 » d’un CSV importé', () => {
+    expect(datesDe({ dates: '2026-03-02| 2026-01-10 ' })).toEqual(['2026-01-10', '2026-03-02']);
+  });
+});
+
+describe('nouvelId', () => {
+  it('commence à 001 pour une liste vide', () => {
+    expect(nouvelId([], 'P')).toBe('P001');
+  });
+  it('prend le numéro qui suit le plus grand, même s’il y a des trous', () => {
+    expect(nouvelId([{ id: 'P003' }, { id: 'P010' }, { id: 'P002' }], 'P')).toBe('P011');
+  });
+  it('ignore les identifiants d’un autre préfixe ou d’une autre forme', () => {
+    expect(nouvelId([{ id: 'S050' }, { id: 'P7a' }, { id: 'P004' }], 'P')).toBe('P005');
+  });
+});
+
+describe('integrerGraines', () => {
+  const graines: Plante = { id: 'P005', genre: 'Drosera', nom: 'capensis', forme: 'graines', date_semis: '2026-02-01', fournisseur: 'X', photos: 'a|b' };
+  const plant: Plante = { id: 'P001', genre: 'Sarracenia', nom: "'Bella'", forme: 'plant' };
+
+  it('déplace une plante « graines » vers les semis en gardant ses autres champs', () => {
+    const r = integrerGraines([plant, graines], []);
+    expect(r.n).toBe(1);
+    expect(r.plantes).toEqual([plant]);
+    expect(r.semis).toEqual([{ id: 'S001', genre: 'Drosera', nom: 'capensis', fournisseur: 'X', code: '', dates: ['2026-02-01'], id_plante: 'P005', photos: ['a', 'b'] }]);
+  });
+
+  it('met à jour le semis déjà créé pour la même plante au lieu d’en créer un deuxième', () => {
+    const deja: Semis = { id: 'S001', nom: 'capensis', dates: ['2026-01-15'], id_plante: 'P005', photos: ['z'] };
+    const r = integrerGraines([graines], [deja]);
+    expect(r.semis).toHaveLength(1);
+    expect(r.semis[0].dates).toEqual(['2026-01-15', '2026-02-01']);
+    expect(r.semis[0].photos).toEqual(['z']);
+  });
+
+  it('ne note pas d’identifiant d’origine quand celui de la plante a été inventé à l’import', () => {
+    const r = integrerGraines([{ ...graines, _idGenere: true }], []);
+    expect(r.semis[0].id_plante).toBeUndefined();
+  });
+
+  it('ne change rien quand il n’y a pas de graines', () => {
+    const r = integrerGraines([plant], []);
+    expect(r).toEqual({ plantes: [plant], semis: [], n: 0 });
+  });
+});
+
+describe('fusionner (import « Ajouter à mes données »)', () => {
+  it('met à jour une fiche de même identifiant et ajoute les autres', () => {
+    const actuelle: Plante[] = [{ id: 'P001', nom: 'ancien' }];
+    const r = fusionner(actuelle, [{ id: 'P001', nom: 'nouveau' }, { id: 'P002', nom: 'autre' }], 'P');
+    expect(r.liste.map(p => [p.id, p.nom])).toEqual([['P001', 'nouveau'], ['P002', 'autre']]);
+    expect([r.ajout, r.maj]).toEqual([1, 1]);
+  });
+
+  it('garde les photos existantes quand la fiche importée n’en a pas', () => {
+    const actuelle: Plante[] = [{ id: 'P001', nom: 'a', photos: ['ph1'], datesPhotos: { ph1: '2026-05-14' } }];
+    const r = fusionner(actuelle, [{ id: 'P001', nom: 'a' }], 'P');
+    expect(r.liste[0].photos).toEqual(['ph1']);
+    expect(r.liste[0].datesPhotos).toEqual({ ph1: '2026-05-14' });
+  });
+
+  it('donne un nouvel identifiant à une fiche dont l’identifiant a été inventé à l’import', () => {
+    const r = fusionner<Plante>([{ id: 'P001', nom: 'a' }], [{ id: 'P001', nom: 'b', _idGenere: true }], 'P');
+    expect(r.liste.map(p => p.id)).toEqual(['P001', 'P002']);
+    expect(r.ajout).toBe(1);
+  });
+
+  it('ne compte pas comme ajout une plante « graines », qui ira dans Semis', () => {
+    const r = fusionner<Plante>([], [{ id: 'P001', nom: 'a', forme: 'graines' }], 'P');
+    expect(r.liste).toHaveLength(1);
+    expect(r.ajout).toBe(0);
+  });
+
+  it('ne modifie pas la liste actuelle', () => {
+    const actuelle: Plante[] = [{ id: 'P001', nom: 'a' }];
+    fusionner(actuelle, [{ id: 'P002', nom: 'b' }], 'P');
+    expect(actuelle).toEqual([{ id: 'P001', nom: 'a' }]);
+  });
+});
+
+describe('sansMarque', () => {
+  it('retire la marque « identifiant inventé »', () => {
+    expect(sansMarque<Plante>({ id: 'P001', nom: 'a', _idGenere: true })).toEqual({ id: 'P001', nom: 'a' });
+  });
+});
