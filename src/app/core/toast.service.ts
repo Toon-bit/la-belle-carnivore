@@ -1,7 +1,7 @@
-/* services/toast.service.ts — petit message en bas de l'écran (ex. « Photo ajoutée »),
+/* core/toast.service.ts — petit message en bas de l'écran (ex. « Photo ajoutée »),
    avec un bouton facultatif (ex. « Annuler »). Affiché par app.html (#toast). */
 import { Injectable, signal } from '@angular/core';
-import { ActionToast } from '../modeles';
+import { ActionToast } from './modeles';
 
 @Injectable({ providedIn: 'root' })
 export class ToastService {

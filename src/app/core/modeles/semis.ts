@@ -1,4 +1,4 @@
-/* modeles/semis.ts — un semis (colonnes de semis.csv) */
+/* core/modeles/semis.ts — un semis (colonnes de semis.csv) */
 import type { FicheBase } from './fiche';
 
 export interface Semis extends FicheBase {

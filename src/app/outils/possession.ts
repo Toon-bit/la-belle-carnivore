@@ -1,6 +1,6 @@
 /* Règle « je l'ai » : quelles plantes de ma collection correspondent à un cultivar
    (« Sarracenia 'Bella' »). Utilisée par les onglets En vente et Cultivars ICPS. */
-import { Plante } from '../modeles';
+import { Plante } from '../core/modeles';
 import { cleSimplifiee } from './texte';
 
 /** Mes plantes rangées par nom de cultivar simplifié (voir indexerPlantes) */

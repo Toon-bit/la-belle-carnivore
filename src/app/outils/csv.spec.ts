@@ -1,8 +1,8 @@
 /* Tests de caractérisation de outils/csv.ts : ils figent le format des fichiers
    d'export (collection.csv, semis.csv…) et la lecture des CSV importés. */
 import { describe, expect, it } from 'vitest';
-import { Plante, Pollinisation, Semis } from '../modeles';
-import { COLONNES_CSV, COLONNES_POLLINISATIONS } from './constantes';
+import { Plante, Pollinisation, Semis } from '../core/modeles';
+import { COLONNES_CSV, COLONNES_POLLINISATIONS } from '../core/constantes';
 import { csvVersFiches, lireCSV, versCSV, versCSVSemis } from './csv';
 
 const MARQUE_UTF8 = '﻿';

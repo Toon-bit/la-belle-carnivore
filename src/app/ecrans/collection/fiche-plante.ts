@@ -6,17 +6,17 @@
    L'onglet choisi est gardé d'une fiche à l'autre tant que l'app est ouverte. */
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Champ, ConseilGenre, LigneFiche, Plante } from '../../modeles';
+import { Champ, ConseilGenre, LigneFiche, Plante } from '../../core/modeles';
 import { BandePhotos } from '../../partage/bande-photos';
 import { ChampFiche } from '../../partage/champ';
 import { Entete } from '../../partage/entete';
 import { NomBotanique } from '../../partage/nom-botanique';
 import { Separateur } from '../../partage/separateur';
 import { JournalPlante } from './journal-plante';
-import { SECTIONS } from '../../outils/constantes';
+import { SECTIONS } from '../../core/constantes';
 import { formatValeur, lienDe, cleSimplifiee } from '../../outils/texte';
-import { DonneesService } from '../../services/donnees.service';
-import { RegistreService } from '../../services/registre.service';
+import { DonneesService } from '../../core/donnees.service';
+import { RegistreService } from '../../core/registre.service';
 
 // Champs repris de la fiche du fournisseur (« … depuis la fiche fournisseur … : a, b »).
 export function champsFournisseur(plante: Plante): Set<string> {

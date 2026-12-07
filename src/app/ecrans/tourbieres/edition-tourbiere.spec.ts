@@ -4,10 +4,10 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CLE_PLANTES, CLE_TOURBIERES } from '../../outils/constantes';
+import { CLE_PLANTES, CLE_TOURBIERES } from '../../core/constantes';
 import { versCSVTourbieres } from '../../outils/csv';
 import { plantesDe } from '../../outils/fiches';
-import { DonneesService } from '../../services/donnees.service';
+import { DonneesService } from '../../core/donnees.service';
 import { EditionTourbiere } from './edition-tourbiere';
 
 /** Écran affiché après l'enregistrement (l'adresse suffit à ces tests) */

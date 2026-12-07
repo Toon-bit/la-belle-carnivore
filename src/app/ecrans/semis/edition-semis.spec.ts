@@ -5,9 +5,9 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Plante, Pollinisation, StatutPollinisation } from '../../modeles';
-import { CLE_POLLINISATIONS } from '../../outils/constantes';
-import { DonneesService } from '../../services/donnees.service';
+import { Plante, Pollinisation, StatutPollinisation } from '../../core/modeles';
+import { CLE_POLLINISATIONS } from '../../core/constantes';
+import { DonneesService } from '../../core/donnees.service';
 import { EditionSemis } from './edition-semis';
 
 /** Écran affiché après l'enregistrement (l'adresse suffit à ces tests) */

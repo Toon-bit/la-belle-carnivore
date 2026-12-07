@@ -2,14 +2,14 @@
    Liste des tourbières avec la dernière photo de chacune (la plus récemment photographiée en premier). */
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Tourbiere } from '../../modeles';
+import { Tourbiere } from '../../core/modeles';
 import { IcoChevron, IcoPlus, IcoTourbiere } from '../../partage/icones';
 import { Mini } from '../../partage/mini';
 import { Separateur } from '../../partage/separateur';
 import { dateCourte } from '../../outils/dates';
 import { dateDePhoto, photosDe } from '../../outils/fiches';
 import { comparateurFrancais, pluriel } from '../../outils/texte';
-import { DonneesService } from '../../services/donnees.service';
+import { DonneesService } from '../../core/donnees.service';
 
 @Component({
   selector: 'lbc-liste-tourbieres',

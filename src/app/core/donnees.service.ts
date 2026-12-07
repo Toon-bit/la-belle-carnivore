@@ -1,10 +1,10 @@
 /* =====================================================================
-   services/donnees.service.ts — les données de l'app et leur enregistrement
+   core/donnees.service.ts — les données de l'app et leur enregistrement
    =====================================================================
    Les données restent sur le téléphone :
      - localStorage → plantes, semis, pollinisations, tourbières, journal des plantes, informations de suivi (texte JSON) ;
      - IndexedDB    → les photos (voir photos.service.ts).
-   Les noms des tiroirs (outils/constantes.ts) sont ceux d'avant le passage à
+   Les noms des tiroirs (core/constantes.ts) sont ceux d'avant le passage à
    Angular : les données déjà présentes sur l'iPhone sont reprises telles quelles.
 
    Les listes sont des « signaux » Angular : chaque écran qui les lit se
@@ -12,8 +12,8 @@
    place : on met dans la liste une nouvelle fiche (voir remplacerFiche), puis on
    appelle sauver(sorte) (ou simplement remplacer(sorte, fiche)). */
 import { Injectable, WritableSignal, computed, inject, signal } from '@angular/core';
-import { ConseilGenre, Fiche, FichesParSorte, Meta, Observation, Plante, Pollinisation, Semis, Sorte, SorteFiche, Tourbiere } from '../modeles';
-import { CLE_META, CLE_PLANTES, GENRES_PRINCIPAUX, SORTES, TIROIRS } from '../outils/constantes';
+import { ConseilGenre, Fiche, FichesParSorte, Meta, Observation, Plante, Pollinisation, Semis, Sorte, SorteFiche, Tourbiere } from './modeles';
+import { CLE_META, CLE_PLANTES, GENRES_PRINCIPAUX, SORTES, TIROIRS } from './constantes';
 import { integrerGraines, normaliser, normaliserPhotos, remplacerFiche } from '../outils/fiches';
 import { comparateurFrancais, pluriel } from '../outils/texte';
 import { dateDuJour } from '../outils/dates';

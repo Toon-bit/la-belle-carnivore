@@ -1,7 +1,7 @@
-/* services/visionneuse.service.ts — ouvre et ferme la visionneuse plein écran des photos.
+/* core/visionneuse.service.ts — ouvre et ferme la visionneuse plein écran des photos.
    La visionneuse elle-même est dessinée par partage/visionneuse.ts, dans app.html. */
 import { Injectable, signal } from '@angular/core';
-import { OuvertureVisionneuse } from '../modeles';
+import { OuvertureVisionneuse } from './modeles';
 
 @Injectable({ providedIn: 'root' })
 export class VisionneuseService {

@@ -1,4 +1,4 @@
-/* modeles/registre.ts — registre ICPS (data/registre.json) et conseils de culture (data/conseils.json) */
+/* core/modeles/registre.ts — registre ICPS (data/registre.json) et conseils de culture (data/conseils.json) */
 
 /** Un cultivar enregistré à l'ICPS, tel que lu dans data/registre.json */
 export interface CultivarBrut {

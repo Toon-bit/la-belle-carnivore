@@ -3,13 +3,13 @@
    Photos datées (semis) : la date s'affiche sur chaque vignette ;
    sinon la première photo porte la mention « principale ». */
 import { Component, DestroyRef, effect, inject, input, signal, untracked } from '@angular/core';
-import { Fiche, IdPhoto, SorteFiche } from '../modeles';
+import { Fiche, IdPhoto, SorteFiche } from '../core/modeles';
 import { dateCourte } from '../outils/dates';
 import { dateDePhoto, photosDe } from '../outils/fiches';
-import { DonneesService } from '../services/donnees.service';
-import { PhotosService } from '../services/photos.service';
-import { ToastService } from '../services/toast.service';
-import { VisionneuseService } from '../services/visionneuse.service';
+import { DonneesService } from '../core/donnees.service';
+import { PhotosService } from '../core/photos.service';
+import { ToastService } from '../core/toast.service';
+import { VisionneuseService } from '../core/visionneuse.service';
 import { IcoAppareil } from './icones';
 
 /** Une vignette du bandeau */

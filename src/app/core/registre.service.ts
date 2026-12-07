@@ -1,10 +1,10 @@
-/* services/registre.service.ts — registre ICPS (data/registre.json, gros fichier chargé
+/* core/registre.service.ts — registre ICPS (data/registre.json, gros fichier chargé
    à la demande) et rapprochement avec les plantes de la collection. */
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { Cultivar, CultivarBrut, Plante } from '../modeles';
+import { Cultivar, CultivarBrut, Plante } from './modeles';
 import { indexerPlantes, plantesDuCultivar } from '../outils/possession';
 import { texteSimplifie } from '../outils/texte';
-import { lireJson, uneSeuleFois } from './chargement';
+import { lireJson, uneSeuleFois } from '../services/chargement';
 import { DonneesService } from './donnees.service';
 
 @Injectable({ providedIn: 'root' })

@@ -6,14 +6,14 @@
    que pour les plantes à urnes (voir outils/journal.ts). */
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, signal } from '@angular/core';
-import { Observation, Plante } from '../../modeles';
+import { Observation, Plante } from '../../core/modeles';
 import { dateCourte, dateDuJour } from '../../outils/dates';
 import { nouvelId } from '../../outils/fiches';
 import { piegesDe, resumeObservation } from '../../outils/journal';
 import { comparateurFrancais, nomComplet } from '../../outils/texte';
-import { DonneesService } from '../../services/donnees.service';
-import { NavigationService } from '../../services/navigation.service';
-import { ToastService } from '../../services/toast.service';
+import { DonneesService } from '../../core/donnees.service';
+import { NavigationService } from '../../core/navigation.service';
+import { ToastService } from '../../core/toast.service';
 import { ConfirmationSuppression } from '../../partage/confirmation-suppression';
 
 /** Champs du formulaire (la date est obligatoire) */

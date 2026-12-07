@@ -8,11 +8,11 @@ import { Mini } from '../../partage/mini';
 import { NomBotanique } from '../../partage/nom-botanique';
 import { Puces } from '../../partage/puces';
 import { Separateur } from '../../partage/separateur';
-import { GENRES_PRINCIPAUX } from '../../outils/constantes';
+import { GENRES_PRINCIPAUX } from '../../core/constantes';
 import { photosDe } from '../../outils/fiches';
 import { comparateurFrancais, groupeFiltre, nomComplet, texteSimplifie } from '../../outils/texte';
-import { AffichageService } from '../../services/affichage.service';
-import { DonneesService } from '../../services/donnees.service';
+import { AffichageService } from '../../core/affichage.service';
+import { DonneesService } from '../../core/donnees.service';
 import { Pluriel } from '../../partage/pluriel';
 
 /** Une ligne de la liste */

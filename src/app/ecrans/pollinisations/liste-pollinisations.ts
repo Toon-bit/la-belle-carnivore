@@ -8,11 +8,11 @@ import { NomBotanique } from '../../partage/nom-botanique';
 import { Puces } from '../../partage/puces';
 import { Separateur } from '../../partage/separateur';
 import { SousMenuSemis } from '../../partage/sous-menu-semis';
-import { STATUTS_POLLINISATION } from '../../outils/constantes';
+import { STATUTS_POLLINISATION } from '../../core/constantes';
 import { parentsDe, resumeStatut } from '../../outils/pollinisations';
 import { comparateurFrancais, pluriel } from '../../outils/texte';
-import { AffichageService } from '../../services/affichage.service';
-import { DonneesService } from '../../services/donnees.service';
+import { AffichageService } from '../../core/affichage.service';
+import { DonneesService } from '../../core/donnees.service';
 import { Pluriel } from '../../partage/pluriel';
 
 @Component({

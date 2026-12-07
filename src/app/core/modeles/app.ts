@@ -1,4 +1,4 @@
-/* modeles/app.ts — réglages de l'app, formulaires, messages, photos, import */
+/* core/modeles/app.ts — réglages de l'app, formulaires, messages, photos, import */
 import type { Fiche, SorteFiche } from './index';
 import type { Observation } from './journal';
 import type { Plante } from './plante';
@@ -35,7 +35,7 @@ export interface EtatAffichage {
   defilement: Record<string, number>;
 }
 
-/** Un champ du formulaire d'une plante (voir SECTIONS dans outils/constantes.ts) */
+/** Un champ du formulaire d'une plante (voir SECTIONS dans core/constantes.ts) */
 export interface Champ {
   /** Nom de la colonne CSV */
   colonne: string;
@@ -80,7 +80,7 @@ export interface LigneFiche {
   repere?: string;
 }
 
-/** Ce que reçoit la visionneuse plein écran (voir services/visionneuse.service.ts) */
+/** Ce que reçoit la visionneuse plein écran (voir core/visionneuse.service.ts) */
 export interface OuvertureVisionneuse {
   fiche: Fiche;
   /** Liste où remplacer la fiche après une modification */

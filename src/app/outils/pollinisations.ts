@@ -1,6 +1,6 @@
 /* outils/pollinisations.ts — petites fonctions sur les pollinisations (croisements) :
    retrouver la mère et le père dans la collection, nommer le croisement. */
-import { Plante, Pollinisation, StatutPollinisation } from '../modeles';
+import { Plante, Pollinisation, StatutPollinisation } from '../core/modeles';
 import { dateCourte } from './dates';
 import { nomComplet } from './texte';
 

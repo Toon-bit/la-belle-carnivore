@@ -10,12 +10,12 @@ import { NomBotanique } from '../../partage/nom-botanique';
 import { Puces } from '../../partage/puces';
 import { Separateur } from '../../partage/separateur';
 import { SousMenuRegistre } from '../../partage/sous-menu-registre';
-import { LigneFiche } from '../../modeles';
+import { LigneFiche } from '../../core/modeles';
 import { comparateurFrancais, texteSimplifie } from '../../outils/texte';
-import { AffichageService } from '../../services/affichage.service';
-import { DonneesService } from '../../services/donnees.service';
+import { AffichageService } from '../../core/affichage.service';
+import { DonneesService } from '../../core/donnees.service';
 import { EspecesService } from '../../services/especes.service';
-import { NavigationService } from '../../services/navigation.service';
+import { NavigationService } from '../../core/navigation.service';
 import { messageDErreur } from '../../services/chargement';
 
 @Component({

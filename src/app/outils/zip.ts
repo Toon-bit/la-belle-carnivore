@@ -1,5 +1,5 @@
 /* outils/zip.ts — l'archive de sauvegarde (fiches + photos), sans bibliothèque */
-import { EntreesZip, FichierZip } from '../modeles';
+import { EntreesZip, FichierZip } from '../core/modeles';
 
 // Somme de contrôle exigée par le format zip.
 const TABLE_CRC = (() => { const table = new Uint32Array(256); for (let octet = 0; octet < 256; octet++) { let valeur = octet; for (let bit = 0; bit < 8; bit++) valeur = valeur & 1 ? 0xEDB88320 ^ (valeur >>> 1) : valeur >>> 1; table[octet] = valeur >>> 0; } return table; })();

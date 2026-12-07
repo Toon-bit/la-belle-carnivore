@@ -4,12 +4,12 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Tourbiere } from '../../modeles';
-import { CLE_TOURBIERES } from '../../outils/constantes';
+import { Tourbiere } from '../../core/modeles';
+import { CLE_TOURBIERES } from '../../core/constantes';
 import { Visionneuse } from '../../partage/visionneuse';
-import { DonneesService } from '../../services/donnees.service';
-import { PhotosService } from '../../services/photos.service';
-import { ToastService } from '../../services/toast.service';
+import { DonneesService } from '../../core/donnees.service';
+import { PhotosService } from '../../core/photos.service';
+import { ToastService } from '../../core/toast.service';
 import { FicheTourbiere } from './fiche-tourbiere';
 
 async function afficher(tourbiere: Tourbiere): Promise<{ racine: HTMLElement; visionneuse: HTMLElement; donnees: DonneesService; stabiliser: () => Promise<void> }> {

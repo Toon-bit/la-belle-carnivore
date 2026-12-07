@@ -5,14 +5,14 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CLE_AVANT_IMPORT, CLE_JOURNAL, CLE_JOURNAL_AVANT_IMPORT, CLE_PLANTES, CLE_POLLINISATIONS, CLE_POLLINISATIONS_AVANT_IMPORT, CLE_SEMIS, CLE_SEMIS_AVANT_IMPORT, CLE_TOURBIERES, CLE_TOURBIERES_AVANT_IMPORT } from '../outils/constantes';
+import { CLE_AVANT_IMPORT, CLE_JOURNAL, CLE_JOURNAL_AVANT_IMPORT, CLE_PLANTES, CLE_POLLINISATIONS, CLE_POLLINISATIONS_AVANT_IMPORT, CLE_SEMIS, CLE_SEMIS_AVANT_IMPORT, CLE_TOURBIERES, CLE_TOURBIERES_AVANT_IMPORT } from '../core/constantes';
 import { versCSV, versCSVSemis, versCSVTourbieres } from '../outils/csv';
 import { datesDe, photosDe, plantesDe } from '../outils/fiches';
 import { creerZip } from '../outils/zip';
-import { DonneesService } from './donnees.service';
-import { PhotosService } from './photos.service';
+import { DonneesService } from '../core/donnees.service';
+import { PhotosService } from '../core/photos.service';
 import { SauvegardeService } from './sauvegarde.service';
-import { ToastService } from './toast.service';
+import { ToastService } from '../core/toast.service';
 
 /** Écran affiché après l'import (l'adresse suffit à ces tests) */
 @Component({ template: '' })

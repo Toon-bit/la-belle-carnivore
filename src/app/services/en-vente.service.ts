@@ -2,10 +2,10 @@
    (data/en-vente.json, relevé des pépinières), affichés dans l'onglet Registre → En vente.
    Rapproche aussi chaque cultivar des plantes de ma collection (tag « je l'ai »). */
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { FichierEnVente, Plante } from '../modeles';
+import { FichierEnVente, Plante } from '../core/modeles';
 import { IndexDesPlantes, indexerPlantes, plantesDuCultivar } from '../outils/possession';
 import { lireJson, uneSeuleFois } from './chargement';
-import { DonneesService } from './donnees.service';
+import { DonneesService } from '../core/donnees.service';
 
 @Injectable({ providedIn: 'root' })
 export class EnVenteService {

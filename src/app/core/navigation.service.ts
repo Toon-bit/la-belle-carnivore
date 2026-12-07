@@ -1,5 +1,5 @@
 /* =====================================================================
-   services/navigation.service.ts — passage d'un écran à l'autre
+   core/navigation.service.ts — passage d'un écran à l'autre
    =====================================================================
    Les adresses des écrans sont celles d'avant (#/plante/P012…), voir
    app.routes.ts. Ce service suit chaque changement d'écran pour :

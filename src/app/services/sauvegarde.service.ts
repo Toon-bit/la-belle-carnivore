@@ -7,17 +7,17 @@
    ou « Remplacer… ». Une copie des données d'avant l'import est gardée pour
    pouvoir revenir en arrière. Même format de fichiers qu'avant Angular. */
 import { Injectable, inject } from '@angular/core';
-import { DatesPhotos, EntreesZip, FicheBase, FichesParSorte, FichierZip, IdPhoto, LectureImport, Observation, Plante, Pollinisation, Semis, Sorte, Tourbiere } from '../modeles';
-import { COLONNES_CSV, COLONNES_JOURNAL, COLONNES_POLLINISATIONS, COLONNES_SEMIS, COLONNES_TOURBIERES, SORTES, SORTES_AVEC_PHOTOS, TIROIRS } from '../outils/constantes';
+import { DatesPhotos, EntreesZip, FicheBase, FichesParSorte, FichierZip, IdPhoto, LectureImport, Observation, Plante, Pollinisation, Semis, Sorte, Tourbiere } from '../core/modeles';
+import { COLONNES_CSV, COLONNES_JOURNAL, COLONNES_POLLINISATIONS, COLONNES_SEMIS, COLONNES_TOURBIERES, SORTES, SORTES_AVEC_PHOTOS, TIROIRS } from '../core/constantes';
 import { csvVersFiches, lireCSV, versCSV, versCSVJournal, versCSVPollinisations, versCSVSemis, versCSVTourbieres } from '../outils/csv';
 import { fusionner, integrerGraines, normaliser, normaliserPhotos, normaliserSemis, normaliserTourbiere, nouvelIdPhoto, photosDe, sansMarque } from '../outils/fiches';
 import { nomComplet, cleSimplifiee, pluriel } from '../outils/texte';
 import { dateDuJour } from '../outils/dates';
 import { creerZip, lireEntree, lireZip } from '../outils/zip';
-import { DonneesService } from './donnees.service';
-import { NavigationService } from './navigation.service';
-import { PhotosService } from './photos.service';
-import { ToastService } from './toast.service';
+import { DonneesService } from '../core/donnees.service';
+import { NavigationService } from '../core/navigation.service';
+import { PhotosService } from '../core/photos.service';
+import { ToastService } from '../core/toast.service';
 
 /** La liste d'une sorte de données d'avant un import, pour « Annuler » (null : rien à remettre) */
 type ListeAvant = <S extends Sorte>(sorte: S) => FichesParSorte[S][] | null;

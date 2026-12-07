@@ -12,14 +12,14 @@
      la visionneuse de photos.
    • La navigation passe par l'adresse après le « # » (ex. #/plante/P012) :
      app.routes.ts dit quel écran afficher pour chaque adresse.
-   • Les données restent sur le téléphone (services/donnees.service.ts et
-     services/photos.service.ts) : localStorage pour les fiches, IndexedDB
+   • Les données restent sur le téléphone (core/donnees.service.ts et
+     core/photos.service.ts) : localStorage pour les fiches, IndexedDB
      pour les photos. data/*.json sont les données de départ (collection,
      registre ICPS, conseils de culture).
 
    Plan des dossiers
    -----------------
-     modeles/ ..... forme des données (Plante, Semis, Tourbiere, Cultivar…)
+     core/modeles/ ..... forme des données (Plante, Semis, Tourbiere, Cultivar…)
      outils/ ...... réglages fixes et petites fonctions (textes, dates, CSV, zip)
      services/ .... données partagées par tous les écrans (fiches, photos,
                     registre, navigation, messages, sauvegarde)
@@ -29,9 +29,9 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { Visionneuse } from './partage/visionneuse';
-import { DonneesService } from './services/donnees.service';
-import { NavigationService } from './services/navigation.service';
-import { ToastService } from './services/toast.service';
+import { DonneesService } from './core/donnees.service';
+import { NavigationService } from './core/navigation.service';
+import { ToastService } from './core/toast.service';
 
 @Component({
   selector: 'lbc-racine',

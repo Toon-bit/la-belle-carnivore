@@ -2,16 +2,16 @@
    (#/semis/pollinisations/nouvelle, #/semis/pollinisations/ID/modifier) : mère et père choisis
    dans la collection, statut, date, date de récolte des graines, notes. */
 import { Component, OnInit, inject, input, signal } from '@angular/core';
-import { Plante, Pollinisation, StatutPollinisation } from '../../modeles';
+import { Plante, Pollinisation, StatutPollinisation } from '../../core/modeles';
 import { Entete } from '../../partage/entete';
-import { STATUTS_POLLINISATION } from '../../outils/constantes';
+import { STATUTS_POLLINISATION } from '../../core/constantes';
 import { nouvelId } from '../../outils/fiches';
 import { nomCroisement } from '../../outils/pollinisations';
 import { comparateurFrancais, nomComplet } from '../../outils/texte';
 import { dateDuJour } from '../../outils/dates';
-import { DonneesService } from '../../services/donnees.service';
-import { NavigationService } from '../../services/navigation.service';
-import { ToastService } from '../../services/toast.service';
+import { DonneesService } from '../../core/donnees.service';
+import { NavigationService } from '../../core/navigation.service';
+import { ToastService } from '../../core/toast.service';
 import { ConfirmationSuppression } from '../../partage/confirmation-suppression';
 
 /** Champs du formulaire */

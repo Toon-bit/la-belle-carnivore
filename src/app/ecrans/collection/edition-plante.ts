@@ -1,18 +1,18 @@
 /* ecrans/collection/edition-plante.ts — formulaire « Ajouter » / « Modifier » une plante
    (#/nouvelle, #/nouvelle/N depuis le cultivar N du registre, #/plante/ID/modifier).
-   Les champs viennent de SECTIONS (outils/constantes.ts). « Annuler » demande
+   Les champs viennent de SECTIONS (core/constantes.ts). « Annuler » demande
    confirmation si quelque chose a changé. */
 import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { Champ, Plante } from '../../modeles';
+import { Champ, Plante } from '../../core/modeles';
 import { Entete } from '../../partage/entete';
-import { CHAMPS, GENRES_FORMULAIRE, SECTIONS } from '../../outils/constantes';
+import { CHAMPS, GENRES_FORMULAIRE, SECTIONS } from '../../core/constantes';
 import { photosDe, nouvelId } from '../../outils/fiches';
 import { nomComplet } from '../../outils/texte';
-import { DonneesService } from '../../services/donnees.service';
-import { NavigationService } from '../../services/navigation.service';
-import { RegistreService } from '../../services/registre.service';
-import { ToastService } from '../../services/toast.service';
+import { DonneesService } from '../../core/donnees.service';
+import { NavigationService } from '../../core/navigation.service';
+import { RegistreService } from '../../core/registre.service';
+import { ToastService } from '../../core/toast.service';
 import { champsFournisseur } from './fiche-plante';
 import { ConfirmationSuppression } from '../../partage/confirmation-suppression';
 

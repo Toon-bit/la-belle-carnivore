@@ -11,8 +11,8 @@ import { Separateur } from '../../partage/separateur';
 import { dateCourte, dateDuJour } from '../../outils/dates';
 import { datesDe, remplacerFiche } from '../../outils/fiches';
 import { parentDe, parentsDe, statutSuivant } from '../../outils/pollinisations';
-import { DonneesService } from '../../services/donnees.service';
-import { ToastService } from '../../services/toast.service';
+import { DonneesService } from '../../core/donnees.service';
+import { ToastService } from '../../core/toast.service';
 
 @Component({
   selector: 'lbc-fiche-pollinisation',

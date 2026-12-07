@@ -1,8 +1,8 @@
-/* modeles/pollinisation.ts — une pollinisation, c'est-à-dire un croisement entre deux
+/* core/modeles/pollinisation.ts — une pollinisation, c'est-à-dire un croisement entre deux
    plantes de la collection (colonnes de pollinisations.csv) */
 import type { FicheBase } from './fiche';
 
-/** Où en est le croisement (voir STATUTS_POLLINISATION dans outils/constantes.ts) */
+/** Où en est le croisement (voir STATUTS_POLLINISATION dans core/constantes.ts) */
 export type StatutPollinisation = 'prévue' | 'réalisée' | 'graines récoltées' | 'échouée';
 
 export interface Pollinisation extends FicheBase {

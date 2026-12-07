@@ -4,12 +4,12 @@
    « Nouvelles plantes » ajoute à la collection les plantes d'un CSV préparé à part.
    Le travail lui-même est fait par services/sauvegarde.service.ts. */
 import { Component, computed, inject, signal } from '@angular/core';
-import { LectureImport, Plante } from '../../modeles';
+import { LectureImport, Plante } from '../../core/modeles';
 import { Separateur } from '../../partage/separateur';
-import { VERSION } from '../../outils/constantes';
+import { VERSION } from '../../core/constantes';
 import { photosDe } from '../../outils/fiches';
 import { pluriel } from '../../outils/texte';
-import { DonneesService } from '../../services/donnees.service';
+import { DonneesService } from '../../core/donnees.service';
 import { SauvegardeService } from '../../services/sauvegarde.service';
 import { Pluriel } from '../../partage/pluriel';
 

@@ -1,8 +1,8 @@
-/* services/affichage.service.ts — préférences d'affichage gardées pendant que
+/* core/affichage.service.ts — préférences d'affichage gardées pendant que
    l'app est ouverte : recherches, filtres, position de défilement de chaque écran.
    (Rien n'est enregistré sur le téléphone : tout repart à zéro à la réouverture.) */
 import { Injectable } from '@angular/core';
-import { EtatAffichage } from '../modeles';
+import { EtatAffichage } from './modeles';
 
 @Injectable({ providedIn: 'root' })
 export class AffichageService {

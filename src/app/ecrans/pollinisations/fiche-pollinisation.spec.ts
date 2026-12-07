@@ -3,9 +3,9 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Plante, Pollinisation } from '../../modeles';
-import { CLE_POLLINISATIONS } from '../../outils/constantes';
-import { DonneesService } from '../../services/donnees.service';
+import { Plante, Pollinisation } from '../../core/modeles';
+import { CLE_POLLINISATIONS } from '../../core/constantes';
+import { DonneesService } from '../../core/donnees.service';
 import { FichePollinisation } from './fiche-pollinisation';
 
 const MERE: Plante = { id: 'P001', genre: 'Sarracenia', nom: 'flava' };

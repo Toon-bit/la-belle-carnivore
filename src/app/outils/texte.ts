@@ -1,7 +1,7 @@
 /* outils/texte.ts — petites fonctions sur les textes, utilisées partout
    (comparaison sans accents, tri à la française, mise en forme des valeurs). */
-import { Plante } from '../modeles';
-import { GENRES_PRINCIPAUX, MOIS } from './constantes';
+import { Plante } from '../core/modeles';
+import { GENRES_PRINCIPAUX, MOIS } from '../core/constantes';
 
 // Versions simplifiées d'un texte (sans accents ni majuscules) pour comparer et chercher.
 export const cleSimplifiee = (texte: unknown): string => String(texte ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');

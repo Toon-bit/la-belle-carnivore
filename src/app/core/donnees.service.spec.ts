@@ -3,7 +3,7 @@
    (données enregistrées par une ancienne version), et ressortent « a|b » dans l'export. */
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CLE_PLANTES, CLE_SEMIS, CLE_TOURBIERES } from '../outils/constantes';
+import { CLE_PLANTES, CLE_SEMIS, CLE_TOURBIERES } from './constantes';
 import { versCSV, versCSVSemis, versCSVTourbieres } from '../outils/csv';
 import { datesDe, photosDe, plantesDe } from '../outils/fiches';
 import { DonneesService } from './donnees.service';

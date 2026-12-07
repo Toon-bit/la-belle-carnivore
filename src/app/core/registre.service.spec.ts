@@ -2,7 +2,7 @@
    fois) et rapprochement entre les cultivars et les plantes de la collection. */
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CultivarBrut, Plante } from '../modeles';
+import { CultivarBrut, Plante } from './modeles';
 import { DonneesService } from './donnees.service';
 import { RegistreService } from './registre.service';
 

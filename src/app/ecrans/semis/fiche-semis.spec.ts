@@ -4,12 +4,12 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Semis } from '../../modeles';
-import { CLE_SEMIS } from '../../outils/constantes';
+import { Semis } from '../../core/modeles';
+import { CLE_SEMIS } from '../../core/constantes';
 import { Visionneuse } from '../../partage/visionneuse';
-import { DonneesService } from '../../services/donnees.service';
-import { PhotosService } from '../../services/photos.service';
-import { ToastService } from '../../services/toast.service';
+import { DonneesService } from '../../core/donnees.service';
+import { PhotosService } from '../../core/photos.service';
+import { ToastService } from '../../core/toast.service';
 import { FicheSemis } from './fiche-semis';
 
 async function afficher(semis: Semis): Promise<{ racine: HTMLElement; visionneuse: HTMLElement; donnees: DonneesService; stabiliser: () => Promise<void> }> {

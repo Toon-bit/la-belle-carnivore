@@ -2,15 +2,15 @@
    (#/tourbieres/nouvelle, #/tourbieres/ID/modifier) : nom, emplacement, notes,
    puis les plantes de la collection qui sont dans la tourbière (cases à cocher par genre). */
 import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
-import { Tourbiere } from '../../modeles';
+import { Tourbiere } from '../../core/modeles';
 import { Entete } from '../../partage/entete';
 import { IcoLoupe } from '../../partage/icones';
 import { NomBotanique } from '../../partage/nom-botanique';
 import { nouvelId, plantesDe } from '../../outils/fiches';
 import { comparateurFrancais, nomComplet, texteSimplifie } from '../../outils/texte';
-import { DonneesService } from '../../services/donnees.service';
-import { NavigationService } from '../../services/navigation.service';
-import { ToastService } from '../../services/toast.service';
+import { DonneesService } from '../../core/donnees.service';
+import { NavigationService } from '../../core/navigation.service';
+import { ToastService } from '../../core/toast.service';
 import { Pluriel } from '../../partage/pluriel';
 import { ConfirmationSuppression } from '../../partage/confirmation-suppression';
 

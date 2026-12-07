@@ -2,13 +2,13 @@
    avec un lien vers mes plantes de ce cultivar, ou « Ajouter à ma collection ». */
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { CultivarBrut, LigneFiche } from '../../modeles';
+import { CultivarBrut, LigneFiche } from '../../core/modeles';
 import { ChampFiche } from '../../partage/champ';
 import { Entete } from '../../partage/entete';
 import { IcoChevron } from '../../partage/icones';
 import { NomBotanique } from '../../partage/nom-botanique';
 import { Separateur } from '../../partage/separateur';
-import { RegistreService } from '../../services/registre.service';
+import { RegistreService } from '../../core/registre.service';
 import { messageDErreur } from '../../services/chargement';
 
 // Champs affichés, dans l'ordre (textes d'origine, en anglais)

@@ -11,8 +11,8 @@ import { SousMenuSemis } from '../../partage/sous-menu-semis';
 import { dateCourte } from '../../outils/dates';
 import { datesDe, derniereDate, photosDe } from '../../outils/fiches';
 import { comparateurFrancais, nomComplet, texteSimplifie } from '../../outils/texte';
-import { AffichageService } from '../../services/affichage.service';
-import { DonneesService } from '../../services/donnees.service';
+import { AffichageService } from '../../core/affichage.service';
+import { DonneesService } from '../../core/donnees.service';
 
 @Component({
   selector: 'lbc-liste-semis',

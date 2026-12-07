@@ -1,7 +1,7 @@
 /* Tests de caractérisation de outils/fiches.ts : identifiants, photos et dates
    des fiches, déplacement des graines vers les semis, fusion d'un import. */
 import { describe, expect, it } from 'vitest';
-import { Plante, Semis, Tourbiere } from '../modeles';
+import { Plante, Semis, Tourbiere } from '../core/modeles';
 import { datesDe, fusionner, integrerGraines, normaliserPhotos, normaliserSemis, normaliserTourbiere, nouvelId, photosDe, plantesDe, remplacerFiche, sansMarque } from './fiches';
 
 describe('photosDe', () => {

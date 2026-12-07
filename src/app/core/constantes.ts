@@ -1,11 +1,11 @@
 /* =====================================================================
-   outils/constantes.ts — réglages et listes fixes de l'app
+   core/constantes.ts — réglages et listes fixes de l'app
    =====================================================================
    Noms des « tiroirs » du téléphone (localStorage) où sont rangées les
    données, champs des fiches, colonnes des fichiers CSV, mois.
    Ne pas changer les noms des tiroirs : ce sont eux qui retrouvent les
    données déjà enregistrées sur l'iPhone. */
-import { Section, Sorte, SorteFiche, StatutPollinisation } from '../modeles';
+import { Section, Sorte, SorteFiche, StatutPollinisation } from './modeles';
 import paquet from '../../../package.json';
 
 // Numéro affiché dans l'onglet Sauvegarde : le champ « version » de package.json.

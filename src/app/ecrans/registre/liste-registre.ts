@@ -3,16 +3,16 @@
    « Seulement ceux que j'ai ». Le rond plein indique un cultivar présent dans la collection. */
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Cultivar } from '../../modeles';
+import { Cultivar } from '../../core/modeles';
 import { IcoChevron, IcoLoupe } from '../../partage/icones';
 import { Puces } from '../../partage/puces';
 import { Separateur } from '../../partage/separateur';
 import { SousMenuRegistre } from '../../partage/sous-menu-registre';
-import { GENRES_PRINCIPAUX } from '../../outils/constantes';
+import { GENRES_PRINCIPAUX } from '../../core/constantes';
 import { comparateurFrancais, texteSimplifie } from '../../outils/texte';
-import { AffichageService } from '../../services/affichage.service';
-import { NavigationService } from '../../services/navigation.service';
-import { RegistreService } from '../../services/registre.service';
+import { AffichageService } from '../../core/affichage.service';
+import { NavigationService } from '../../core/navigation.service';
+import { RegistreService } from '../../core/registre.service';
 import { Pluriel } from '../../partage/pluriel';
 import { messageDErreur } from '../../services/chargement';
 

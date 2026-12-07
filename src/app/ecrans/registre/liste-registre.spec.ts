@@ -3,8 +3,8 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CultivarBrut, Plante } from '../../modeles';
-import { DonneesService } from '../../services/donnees.service';
+import { CultivarBrut, Plante } from '../../core/modeles';
+import { DonneesService } from '../../core/donnees.service';
 import { ListeRegistre } from './liste-registre';
 
 const REGISTRE: CultivarBrut[] = [

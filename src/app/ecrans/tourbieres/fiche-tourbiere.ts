@@ -12,10 +12,10 @@ import { Separateur } from '../../partage/separateur';
 import { dateCourte } from '../../outils/dates';
 import { dateDePhoto, photosDe, plantesDe } from '../../outils/fiches';
 import { comparateurFrancais, nomComplet, pluriel } from '../../outils/texte';
-import { DonneesService } from '../../services/donnees.service';
-import { PhotosService } from '../../services/photos.service';
-import { ToastService } from '../../services/toast.service';
-import { VisionneuseService } from '../../services/visionneuse.service';
+import { DonneesService } from '../../core/donnees.service';
+import { PhotosService } from '../../core/photos.service';
+import { ToastService } from '../../core/toast.service';
+import { VisionneuseService } from '../../core/visionneuse.service';
 
 @Component({
   selector: 'lbc-fiche-tourbiere',

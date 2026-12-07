@@ -6,7 +6,7 @@
    vide pour garder le titre centré. */
 import { Component, inject, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { NavigationService } from '../services/navigation.service';
+import { NavigationService } from '../core/navigation.service';
 
 @Component({
   selector: 'div[lbc-entete]',

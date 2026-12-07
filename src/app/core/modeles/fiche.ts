@@ -1,7 +1,7 @@
 /* =====================================================================
-   modeles/fiche.ts — ce qui est commun aux plantes, semis et tourbières
+   core/modeles/fiche.ts — ce qui est commun aux plantes, semis et tourbières
    =====================================================================
-   Les fichiers de modeles/ ne produisent aucun code : ils décrivent la forme
+   Les fichiers de core/modeles/ ne produisent aucun code : ils décrivent la forme
    des données pour que TypeScript vérifie tout le reste à la compilation. */
 
 /** Identifiant d'une photo, par exemple « phm1x2y3abcd » (l'image est dans IndexedDB) */

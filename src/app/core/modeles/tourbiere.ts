@@ -1,4 +1,4 @@
-/* modeles/tourbiere.ts — une tourbière suivie en photo (colonnes de tourbieres.csv) */
+/* core/modeles/tourbiere.ts — une tourbière suivie en photo (colonnes de tourbieres.csv) */
 import type { FicheBase } from './fiche';
 
 export interface Tourbiere extends FicheBase {

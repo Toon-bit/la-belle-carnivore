@@ -1,7 +1,7 @@
 /* Tests de la règle « je l'ai » : quelles plantes de ma collection correspondent à un
    cultivar (« Sarracenia 'Bella' »). Règle commune aux onglets En vente et Cultivars ICPS. */
 import { describe, expect, it } from 'vitest';
-import { Plante } from '../modeles';
+import { Plante } from '../core/modeles';
 import { indexerPlantes, plantesDuCultivar } from './possession';
 
 const ids = (plantes: Plante[]): string[] => plantes.map(plante => plante.id);

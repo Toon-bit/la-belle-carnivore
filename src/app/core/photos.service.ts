@@ -1,13 +1,13 @@
 /* =====================================================================
-   services/photos.service.ts — photos des plantes, semis et tourbières
+   core/photos.service.ts — photos des plantes, semis et tourbières
    =====================================================================
    Chaque fiche garde la liste de ses photos dans fiche.photos (identifiants) ;
    les images elles-mêmes sont dans la base IndexedDB « lbc-photos » du
    navigateur (trop lourdes pour le localStorage), avec pour chacune une
    miniature de 160 px (identifiant + « -m »). Même base qu'avant Angular. */
 import { Injectable, inject } from '@angular/core';
-import { Fiche, IdPhoto } from '../modeles';
-import { SORTES_AVEC_PHOTOS, TIROIRS } from '../outils/constantes';
+import { Fiche, IdPhoto } from './modeles';
+import { SORTES_AVEC_PHOTOS, TIROIRS } from './constantes';
 import { datePrise } from '../outils/dates';
 import { normaliserPhotos, nouvelIdPhoto, photosDe } from '../outils/fiches';
 import { DonneesService } from './donnees.service';

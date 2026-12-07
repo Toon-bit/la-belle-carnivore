@@ -3,7 +3,7 @@
    (dont la pollinisation d'où elles viennent, avec un lien vers sa fiche). */
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LigneFiche } from '../../modeles';
+import { LigneFiche } from '../../core/modeles';
 import { BandePhotos } from '../../partage/bande-photos';
 import { ChampFiche } from '../../partage/champ';
 import { Entete } from '../../partage/entete';
@@ -14,8 +14,8 @@ import { dateCourte, dateDuJour } from '../../outils/dates';
 import { datesDe, remplacerFiche } from '../../outils/fiches';
 import { parentsDe, resumeStatut } from '../../outils/pollinisations';
 import { formatValeur, lienDe } from '../../outils/texte';
-import { DonneesService } from '../../services/donnees.service';
-import { ToastService } from '../../services/toast.service';
+import { DonneesService } from '../../core/donnees.service';
+import { ToastService } from '../../core/toast.service';
 
 // Champs de l'encart « Origine des graines »
 const AUTRES: [string, string][] = [['groupe', 'Espèce ou groupe'], ['fournisseur', 'Fournisseur'], ['canal', 'Canal d’achat'], ['date_acquisition', 'Date d’achat'],

@@ -1,4 +1,4 @@
-/* modeles/plante.ts — une plante de la collection (colonnes de collection.csv) */
+/* core/modeles/plante.ts — une plante de la collection (colonnes de collection.csv) */
 import type { FicheBase } from './fiche';
 
 export interface Plante extends FicheBase {
