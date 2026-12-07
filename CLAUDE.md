@@ -1,0 +1,119 @@
+# CLAUDE.md
+
+Instructions permanentes pour travailler sur ce projet. À lire avant toute modification.
+
+## Projet
+
+- Description : La Belle Carnivore est une web app (PWA installable sur iPhone) qui permet à un collectionneur de gérer sa collection de plantes carnivores : fiches et journal d'observation des plantes, semis et pollinisations, tourbières suivies en photo, registre des cultivars ICPS et offres « En vente » des pépinières. Les données restent sur le téléphone (localStorage pour les fiches, IndexedDB pour les photos) et se sauvegardent par export et import CSV ou zip. Elle est publiée sur GitHub Pages à chaque envoi sur `main`.
+- Stack : TypeScript (strict, `strictTemplates`), HTML, SCSS, Angular 22 (composants autonomes, signaux, routeur en mode `#`), compilé par Angular CLI (`@angular/build`, esbuild). Service worker écrit à la main (`public/sw.js`, complété par `scripts/apres-compilation.mjs`). Scripts Node sans dépendance pour le relevé mensuel des offres (`scripts/releve-en-vente.mjs`).
+
+## Commandes
+
+- Installer : `npm ci`
+- Lancer en dev : `npm start` (`ng serve`, app sur http://localhost:4200)
+- Compiler pour la mise en ligne : `npm run build` (`ng build`, puis `scripts/apres-compilation.mjs` qui complète `dist/sw.js`)
+- Vérification des types : `npm run verifier` (`ngc -p tsconfig.app.json --noEmit` : vérifie aussi les gabarits HTML ; `npx tsc --noEmit` seul ne les vérifie pas)
+- Relevé mensuel des offres en vente : `node scripts/releve-en-vente.mjs`
+- Tests : **aucun pour l'instant** (pas de script `test` dans `package.json`, aucun fichier `*.spec.ts`).
+- Lint : **aucun pour l'instant** (pas d'ESLint ni de script `lint`).
+
+Après chaque modification, lance les tests et la vérification des types. Ne considère jamais une tâche comme terminée si l'un des deux échoue.
+
+## Principes de conception
+
+L'ordre de priorité en cas de conflit est : **comportement correct > lisibilité > simplicité > élégance**.
+
+### KISS : la solution la plus simple qui répond au besoin
+- Préfère le code lisible au code concis ou « malin ».
+- Utilise les API standard du navigateur et de TypeScript avant d'ajouter une dépendance.
+- Pas de nouvelle bibliothèque sans me demander d'abord.
+
+### YAGNI : uniquement ce qui est demandé
+- N'ajoute ni option, ni paramètre, ni configuration, ni cas « au cas où ».
+- Pas d'interface ou de classe abstraite qui n'a qu'une seule implémentation, sauf pour isoler une dépendance externe (voir plus bas).
+- Supprime le code mort plutôt que de le commenter.
+
+### DRY : une seule source de vérité par règle métier
+- Une règle métier (calcul, seuil, format, validation) est définie à un seul endroit.
+- Deux codes qui se ressemblent mais représentent des règles différentes **restent séparés**.
+- Factorise à la troisième répétition, pas avant (Rule of Three).
+
+### SOLID, appliqué avec pragmatisme
+- **Responsabilité unique** : un module ou une fonction a une seule raison de changer. Si sa description contient « et », découpe.
+- **Ouvert/fermé** : remplace un `switch`/`if` sur un type par du polymorphisme ou une table de correspondance seulement quand il se répète à plusieurs endroits.
+- **Liskov** : une implémentation respecte entièrement le contrat de son interface (pas de méthode qui lève « non implémenté »).
+- **Interfaces ciblées** : petites interfaces centrées sur l'usage, pas d'interface fourre-tout.
+- **Inversion des dépendances** : le code métier ne dépend jamais directement du DOM, de `fetch`, de `localStorage` ou de `Date.now()`. Il reçoit ces dépendances en paramètre.
+
+## Architecture
+
+Sépare strictement trois couches :
+
+```
+src/
+  domain/   Logique métier : fonctions et types purs. Aucun accès au DOM,
+            au réseau, au stockage ni à l'horloge. 100 % testable unitairement.
+  infra/    Accès externes : API (fetch), localStorage, etc. Implémente des
+            interfaces définies par le domaine.
+  ui/       Lecture et écriture du DOM, gestion des événements. Appelle le
+            domaine, ne contient aucune règle métier.
+  main.ts   Point d'entrée : assemble les couches (injection des dépendances).
+```
+
+- Les dépendances vont toujours vers `domain/`, jamais l'inverse.
+- Un gestionnaire d'événement fait au plus : lire l'entrée, appeler le domaine, afficher le résultat.
+- Pas d'état global mutable partagé entre modules.
+
+<!-- Si la structure actuelle diffère, la migrer progressivement, sans tout réécrire d'un coup. -->
+
+## TypeScript
+
+- Mode `strict` activé. Pas de `any` : utilise `unknown` puis affine le type.
+- Pas d'assertion non nulle (`!`) ni de `as` pour faire taire le compilateur ; gère le cas `null`/`undefined` explicitement.
+- Valide les données venant de l'extérieur (API, formulaire, stockage) à la frontière, puis travaille avec des types sûrs.
+- Préfère les fonctions pures et `const`. Utilise les classes seulement quand un état encapsulé le justifie.
+- Typage explicite des paramètres et des retours des fonctions exportées.
+- Nommage : des noms métier explicites, pas d'abréviations (`calculerTotalTTC`, pas `calc`). Fonctions = verbe, booléens = `est`/`a`/`peut` ou `is`/`has`/`can`.
+- Fonctions courtes : au-delà d'une trentaine de lignes, envisage un découpage.
+- Gestion d'erreurs : jamais de `catch` vide. Soit on traite l'erreur, soit on la propage.
+
+## HTML et CSS
+
+- HTML sémantique : `button` pour une action, `a` pour une navigation, `label` associé à chaque champ, `main`, `nav`, `section`, etc.
+- Accessibilité : attribut `alt` sur les images, navigation clavier fonctionnelle, contrastes suffisants.
+- Pas de JavaScript ni de style en ligne dans le HTML (`onclick`, `style="..."`).
+- Sélectionne les éléments par des attributs dédiés (`data-*` ou `id`), pas par des classes de style.
+- N'insère jamais de données utilisateur avec `innerHTML` : utilise `textContent` ou la création d'éléments.
+
+## Tests
+
+- Framework : **aucun pour l'instant.** Celui à adopter est Vitest, le lanceur de tests par défaut d'Angular depuis la version 21 (builder `@angular/build:unit-test`, cible `test` dans `angular.json`, commande `ng test`). Pour les scripts Node de `scripts/` (par exemple `scripts/releve/rapprochement.mjs`), `node --test` suffit, sans dépendance.
+- Tout nouveau code du `domain/` arrive avec ses tests.
+- Toute correction de bug commence par un test qui reproduit le bug.
+- Les tests décrivent un comportement, pas une implémentation : un refactoring ne doit pas les casser.
+- Nom des tests : `<ce qui est testé> <dans quelle situation> <résultat attendu>`.
+
+## Méthode de travail
+
+1. **Comprendre avant de modifier** : lis le code concerné et ses tests. En cas d'ambiguïté sur le besoin, pose la question au lieu de supposer.
+2. **Petits pas** : une modification ciblée à la fois. Ne touche pas aux fichiers sans rapport avec la demande.
+3. **Refactoring sous protection** : avant de restructurer du code sans tests, écris des tests de caractérisation qui figent le comportement actuel.
+4. **Séparer les intentions** : ne mélange pas refactoring et nouvelle fonctionnalité dans la même étape.
+5. **Règle du boy-scout** : tu peux améliorer légèrement le code que tu touches (nom, petite extraction), mais signale tout refactoring plus large au lieu de le faire.
+6. **Résumé final** : indique ce qui a changé, pourquoi, et ce qui reste à faire ou te paraît risqué.
+
+## Definition of Done
+
+Une tâche est terminée quand :
+- [ ] le comportement demandé fonctionne ;
+- [ ] les tests passent, et les nouveaux comportements métier sont testés ;
+- [ ] `tsc --noEmit` et le lint passent sans erreur ni avertissement nouveau ;
+- [ ] aucun code mort, `console.log` de debug ou `TODO` non signalé n'a été ajouté ;
+- [ ] aucune règle métier n'est dupliquée.
+
+## À ne pas faire
+
+- Réécrire de gros pans de code en une seule fois.
+- Ajouter une abstraction, un design pattern ou une dépendance « pour plus tard ».
+- Modifier ou supprimer un test pour le faire passer, sauf si le comportement attendu a changé à ma demande.
+- Désactiver une règle du lint ou du compilateur pour contourner une erreur.
