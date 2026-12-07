@@ -1,24 +1,73 @@
 <!-- Fiche d'un semis (voir fiche-semis.ts) : dates de semis, ajout d'une date, photos datées, origine des graines -->
 @if (vue(); as fiche) {
-    <div lbc-entete [modifier]="'/semis/' + fiche.semis.id + '/modifier'" retourDefaut="/semis"></div>
-    <div class="fiche-tete">
-      <h1><lbc-nom [genre]="fiche.semis.genre" [nom]="fiche.semis.nom" /></h1>
-      <p class="capitales">{{ fiche.semis.code || 'semis' }}</p>
-    </div>
-    <div lbc-separateur></div>
-    @if (fiche.semis.a_verifier) {<p class="alerte"><strong>À vérifier :</strong> {{ fiche.semis.a_verifier }}</p>}
-    <section class="section"><h2>Dates de semis</h2>
-      @if (fiche.dates.length) {<ul class="dates-semis">@for (dateSemis of fiche.dates; track $index) {<li><span>{{ dateSemis.date }}</span><span class="petit">@if (dateSemis.rang) {{{ dateSemis.rang }}<sup>{{ dateSemis.suffixe }}</sup> semis}</span></li>}</ul>}@else{<p class="petit">Pas encore de date.</p>}
-      <form class="ajout-date" id="ajout-date" (submit)="ajouterDate($event, nouvelle)">
-        <label class="cache-visuel" for="nouvelle-date">Nouvelle date de semis</label>
-        <input type="date" id="nouvelle-date" #nouvelle [value]="aujourdhui" required>
-        <button class="bouton secondaire" type="submit">Ajouter cette date</button>
-      </form>
+  <div lbc-entete [modifier]="'/semis/' + fiche.semis.id + '/modifier'" retourDefaut="/semis"></div>
+  <div class="fiche-tete">
+    <h1><lbc-nom [genre]="fiche.semis.genre" [nom]="fiche.semis.nom" /></h1>
+    <p class="capitales">{{ fiche.semis.code || "semis" }}</p>
+  </div>
+  <div lbc-separateur></div>
+  @if (fiche.semis.a_verifier) {
+    <p class="alerte"><strong>À vérifier :</strong> {{ fiche.semis.a_verifier }}</p>
+  }
+  <section class="section">
+    <h2>Dates de semis</h2>
+    @if (fiche.dates.length) {
+      <ul class="dates-semis">
+        @for (dateSemis of fiche.dates; track $index) {
+          <li>
+            <span>{{ dateSemis.date }}</span>
+            <span class="petit">
+              @if (dateSemis.rang) {
+                {{ dateSemis.rang }}<sup>{{ dateSemis.suffixe }}</sup> semis
+              }
+            </span>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="petit">Pas encore de date.</p>
+    }
+    <form class="ajout-date" id="ajout-date" (submit)="ajouterDate($event, nouvelle)">
+      <label class="cache-visuel" for="nouvelle-date">Nouvelle date de semis</label>
+      <input type="date" id="nouvelle-date" #nouvelle [value]="aujourdhui" required />
+      <button class="bouton secondaire" type="submit">Ajouter cette date</button>
+    </form>
+  </section>
+  <section class="section">
+    <h2>Photos</h2>
+    <div id="photos" class="photos"><lbc-bande-photos [fiche]="fiche.semis" sorte="semis" [dates]="true" /></div>
+  </section>
+  @if (fiche.pollinisation; as pollinisation) {
+    <section class="section">
+      <h2>Pollinisation</h2>
+      <ul class="liste">
+        <li>
+          <a class="ligne" [routerLink]="['/semis/pollinisations', pollinisation.id]">
+            <span class="symbole" aria-hidden="true">×</span>
+            <div class="corps">
+              <div class="nom">
+                <lbc-nom [genre]="pollinisation.mere.genre" [nom]="pollinisation.mere.nom" />&ngsp;<span class="croix">×</span>&ngsp;<lbc-nom [genre]="pollinisation.pere.genre" [nom]="pollinisation.pere.nom" />
+              </div>
+              <div class="sous">{{ pollinisation.sous }}</div>
+            </div>
+            <svg lbc-chevron></svg>
+          </a>
+        </li>
+      </ul>
     </section>
-    <section class="section"><h2>Photos</h2><div id="photos" class="photos"><lbc-bande-photos [fiche]="fiche.semis" sorte="semis" [dates]="true" /></div></section>
-    @if (fiche.pollinisation; as pollinisation) {<section class="section"><h2>Pollinisation</h2><ul class="liste"><li><a class="ligne" [routerLink]="['/semis/pollinisations', pollinisation.id]"><span class="symbole" aria-hidden="true">×</span><div class="corps"><div class="nom"><lbc-nom [genre]="pollinisation.mere.genre" [nom]="pollinisation.mere.nom" />&ngsp;<span class="croix">×</span>&ngsp;<lbc-nom [genre]="pollinisation.pere.genre" [nom]="pollinisation.pere.nom" /></div><div class="sous">{{ pollinisation.sous }}</div></div><svg lbc-chevron></svg></a></li></ul></section>}
-    @if (fiche.autres.length) {<section class="section"><h2>Origine des graines</h2><dl class="champs">@for (ligne of fiche.autres; track ligne.label) {<div lbc-champ [ligne]="ligne"></div>}</dl></section>}
-    <p class="petit" style="text-align:center;margin-top:18px">Semis {{ fiche.semis.id }}</p>
+  }
+  @if (fiche.autres.length) {
+    <section class="section">
+      <h2>Origine des graines</h2>
+      <dl class="champs">
+        @for (ligne of fiche.autres; track ligne.label) {
+          <div lbc-champ [ligne]="ligne"></div>
+        }
+      </dl>
+    </section>
+  }
+  <p class="petit" style="text-align: center; margin-top: 18px">Semis {{ fiche.semis.id }}</p>
 } @else {
-    <div lbc-entete titre="Semis introuvable" retourDefaut="/semis"></div><p class="vide">Ce semis n’existe plus.</p>
+  <div lbc-entete titre="Semis introuvable" retourDefaut="/semis"></div>
+  <p class="vide">Ce semis n’existe plus.</p>
 }

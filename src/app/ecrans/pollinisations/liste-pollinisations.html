@@ -1,14 +1,51 @@
 <!-- Semis → Pollinisation (voir liste-pollinisations.ts) : puces par statut, liste des croisements -->
-    <nav lbc-sous-menu-semis actif="pollinisation"></nav>
-    <div class="fiche-tete"><h1>Pollinisation</h1><p class="capitales">{{ donnees.pollinisations().length }} croisement{{ donnees.pollinisations().length > 1 ? 's' : '' }}</p></div>
-    <div lbc-separateur></div>
-    @if (donnees.pollinisations().length) {<div class="outils">
-      <div class="puces" role="group" aria-label="Filtrer par statut" lbcPuces>
-        @for (filtre of filtres(); track filtre.nom) {<button class="puce" [attr.aria-pressed]="statut() === filtre.nom" (click)="filtrer(filtre.nom)">{{ filtre.libelle }}<small>{{ filtre.compte }}</small></button>}
-      </div>
-    </div>}
-    <div id="liste">@if (lignes().length) {<ul class="liste">@for (ligne of lignes(); track ligne.pollinisation.id) {<li><a class="ligne" [routerLink]="['/semis/pollinisations', ligne.pollinisation.id]" [class.echouee]="ligne.pollinisation.statut === 'échouée'">
-        <span class="symbole" aria-hidden="true">×</span>
-        <div class="corps"><div class="nom"><lbc-nom [genre]="ligne.mere.genre" [nom]="ligne.mere.nom" />&ngsp;<span class="croix">×</span>&ngsp;<lbc-nom [genre]="ligne.pere.genre" [nom]="ligne.pere.nom" /></div>
-        <div class="sous">{{ ligne.sous }}</div></div><svg lbc-chevron></svg></a></li>}</ul>}@else{<p class="vide">{{ donnees.pollinisations().length ? 'Aucune pollinisation avec ce statut.' : 'Aucune pollinisation pour l’instant. Touchez + pour noter un croisement prévu ou réalisé.' }}</p>}</div>
-    <a class="flottant" routerLink="/semis/pollinisations/nouvelle" aria-label="Ajouter une pollinisation"><svg lbc-plus></svg></a>
+<nav lbc-sous-menu-semis actif="pollinisation"></nav>
+<div class="fiche-tete">
+  <h1>Pollinisation</h1>
+  <p class="capitales">{{ donnees.pollinisations().length }} croisement{{ donnees.pollinisations().length > 1 ? "s" : "" }}</p>
+</div>
+<div lbc-separateur></div>
+@if (donnees.pollinisations().length) {
+  <div class="outils">
+    <div class="puces" role="group" aria-label="Filtrer par statut" lbcPuces>
+      @for (filtre of filtres(); track filtre.nom) {
+        <button class="puce" [attr.aria-pressed]="statut() === filtre.nom" (click)="filtrer(filtre.nom)">{{ filtre.libelle }}<small>{{ filtre.compte }}</small>
+        </button>
+      }
+    </div>
+  </div>
+}
+<div id="liste">
+  @if (lignes().length) {
+    <ul class="liste">
+      @for (ligne of lignes(); track ligne.pollinisation.id) {
+        <li>
+          <a
+            class="ligne"
+            [routerLink]="['/semis/pollinisations', ligne.pollinisation.id]"
+            [class.echouee]="ligne.pollinisation.statut === 'échouée'"
+          >
+            <span class="symbole" aria-hidden="true">×</span>
+            <div class="corps">
+              <div class="nom">
+                <lbc-nom [genre]="ligne.mere.genre" [nom]="ligne.mere.nom" />&ngsp;<span class="croix">×</span>&ngsp;<lbc-nom
+                  [genre]="ligne.pere.genre"
+                  [nom]="ligne.pere.nom"
+                />
+              </div>
+              <div class="sous">{{ ligne.sous }}</div>
+            </div>
+            <svg lbc-chevron></svg>
+          </a>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="vide">{{
+        donnees.pollinisations().length
+          ? "Aucune pollinisation avec ce statut."
+          : "Aucune pollinisation pour l’instant. Touchez + pour noter un croisement prévu ou réalisé."
+      }}</p>
+  }
+</div>
+<a class="flottant" routerLink="/semis/pollinisations/nouvelle" aria-label="Ajouter une pollinisation"><svg lbc-plus></svg></a>
