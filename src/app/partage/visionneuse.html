@@ -1,7 +1,7 @@
 <!-- Visionneuse plein écran (voir visionneuse.ts) : barre du haut, photos à faire glisser, bouton « principale » -->
-@if (etat(); as e) {
-<div class="visionneuse" role="dialog" [attr.aria-label]="e.dates ? 'Photos du semis' : 'Photos de la plante'"><div class="v-barre"><button type="button" class="v-btn" id="v-fermer" (click)="service.fermer()">Fermer</button><span id="v-pos">{{ position() }}</span>
+@if (etat(); as ouverture) {
+<div class="visionneuse" role="dialog" [attr.aria-label]="ouverture.dates ? 'Photos du semis' : 'Photos de la plante'"><div class="v-barre"><button type="button" class="v-btn" id="v-fermer" (click)="service.fermer()">Fermer</button><span id="v-pos">{{ position() }}</span>
       <button type="button" class="v-btn" id="v-suppr" (click)="supprimer()">{{ confirmeSup() ? 'Confirmer' : 'Supprimer' }}</button></div>
-    <div class="v-defile" #defile (scroll)="defiler()">@for (id of ids(); track $index) {<figure><img [src]="e.urls[$index] || ''" alt="Photo {{ $index + 1 }} de {{ nom() }}"></figure>}</div>
-    <div class="v-pied" [class.cache]="e.dates"><button type="button" class="v-principale" id="v-principale" [disabled]="courant() === 0" (click)="definirPrincipale()"><svg lbc-etoile [class.plein]="courant() === 0"></svg>{{ courant() === 0 ? 'Photo principale' : 'Définir comme principale' }}</button></div></div>
+    <div class="v-defile" #defile (scroll)="defiler()">@for (id of ids(); track $index) {<figure><img [src]="ouverture.urls[$index] || ''" alt="Photo {{ $index + 1 }} de {{ nom() }}"></figure>}</div>
+    <div class="v-pied" [class.cache]="ouverture.dates"><button type="button" class="v-principale" id="v-principale" [disabled]="courant() === 0" (click)="definirPrincipale()"><svg lbc-etoile [class.plein]="courant() === 0"></svg>{{ courant() === 0 ? 'Photo principale' : 'Définir comme principale' }}</button></div></div>
 }

@@ -5,7 +5,7 @@
   } @else {
     <div lbc-entete [titre]="existante ? 'Modifier' : 'Nouvelle plante'" [annuler]="true" enregistrer="form-plante" (annule)="annuler()"></div>
     <form class="edition" id="form-plante" novalidate (input)="saisie($event)" (change)="saisie($event)" (submit)="enregistrer($event)">
-      @for (s of sections; track s.titre) {<fieldset><legend>{{ s.titre }}</legend>@for (r of s.rangees; track $index) {@if (r.champs.length === 2) {<div class="deux">@for (c of r.champs; track c.colonne) {<ng-container *ngTemplateOutlet="champ; context: { $implicit: c }" />}</div>}@else{<ng-container *ngTemplateOutlet="champ; context: { $implicit: r.champs[0] }" />}}</fieldset>}
+      @for (section of sections; track section.titre) {<fieldset><legend>{{ section.titre }}</legend>@for (rangee of section.rangees; track $index) {@if (rangee.champs.length === 2) {<div class="deux">@for (champFormulaire of rangee.champs; track champFormulaire.colonne) {<ng-container *ngTemplateOutlet="champ; context: { $implicit: champFormulaire }" />}</div>}@else{<ng-container *ngTemplateOutlet="champ; context: { $implicit: rangee.champs[0] }" />}}</fieldset>}
       <div class="actions">
         <button class="bouton" type="submit">Enregistrer</button>
         @if (existante) {<button class="bouton" [class.danger]="!confirmeSup()" type="button" id="supprimer" (click)="supprimer()">{{ confirmeSup() ? 'Toucher encore pour confirmer la suppression' : 'Supprimer cette plante' }}</button>}
@@ -15,12 +15,12 @@
 }
 
 <!-- Un champ du formulaire : liste déroulante, zone de texte ou champ de saisie -->
-<ng-template #champ let-c><label class="f" [for]="c.id" [class.cache]="c.siGenre && genre() !== c.siGenre"><span>{{ c.label }}@if (c.requis) { <b>*</b>}</span>@switch (c.type) {
-  @case ('select') {<select [id]="c.id" [name]="c.colonne"><option value="">—</option>@for (o of c.options; track o) {<option [selected]="o === c.valeur">{{ o }}</option>}
-        @if (c.autre) {<option selected>{{ c.autre }}</option>}</select>}
-  @case ('genre') {<select [id]="c.id" name="genre_choix"><option value="">—</option>@for (o of c.options; track o) {<option [selected]="o === genreChoix()">{{ o }}</option>}
+<ng-template #champ let-champFormulaire><label class="f" [for]="champFormulaire.id" [class.cache]="champFormulaire.siGenre && genre() !== champFormulaire.siGenre"><span>{{ champFormulaire.label }}@if (champFormulaire.requis) { <b>*</b>}</span>@switch (champFormulaire.type) {
+  @case ('select') {<select [id]="champFormulaire.id" [name]="champFormulaire.colonne"><option value="">—</option>@for (option of champFormulaire.options; track option) {<option [selected]="option === champFormulaire.valeur">{{ option }}</option>}
+        @if (champFormulaire.autre) {<option selected>{{ champFormulaire.autre }}</option>}</select>}
+  @case ('genre') {<select [id]="champFormulaire.id" name="genre_choix"><option value="">—</option>@for (option of champFormulaire.options; track option) {<option [selected]="option === genreChoix()">{{ option }}</option>}
         <option value="Autre" [selected]="genreChoix() === 'Autre'">Autre…</option></select>
       @if (genreChoix() === 'Autre') {<input class="genre-autre" name="genre_autre" [value]="genreAutre" placeholder="Nom du genre" aria-label="Autre genre" autocomplete="off" autocapitalize="words">}}
-  @case ('textarea') {<textarea [id]="c.id" [name]="c.colonne" rows="3" [value]="c.valeur"></textarea>}
-  @default {<input [id]="c.id" [name]="c.colonne" [type]="c.type || 'text'" [value]="c.valeur" [attr.inputmode]="c.type === 'number' ? 'decimal' : null" [attr.step]="c.type === 'number' ? c.step : null" [attr.list]="c.liste ? 'l-' + c.colonne : null" [required]="!!c.requis" autocomplete="off" [attr.autocapitalize]="!c.type ? 'off' : null">@if (c.liste) {<datalist [id]="'l-' + c.colonne">@for (s of c.suggestions; track s) {<option [value]="s"></option>}</datalist>}}
-}@if (c.aide) {<div class="aide">{{ c.aide }}</div>}@if (c.requis) {<div class="erreur" [class.cache]="!erreurNom()" id="err-nom">Le nom est obligatoire.</div>}</label></ng-template>
+  @case ('textarea') {<textarea [id]="champFormulaire.id" [name]="champFormulaire.colonne" rows="3" [value]="champFormulaire.valeur"></textarea>}
+  @default {<input [id]="champFormulaire.id" [name]="champFormulaire.colonne" [type]="champFormulaire.type || 'text'" [value]="champFormulaire.valeur" [attr.inputmode]="champFormulaire.type === 'number' ? 'decimal' : null" [attr.step]="champFormulaire.type === 'number' ? champFormulaire.step : null" [attr.list]="champFormulaire.liste ? 'l-' + champFormulaire.colonne : null" [required]="!!champFormulaire.requis" autocomplete="off" [attr.autocapitalize]="!champFormulaire.type ? 'off' : null">@if (champFormulaire.liste) {<datalist [id]="'l-' + champFormulaire.colonne">@for (s of champFormulaire.suggestions; track s) {<option [value]="s"></option>}</datalist>}}
+}@if (champFormulaire.aide) {<div class="aide">{{ champFormulaire.aide }}</div>}@if (champFormulaire.requis) {<div class="erreur" [class.cache]="!erreurNom()" id="err-nom">Le nom est obligatoire.</div>}</label></ng-template>

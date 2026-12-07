@@ -54,76 +54,76 @@ export class EditionPlante implements OnInit {
   async ngOnInit(): Promise<void> {
     const id = this.id(), depuisCultivar = this.cultivar();
     if (depuisCultivar !== undefined) await this.registre.charger().catch(() => {});
-    this.existante = id ? this.donnees.plantes().find(x => x.id === id) || null : null;
+    this.existante = id ? this.donnees.plantes().find(plante => plante.id === id) || null : null;
     if (id && !this.existante) { this.introuvable = true; this.pret.set(true); return; }
     // Brouillon de la fiche (le nom n'est pas encore saisi pour une nouvelle plante)
-    const p: Partial<Plante> = this.existante ? { ...this.existante } : { categorie: 'carnivore', forme: 'plant' };
-    const reg = this.registre.registre();
-    if (!this.existante && depuisCultivar !== undefined && reg && reg[+depuisCultivar]) {
-      const e = reg[+depuisCultivar];
-      Object.assign(p, { genre: e.genre, nom: e.cultivar, icps_statut: 'enregistré', icps_nom: `${e.genre} ${e.cultivar}`,
-        icps_obtenteur: e.auteur || '', icps_annee: e.annee || '' });
-      if (e.genre === 'Dionaea') p.groupe = 'muscipula';
+    const brouillon: Partial<Plante> = this.existante ? { ...this.existante } : { categorie: 'carnivore', forme: 'plant' };
+    const registre = this.registre.registre();
+    if (!this.existante && depuisCultivar !== undefined && registre && registre[+depuisCultivar]) {
+      const cultivar = registre[+depuisCultivar];
+      Object.assign(brouillon, { genre: cultivar.genre, nom: cultivar.cultivar, icps_statut: 'enregistré', icps_nom: `${cultivar.genre} ${cultivar.cultivar}`,
+        icps_obtenteur: cultivar.auteur || '', icps_annee: cultivar.annee || '' });
+      if (cultivar.genre === 'Dionaea') brouillon.groupe = 'muscipula';
     }
-    for (const c of CHAMPS) this.valeurs[c.colonne] = String(p[c.colonne] ?? '');
+    for (const champDefini of CHAMPS) this.valeurs[champDefini.colonne] = String(brouillon[champDefini.colonne] ?? '');
     // Genre : un genre de la liste (sans tenir compte des majuscules), sinon « Autre » avec la valeur reprise
-    const g = this.valeurs['genre'].trim();
-    const connu = GENRES_FORMULAIRE.find(x => x.toLowerCase() === g.toLowerCase());
+    const genreSaisi = this.valeurs['genre'].trim();
+    const connu = GENRES_FORMULAIRE.find(genre => genre.toLowerCase() === genreSaisi.toLowerCase());
     if (connu) { this.valeurs['genre'] = connu; this.genreChoix.set(connu); }
-    else if (g) { this.genreChoix.set('Autre'); this.genreAutre = g; }
+    else if (genreSaisi) { this.genreChoix.set('Autre'); this.genreAutre = genreSaisi; }
     this.genre.set(this.valeurs['genre']);
     // Données d'un champ pour le modèle « champ » de edition-plante.html
-    const champ = (c: Champ): ChampFormulaire => {
-      const val = this.valeurs[c.colonne];
-      return { ...c, id: `f-${c.colonne}`, valeur: val,
-        autre: c.type === 'select' && val && !(c.options || []).includes(val) ? val : '',
-        suggestions: c.liste ? this.donnees.valeursConnues(c.colonne) : [] };
+    const champ = (champDefini: Champ): ChampFormulaire => {
+      const valeur = this.valeurs[champDefini.colonne];
+      return { ...champDefini, id: `f-${champDefini.colonne}`, valeur: valeur,
+        autre: champDefini.type === 'select' && valeur && !(champDefini.options || []).includes(valeur) ? valeur : '',
+        suggestions: champDefini.liste ? this.donnees.valeursConnues(champDefini.colonne) : [] };
     };
     // Deux champs « demi » qui se suivent partagent une ligne.
-    this.sections = SECTIONS.map(s => {
+    this.sections = SECTIONS.map(section => {
       const rangees: Rangee[] = [];
-      for (let i = 0; i < s.champs.length; i++) {
-        const c = s.champs[i], suivant = s.champs[i + 1];
-        if (c.demi && suivant && suivant.demi) { rangees.push({ champs: [champ(c), champ(suivant)] }); i++; }
-        else rangees.push({ champs: [champ(c)] });
+      for (let i = 0; i < section.champs.length; i++) {
+        const champCourant = section.champs[i], suivant = section.champs[i + 1];
+        if (champCourant.demi && suivant && suivant.demi) { rangees.push({ champs: [champ(champCourant), champ(suivant)] }); i++; }
+        else rangees.push({ champs: [champ(champCourant)] });
       }
-      return { titre: s.titre, rangees };
+      return { titre: section.titre, rangees };
     });
     this.nav.formModifie = false;
     this.pret.set(true);
   }
 
   // Chaque saisie (dans n'importe quel champ) est notée.
-  saisie(e: Event): void {
-    const el = e.target as HTMLInputElement;
-    if (!el.name) return;
-    if (el.name === 'genre_choix') {
-      this.genreChoix.set(el.value);
-      this.valeurs['genre'] = el.value === 'Autre' ? this.genreAutre : el.value;
-    } else if (el.name === 'genre_autre') {
-      this.genreAutre = el.value;
-      this.valeurs['genre'] = el.value;
-    } else this.valeurs[el.name] = el.value;
+  saisie(evenement: Event): void {
+    const element = evenement.target as HTMLInputElement;
+    if (!element.name) return;
+    if (element.name === 'genre_choix') {
+      this.genreChoix.set(element.value);
+      this.valeurs['genre'] = element.value === 'Autre' ? this.genreAutre : element.value;
+    } else if (element.name === 'genre_autre') {
+      this.genreAutre = element.value;
+      this.valeurs['genre'] = element.value;
+    } else this.valeurs[element.name] = element.value;
     this.genre.set(this.valeurs['genre'].trim());
     this.nav.formModifie = true;
   }
 
   annuler(): void {
-    const ex = this.existante;
-    if (this.nav.formModifie && !confirm(ex ? 'Abandonner les modifications de cette fiche ?' : 'Abandonner cette nouvelle plante ?')) return;
+    const existante = this.existante;
+    if (this.nav.formModifie && !confirm(existante ? 'Abandonner les modifications de cette fiche ?' : 'Abandonner cette nouvelle plante ?')) return;
     this.nav.formModifie = false;
-    this.nav.retour(ex ? `/plante/${ex.id}` : '/');
+    this.nav.retour(existante ? `/plante/${existante.id}` : '/');
   }
 
-  enregistrer(e: Event): void {
-    e.preventDefault();
-    const ex = this.existante;
+  enregistrer(evenement: Event): void {
+    evenement.preventDefault();
+    const existante = this.existante;
     // (le nom est vérifié juste en dessous, l'identifiant ajouté à la fin)
     const donnees = {} as Plante;
-    for (const c of CHAMPS) {
-      const val = (this.valeurs[c.colonne] || '').trim();
+    for (const champDefini of CHAMPS) {
+      const valeur = (this.valeurs[champDefini.colonne] || '').trim();
       // (un champ réservé à un genre, comme le type des Drosera, n'est gardé que pour ce genre)
-      if (val && (!c.siGenre || (this.valeurs['genre'] || '').trim() === c.siGenre)) donnees[c.colonne] = val;
+      if (valeur && (!champDefini.siGenre || (this.valeurs['genre'] || '').trim() === champDefini.siGenre)) donnees[champDefini.colonne] = valeur;
     }
     if (!donnees.nom) {
       this.erreurNom.set(true);
@@ -131,20 +131,20 @@ export class EditionPlante implements OnInit {
       return;
     }
     const plantes = this.donnees.plantes().slice();
-    if (ex) {
+    if (existante) {
       // Un champ repris de la fiche fournisseur et modifié par vous n'est plus marqué « fournisseur »
-      const fourn = champsFournisseur(ex);
-      let infos = ex.infos_completees || '';
+      const fourn = champsFournisseur(existante);
+      let infos = existante.infos_completees || '';
       if (fourn.size) {
-        for (const k of [...fourn]) if ((ex[k] || '') !== (donnees[k] || '')) fourn.delete(k);
+        for (const colonne of [...fourn]) if ((existante[colonne] || '') !== (donnees[colonne] || '')) fourn.delete(colonne);
         const prefixe = (/^(.*?fiche fournisseur[^:]*:)/.exec(infos) || [])[1];
         infos = fourn.size ? `${prefixe} ${[...fourn].join(', ')}` : '';
       }
       if (infos) donnees.infos_completees = infos;
-      if (photosDe(ex).length) { donnees.photos = photosDe(ex); if (ex.datesPhotos) donnees.datesPhotos = ex.datesPhotos; }
-      if (ex.prix_eur) donnees.prix_eur = ex.prix_eur; // plus affiché, mais conservé dans l'export
-      donnees.id = ex.id;
-      plantes[plantes.indexOf(ex)] = donnees;
+      if (photosDe(existante).length) { donnees.photos = photosDe(existante); if (existante.datesPhotos) donnees.datesPhotos = existante.datesPhotos; }
+      if (existante.prix_eur) donnees.prix_eur = existante.prix_eur; // plus affiché, mais conservé dans l'export
+      donnees.id = existante.id;
+      plantes[plantes.indexOf(existante)] = donnees;
     } else {
       donnees.id = nouvelId(plantes, 'P');
       plantes.push(donnees);
@@ -152,29 +152,29 @@ export class EditionPlante implements OnInit {
     this.nav.formModifie = false;
     this.donnees.plantes.set(plantes);
     this.donnees.sauver();
-    this.toast.afficher(ex ? 'Fiche enregistrée' : 'Plante ajoutée');
-    this.nav.revenirA(ex ? `/plante/${donnees.id}` : '/');
+    this.toast.afficher(existante ? 'Fiche enregistrée' : 'Plante ajoutée');
+    this.nav.revenirA(existante ? `/plante/${donnees.id}` : '/');
   }
 
   // Supprimer : il faut toucher deux fois (le deuxième toucher dans les 4 secondes).
   supprimer(): void {
-    const ex = this.existante;
-    if (!ex) return;
+    const existante = this.existante;
+    if (!existante) return;
     if (!this.confirmeSup()) {
       this.confirmeSup.set(true);
       setTimeout(() => this.confirmeSup.set(false), 4000);
       return;
     }
-    const pos = this.donnees.plantes().indexOf(ex);
-    this.donnees.plantes.set(this.donnees.plantes().filter(x => x !== ex));
+    const position = this.donnees.plantes().indexOf(existante);
+    this.donnees.plantes.set(this.donnees.plantes().filter(plante => plante !== existante));
     this.nav.formModifie = false;
     this.donnees.sauver();
-    this.toast.afficher(`${nomComplet(ex)} supprimée`, { label: 'Annuler', executer: () => {
-      const l = this.donnees.plantes().slice(); l.splice(pos, 0, ex);
-      this.donnees.plantes.set(l);
+    this.toast.afficher(`${nomComplet(existante)} supprimée`, { label: 'Annuler', executer: () => {
+      const plantes = this.donnees.plantes().slice(); plantes.splice(position, 0, existante);
+      this.donnees.plantes.set(plantes);
       this.donnees.sauver();
       this.toast.afficher('Plante restaurée');
-      this.nav.aller(`/plante/${ex.id}`);
+      this.nav.aller(`/plante/${existante.id}`);
     } });
     this.nav.revenirA('/');
   }

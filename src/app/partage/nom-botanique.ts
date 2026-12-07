@@ -5,10 +5,10 @@ import { decouperNom } from '../outils/texte';
 
 @Component({
   selector: 'lbc-nom',
-  template: `@if (n().genre) {<i>{{ n().genre }}</i> }@if (n().epithete) {<i>{{ n().epithete }}</i>{{ n().reste }}}@else{<ng-container>{{ n().nom }}</ng-container>}`,
+  template: `@if (nomDecoupe().genre) {<i>{{ nomDecoupe().genre }}</i> }@if (nomDecoupe().epithete) {<i>{{ nomDecoupe().epithete }}</i>{{ nomDecoupe().reste }}}@else{<ng-container>{{ nomDecoupe().nom }}</ng-container>}`,
 })
 export class NomBotanique {
   readonly genre = input<string | undefined>('');
   readonly nom = input<string | undefined>('');
-  protected readonly n = computed(() => decouperNom(this.genre(), this.nom()));
+  protected readonly nomDecoupe = computed(() => decouperNom(this.genre(), this.nom()));
 }

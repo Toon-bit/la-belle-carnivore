@@ -13,7 +13,7 @@ import { VisionneuseService } from '../services/visionneuse.service';
 import { IcoAppareil } from './icones';
 
 /** Une vignette du bandeau */
-interface Vignette { i: number; url: string; etiquette: string; badge: string }
+interface Vignette { rang: number; url: string; etiquette: string; badge: string }
 
 @Component({
   selector: 'lbc-bande-photos',
@@ -34,7 +34,7 @@ export class BandePhotos {
   readonly dates = input(false);
 
   protected readonly vignettes = signal<Vignette[]>([]);
-  protected readonly nbPhotos = signal(0);
+  protected readonly nombrePhotos = signal(0);
   /** Vrai si la base de photos est inaccessible sur cet appareil */
   protected readonly indisponible = signal(false);
   // Adresses temporaires des photos affichées, rendues en changeant d'écran.
@@ -47,41 +47,41 @@ export class BandePhotos {
 
   // (Re)dessine le bandeau à partir des photos de la fiche.
   async charger(): Promise<void> {
-    const p = this.fiche();
-    const ids = photosDe(p);
+    const fiche = this.fiche();
+    const ids = photosDe(fiche);
     try {
       const urls = await this.photos.urls(ids);
       this.photos.liberer(this.urls);
       this.urls = urls;
-    } catch (e) { this.indisponible.set(true); return; }
-    const dateDe = (id: IdPhoto): string => dateDePhoto(p, id);
+    } catch (erreur) { this.indisponible.set(true); return; }
+    const dateDe = (id: IdPhoto): string => dateDePhoto(fiche, id);
     // (les photos introuvables dans la base sont sautées)
-    this.vignettes.set(ids.flatMap((id, i) => {
-      const url = this.urls[i];
+    this.vignettes.set(ids.flatMap((id, rang) => {
+      const url = this.urls[rang];
       if (!url) return [];
       return [this.dates()
-        ? { i, url, etiquette: `Voir la photo ${i + 1}${dateDe(id) ? ` du ${dateCourte(dateDe(id))}` : ''}`, badge: dateDe(id) ? dateCourte(dateDe(id)) : '' }
-        : { i, url, etiquette: `Voir la photo ${i + 1}${i === 0 ? ', photo principale' : ''}`, badge: i === 0 && ids.length > 1 ? 'principale' : '' }];
+        ? { rang, url, etiquette: `Voir la photo ${rang + 1}${dateDe(id) ? ` du ${dateCourte(dateDe(id))}` : ''}`, badge: dateDe(id) ? dateCourte(dateDe(id)) : '' }
+        : { rang, url, etiquette: `Voir la photo ${rang + 1}${rang === 0 ? ', photo principale' : ''}`, badge: rang === 0 && ids.length > 1 ? 'principale' : '' }];
     }));
-    this.nbPhotos.set(ids.length);
+    this.nombrePhotos.set(ids.length);
   }
 
   // Photos choisies sur le téléphone (appareil photo, photothèque ou fichiers).
-  async choisir(e: Event): Promise<void> {
-    const champ = e.target as HTMLInputElement;
+  async choisir(evenement: Event): Promise<void> {
+    const champ = evenement.target as HTMLInputElement;
     const fichiers = [...(champ.files || [])];
     champ.value = '';
     if (!fichiers.length) return;
     this.toast.afficher(fichiers.length > 1 ? `Ajout de ${fichiers.length} photos…` : 'Ajout de la photo…');
-    const n = await this.photos.ajouter(this.fiche(), fichiers, this.dates(), m => this.toast.afficher(m));
-    if (!n) return;
+    const nombreAjoutees = await this.photos.ajouter(this.fiche(), fichiers, this.dates(), message => this.toast.afficher(message));
+    if (!nombreAjoutees) return;
     this.donnees.enregistrer(this.sorte());
     await this.charger();
-    this.toast.afficher(n > 1 ? `${n} photos ajoutées` : 'Photo ajoutée');
+    this.toast.afficher(nombreAjoutees > 1 ? `${nombreAjoutees} photos ajoutées` : 'Photo ajoutée');
   }
 
   // Photo touchée : plein écran.
-  ouvrir(i: number): void {
-    this.visionneuse.ouvrir({ fiche: this.fiche(), sorte: this.sorte(), depart: i, urls: this.urls, dates: this.dates(), apres: () => this.charger() });
+  ouvrir(rang: number): void {
+    this.visionneuse.ouvrir({ fiche: this.fiche(), sorte: this.sorte(), depart: rang, urls: this.urls, dates: this.dates(), apres: () => this.charger() });
   }
 }

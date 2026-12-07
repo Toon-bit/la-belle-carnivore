@@ -26,42 +26,42 @@ interface GroupeGenre { genre: string; plantes: LignePlante[] }
 })
 export class ListeCollection {
   protected readonly donnees = inject(DonneesService);
-  private readonly ui = inject(AffichageService).preferences;
+  private readonly preferences = inject(AffichageService).preferences;
 
   /** Recherche et filtre de genre (gardés quand on change d'écran) */
-  protected readonly q = signal(this.ui.rechercheCollection);
-  protected readonly genre = signal(this.ui.genre);
+  protected readonly recherche = signal(this.preferences.rechercheCollection);
+  protected readonly genre = signal(this.preferences.genre);
 
   // Puces de filtre, avec le nombre de plantes de chaque groupe
   protected readonly filtres = computed(() => {
     const plantes = this.donnees.plantes();
     const comptes: Record<string, number> = { Tous: plantes.length };
-    for (const p of plantes) { const g = groupeFiltre(p); comptes[g] = (comptes[g] || 0) + 1; }
-    return ['Tous', ...GENRES_PRINCIPAUX, 'Divers', 'Accompagnement'].map(f => ({ nom: f, compte: comptes[f] || 0 }));
+    for (const plante of plantes) { const groupe = groupeFiltre(plante); comptes[groupe] = (comptes[groupe] || 0) + 1; }
+    return ['Tous', ...GENRES_PRINCIPAUX, 'Divers', 'Accompagnement'].map(filtre => ({ nom: filtre, compte: comptes[filtre] || 0 }));
   });
 
   // Plantes qui correspondent à la recherche et au filtre, triées puis regroupées par genre
   protected readonly groupes = computed((): GroupeGenre[] => {
-    const q = texteSimplifie(this.q()).trim(), genre = this.genre();
-    let l = this.donnees.plantes().filter(p => genre === 'Tous' || groupeFiltre(p) === genre);
-    if (q) l = l.filter(p => texteSimplifie([nomComplet(p), p.groupe, p.fournisseur, p.icps_nom, p.notes, p.origine_geo].join(' ')).includes(q));
-    l.sort((a, b) => comparateurFrancais.compare(nomComplet(a), nomComplet(b)));
+    const rechercheSimplifiee = texteSimplifie(this.recherche()).trim(), genre = this.genre();
+    let plantes = this.donnees.plantes().filter(plante => genre === 'Tous' || groupeFiltre(plante) === genre);
+    if (rechercheSimplifiee) plantes = plantes.filter(plante => texteSimplifie([nomComplet(plante), plante.groupe, plante.fournisseur, plante.icps_nom, plante.notes, plante.origine_geo].join(' ')).includes(rechercheSimplifiee));
+    plantes.sort((planteA, planteB) => comparateurFrancais.compare(nomComplet(planteA), nomComplet(planteB)));
     const groupes: GroupeGenre[] = [];
-    for (const p of l) {
-      const g = p.genre || 'Sans genre';
-      if (!groupes.length || groupes[groupes.length - 1].genre !== g) groupes.push({ genre: g, plantes: [] });
+    for (const plante of plantes) {
+      const genreAffiche = plante.genre || 'Sans genre';
+      if (!groupes.length || groupes[groupes.length - 1].genre !== genreAffiche) groupes.push({ genre: genreAffiche, plantes: [] });
       groupes[groupes.length - 1].plantes.push({
-        id: p.id,
-        photo: photosDe(p)[0],
-        nom: p.nom,
-        graines: p.forme === 'graines',
-        icps: p.icps_statut === 'enregistré',
-        sous: p.groupe && p.groupe !== p.nom ? p.groupe : '',
+        id: plante.id,
+        photo: photosDe(plante)[0],
+        nom: plante.nom,
+        graines: plante.forme === 'graines',
+        icps: plante.icps_statut === 'enregistré',
+        sous: plante.groupe && plante.groupe !== plante.nom ? plante.groupe : '',
       });
     }
     return groupes;
   });
 
-  chercher(e: Event): void { const v = (e.target as HTMLInputElement).value; this.q.set(v); this.ui.rechercheCollection = v; }
-  filtrer(g: string): void { this.genre.set(g); this.ui.genre = g; }
+  chercher(evenement: Event): void { const texte = (evenement.target as HTMLInputElement).value; this.recherche.set(texte); this.preferences.rechercheCollection = texte; }
+  filtrer(groupe: string): void { this.genre.set(groupe); this.preferences.genre = groupe; }
 }

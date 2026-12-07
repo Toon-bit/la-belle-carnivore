@@ -35,6 +35,6 @@
   </a>
 </nav>
 <!-- Petits messages temporaires (ex. « Photo ajoutée »), avec un bouton facultatif (« Annuler ») -->
-<div id="toast" role="status" aria-live="polite" [class.visible]="toast.visible()">{{ toast.message() }}@if (toast.action(); as a) {<button type="button" (click)="toast.agir()">{{ a.label }}</button>}</div>
+<div id="toast" role="status" aria-live="polite" [class.visible]="toast.visible()">{{ toast.message() }}@if (toast.action(); as action) {<button type="button" (click)="toast.agir()">{{ action.label }}</button>}</div>
 <!-- Photo en plein écran -->
 <lbc-visionneuse />

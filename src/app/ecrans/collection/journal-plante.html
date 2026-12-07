@@ -2,13 +2,13 @@
 @if (ouvert() === '') {<ng-container *ngTemplateOutlet="formulaire" />}
 @else if (ouvert() === null) {<button class="bouton secondaire" type="button" id="ajouter-observation" (click)="ouvrir()">Ajouter une observation</button>}
 @if (entrees().length) {
-  <ol class="journal-liste">@for (e of entrees(); track e.o.id) {<li>
-    @if (ouvert() === e.o.id) {<ng-container *ngTemplateOutlet="formulaire" />}
-    @else {<div class="journal-date"><span>{{ e.date }}</span>@if (ouvert() === null) {<button class="lien-btn" type="button" (click)="ouvrir(e.o)">Modifier</button>}</div>
-      @if (e.lignes.length) {<dl class="champs">@for (l of e.lignes; track l.label) {<div class="champ"><dt>{{ l.label }}</dt><dd>{{ l.texte }}</dd></div>}</dl>}
+  <ol class="journal-liste">@for (entree of entrees(); track entree.observation.id) {<li>
+    @if (ouvert() === entree.observation.id) {<ng-container *ngTemplateOutlet="formulaire" />}
+    @else {<div class="journal-date"><span>{{ entree.date }}</span>@if (ouvert() === null) {<button class="lien-btn" type="button" (click)="ouvrir(entree.observation)">Modifier</button>}</div>
+      @if (entree.lignes.length) {<dl class="champs">@for (ligne of entree.lignes; track ligne.label) {<div class="champ"><dt>{{ ligne.label }}</dt><dd>{{ ligne.texte }}</dd></div>}</dl>}
       @else {<p class="petit">Observation sans détail.</p>}}
   </li>}</ol>
-} @else if (ouvert() === null) {<p class="petit">Notez ici, à chaque visite, les fleurs@if (pieges(); as pg) {, les {{ pg.titre.toLowerCase() }}} et ce qui change : l’historique se construit au fil des observations.</p>}
+} @else if (ouvert() === null) {<p class="petit">Notez ici, à chaque visite, les fleurs@if (pieges(); as piegesGenre) {, les {{ piegesGenre.titre.toLowerCase() }}} et ce qui change : l’historique se construit au fil des observations.</p>}
 
 <ng-template #formulaire>
   <form class="edition journal-form" id="journal-form" novalidate (input)="saisie($event)" (change)="saisie($event)" (submit)="enregistrer($event)">
@@ -19,23 +19,23 @@
         <label class="f" for="j-nb_fleurs"><span>Nombre</span><input id="j-nb_fleurs" name="nb_fleurs" type="number" inputmode="numeric" min="0" step="1" [value]="valeur('nb_fleurs')"></label>
         <label class="f" for="j-couleur_fleurs"><span>Couleur</span><input id="j-couleur_fleurs" name="couleur_fleurs" [value]="valeur('couleur_fleurs')" list="l-j-couleur_fleurs" autocomplete="off" autocapitalize="off"></label>
       </div>
-      <datalist id="l-j-couleur_fleurs">@for (v of connues()['couleur_fleurs']; track v) {<option [value]="v"></option>}</datalist>
+      <datalist id="l-j-couleur_fleurs">@for (suggestion of connues()['couleur_fleurs']; track suggestion) {<option [value]="suggestion"></option>}</datalist>
     </fieldset>
-    @if (pieges(); as pg) {<fieldset><legend>{{ pg.titre }}</legend>
+    @if (pieges(); as piegesGenre) {<fieldset><legend>{{ piegesGenre.titre }}</legend>
       <div class="deux">
-        <label class="f" for="j-nb_pieges"><span>{{ pg.nombre }}</span><input id="j-nb_pieges" name="nb_pieges" type="number" inputmode="numeric" min="0" step="1" [value]="valeur('nb_pieges')"></label>
-        <label class="f" for="j-taille_pieges"><span>{{ pg.taille }}</span><input id="j-taille_pieges" name="taille_pieges" type="number" inputmode="decimal" min="0" step="0.5" [value]="valeur('taille_pieges')"></label>
+        <label class="f" for="j-nb_pieges"><span>{{ piegesGenre.nombre }}</span><input id="j-nb_pieges" name="nb_pieges" type="number" inputmode="numeric" min="0" step="1" [value]="valeur('nb_pieges')"></label>
+        <label class="f" for="j-taille_pieges"><span>{{ piegesGenre.taille }}</span><input id="j-taille_pieges" name="taille_pieges" type="number" inputmode="decimal" min="0" step="0.5" [value]="valeur('taille_pieges')"></label>
       </div>
       <label class="f" for="j-couleur_pieges"><span>Couleur</span><input id="j-couleur_pieges" name="couleur_pieges" [value]="valeur('couleur_pieges')" list="l-j-couleur_pieges" autocomplete="off" autocapitalize="off">
-        @if (pg.urnes) {<div class="aide">Par exemple : vert, col rouge, capuchon blanc veiné</div>}</label>
-      <datalist id="l-j-couleur_pieges">@for (v of connues()['couleur_pieges']; track v) {<option [value]="v"></option>}</datalist>
-      @if (pg.urnes) {
+        @if (piegesGenre.urnes) {<div class="aide">Par exemple : vert, col rouge, capuchon blanc veiné</div>}</label>
+      <datalist id="l-j-couleur_pieges">@for (suggestion of connues()['couleur_pieges']; track suggestion) {<option [value]="suggestion"></option>}</datalist>
+      @if (piegesGenre.urnes) {
         <label class="f" for="j-nervures"><span>Nervures</span><input id="j-nervures" name="nervures" [value]="valeur('nervures')" list="l-j-nervures" autocomplete="off" autocapitalize="off">
           <div class="aide">Couleur, densité : rouges et marquées, absentes…</div></label>
-        <datalist id="l-j-nervures">@for (v of connues()['nervures']; track v) {<option [value]="v"></option>}</datalist>
+        <datalist id="l-j-nervures">@for (suggestion of connues()['nervures']; track suggestion) {<option [value]="suggestion"></option>}</datalist>
         <label class="f" for="j-opercule"><span>Opercule</span><input id="j-opercule" name="opercule" [value]="valeur('opercule')" list="l-j-opercule" autocomplete="off" autocapitalize="off">
           <div class="aide">Forme, bord ondulé, couleur…</div></label>
-        <datalist id="l-j-opercule">@for (v of connues()['opercule']; track v) {<option [value]="v"></option>}</datalist>
+        <datalist id="l-j-opercule">@for (suggestion of connues()['opercule']; track suggestion) {<option [value]="suggestion"></option>}</datalist>
       }
     </fieldset>}
     <label class="f" for="j-notes"><span>Notes</span><textarea id="j-notes" name="notes" rows="3" [value]="valeur('notes')"></textarea></label>
