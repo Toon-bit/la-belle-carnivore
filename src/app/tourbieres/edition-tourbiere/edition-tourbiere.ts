@@ -1,4 +1,4 @@
-/* ecrans/tourbieres/edition-tourbiere.ts — formulaire « Nouvelle tourbière » / « Modifier »
+/* tourbieres/edition-tourbiere/edition-tourbiere.ts — formulaire « Nouvelle tourbière » / « Modifier »
    (#/tourbieres/nouvelle, #/tourbieres/ID/modifier) : nom, emplacement, notes,
    puis les plantes de la collection qui sont dans la tourbière (cases à cocher par genre). */
 import { Component, OnInit, computed, inject, input, signal } from '@angular/core';

@@ -1,4 +1,4 @@
-/* ecrans/tourbieres/fiche-tourbiere.ts — fiche d'une tourbière (#/tourbieres/ID)
+/* tourbieres/fiche-tourbiere/fiche-tourbiere.ts — fiche d'une tourbière (#/tourbieres/ID)
    Bouton « Ajouter une photo » et grille des photos datées, de la plus récente
    à la plus ancienne, pour voir la tourbière évoluer ; puis la liste des plantes
    de la collection qui y sont (choisies dans Modifier), chacune ouvrant sa fiche. */

@@ -15,7 +15,7 @@ import { EditionPlante } from '../collection/edition-plante/edition-plante';
 import { JournalPlante } from '../collection/fiche-plante/journal-plante';
 import { EditionPollinisation } from '../semis/edition-pollinisation/edition-pollinisation';
 import { EditionSemis } from '../semis/edition-semis/edition-semis';
-import { EditionTourbiere } from './tourbieres/edition-tourbiere';
+import { EditionTourbiere } from '../tourbieres/edition-tourbiere/edition-tourbiere';
 
 /** Écran affiché après la suppression (l'adresse suffit à ces tests) */
 @Component({ template: '' })

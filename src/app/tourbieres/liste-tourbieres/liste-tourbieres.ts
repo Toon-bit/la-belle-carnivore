@@ -1,4 +1,4 @@
-/* ecrans/tourbieres/liste-tourbieres.ts — écran « Tourbières » (#/tourbieres)
+/* tourbieres/liste-tourbieres/liste-tourbieres.ts — écran « Tourbières » (#/tourbieres)
    Liste des tourbières avec la dernière photo de chacune (la plus récemment photographiée en premier). */
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';

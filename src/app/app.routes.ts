@@ -36,9 +36,9 @@ import { Sauvegarde } from './ecrans/sauvegarde/sauvegarde';
 import { EditionSemis } from './semis/edition-semis/edition-semis';
 import { FicheSemis } from './semis/fiche-semis/fiche-semis';
 import { ListeSemis } from './semis/liste-semis/liste-semis';
-import { EditionTourbiere } from './ecrans/tourbieres/edition-tourbiere';
-import { FicheTourbiere } from './ecrans/tourbieres/fiche-tourbiere';
-import { ListeTourbieres } from './ecrans/tourbieres/liste-tourbieres';
+import { EditionTourbiere } from './tourbieres/edition-tourbiere/edition-tourbiere';
+import { FicheTourbiere } from './tourbieres/fiche-tourbiere/fiche-tourbiere';
+import { ListeTourbieres } from './tourbieres/liste-tourbieres/liste-tourbieres';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', component: ListeCollection },
