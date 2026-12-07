@@ -13,7 +13,7 @@ import { Separateur } from '../../partage/separateur';
 import { dateCourte } from '../../outils/dates';
 import { datesDe } from '../../outils/fiches';
 import { parentsDe, resumeStatut } from '../../outils/pollinisations';
-import { auj, formatValeur, lienDe } from '../../outils/texte';
+import { dateDuJour, formatValeur, lienDe } from '../../outils/texte';
 import { DonneesService } from '../../services/donnees.service';
 import { ToastService } from '../../services/toast.service';
 
@@ -31,31 +31,31 @@ export class FicheSemis {
   private readonly toast = inject(ToastService);
   /** Identifiant du semis, pris dans l'adresse */
   readonly id = input.required<string>();
-  protected readonly aujourdhui = auj();
+  protected readonly aujourdhui = dateDuJour();
 
   protected readonly vue = computed(() => {
-    const s = this.donnees.semis().find(x => x.id === this.id());
-    if (!s) return null;
-    const d = datesDe(s);
-    const po = s.id_pollinisation ? this.donnees.pollinisations().find(x => x.id === s.id_pollinisation) : undefined;
+    const semis = this.donnees.semis().find(candidat => candidat.id === this.id());
+    if (!semis) return null;
+    const dates = datesDe(semis);
+    const pollinisation = semis.id_pollinisation ? this.donnees.pollinisations().find(candidate => candidate.id === semis.id_pollinisation) : undefined;
     return {
-      s,
-      pollinisation: po ? { id: po.id, ...parentsDe(po, this.donnees.plantes()), sous: resumeStatut(po) } : null,
-      dates: d.map((x, i) => ({ date: formatValeur('date_semis', x), rang: d.length > 1 ? i + 1 : 0, suffixe: i ? 'e' : 'er' })),
-      autres: AUTRES.filter(([k]) => s[k] && String(s[k]).trim())
-        .map(([k, l]): LigneFiche => ({ label: l, texte: formatValeur(k, String(s[k])), lien: lienDe(k, String(s[k])) })),
+      semis,
+      pollinisation: pollinisation ? { id: pollinisation.id, ...parentsDe(pollinisation, this.donnees.plantes()), sous: resumeStatut(pollinisation) } : null,
+      dates: dates.map((date, rang) => ({ date: formatValeur('date_semis', date), rang: dates.length > 1 ? rang + 1 : 0, suffixe: rang ? 'e' : 'er' })),
+      autres: AUTRES.filter(([colonne]) => semis[colonne] && String(semis[colonne]).trim())
+        .map(([colonne, intitule]): LigneFiche => ({ label: intitule, texte: formatValeur(colonne, String(semis[colonne])), lien: lienDe(colonne, String(semis[colonne])) })),
     };
   });
 
   // « Ajouter cette date »
-  ajouterDate(e: Event, champ: HTMLInputElement): void {
-    e.preventDefault();
-    const v = this.vue(), val = champ.value;
-    if (!v || !val) return;
-    if (datesDe(v.s).includes(val)) { this.toast.afficher('Cette date est déjà notée'); return; }
-    v.s.dates = datesDe({ dates: [...datesDe(v.s), val] });
+  ajouterDate(evenement: Event, champ: HTMLInputElement): void {
+    evenement.preventDefault();
+    const vue = this.vue(), date = champ.value;
+    if (!vue || !date) return;
+    if (datesDe(vue.semis).includes(date)) { this.toast.afficher('Cette date est déjà notée'); return; }
+    vue.semis.dates = datesDe({ dates: [...datesDe(vue.semis), date] });
     this.donnees.sauverSemis();
-    this.toast.afficher(`Semis du ${dateCourte(val)} ajouté`);
+    this.toast.afficher(`Semis du ${dateCourte(date)} ajouté`);
     champ.value = this.aujourdhui;
   }
 }

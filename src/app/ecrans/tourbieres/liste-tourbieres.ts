@@ -8,7 +8,7 @@ import { Mini } from '../../partage/mini';
 import { Separateur } from '../../partage/separateur';
 import { dateCourte } from '../../outils/dates';
 import { dateDePhoto, photosDe } from '../../outils/fiches';
-import { coll } from '../../outils/texte';
+import { comparateurFrancais } from '../../outils/texte';
 import { DonneesService } from '../../services/donnees.service';
 
 @Component({
@@ -19,17 +19,17 @@ import { DonneesService } from '../../services/donnees.service';
 export class ListeTourbieres {
   protected readonly donnees = inject(DonneesService);
 
-  protected readonly nombre = computed(() => { const n = this.donnees.tourbieres().length; return `${n} tourbière${n > 1 ? 's' : ''}`; });
+  protected readonly nombre = computed(() => { const total = this.donnees.tourbieres().length; return `${total} tourbière${total > 1 ? 's' : ''}`; });
 
   protected readonly lignes = computed(() => {
-    const derniereDate = (t: Tourbiere): string => photosDe(t).map(id => dateDePhoto(t, id)).sort().pop() || '';
+    const derniereDate = (tourbiere: Tourbiere): string => photosDe(tourbiere).map(id => dateDePhoto(tourbiere, id)).sort().pop() || '';
     return this.donnees.tourbieres().slice()
-      .sort((a, b) => derniereDate(b).localeCompare(derniereDate(a)) || coll.compare(a.nom, b.nom))
-      .map(t => {
-        const ph = photosDe(t);
-        const derniere = ph[ph.length - 1];
-        const quand = ph.length ? `${ph.length} photo${ph.length > 1 ? 's' : ''}${dateDePhoto(t, derniere) ? ` · dernière le ${dateCourte(dateDePhoto(t, derniere))}` : ''}` : 'pas encore de photo';
-        return { t, photo: derniere, sous: [t.emplacement || '', quand].filter(Boolean).join(' · ') };
+      .sort((tourbiereA, tourbiereB) => derniereDate(tourbiereB).localeCompare(derniereDate(tourbiereA)) || comparateurFrancais.compare(tourbiereA.nom, tourbiereB.nom))
+      .map(tourbiere => {
+        const photos = photosDe(tourbiere);
+        const derniere = photos[photos.length - 1];
+        const quand = photos.length ? `${photos.length} photo${photos.length > 1 ? 's' : ''}${dateDePhoto(tourbiere, derniere) ? ` · dernière le ${dateCourte(dateDePhoto(tourbiere, derniere))}` : ''}` : 'pas encore de photo';
+        return { tourbiere, photo: derniere, sous: [tourbiere.emplacement || '', quand].filter(Boolean).join(' · ') };
       });
   });
 }

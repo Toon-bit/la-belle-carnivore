@@ -2,19 +2,19 @@
 @if (erreur()) {
     <div lbc-entete titre="Registre ICPS" retourDefaut="/registre"></div>
     <p class="alerte">Impossible de lire le registre ICPS (data/registre.json) : {{ erreur() }}. Vérifiez que le fichier est bien présent dans le dossier data.</p>
-} @else if (vue(); as v) {
+} @else if (vue(); as fiche) {
     <div lbc-entete titre="Registre ICPS" retourDefaut="/registre"></div>
-    <div class="fiche-tete"><h1><i>{{ v.e.genre }}</i> {{ v.e.cultivar }}</h1><p class="capitales">{{ v.e.auteur || '' }}</p></div>
+    <div class="fiche-tete"><h1><i>{{ fiche.cultivar.genre }}</i> {{ fiche.cultivar.cultivar }}</h1><p class="capitales">{{ fiche.cultivar.auteur || '' }}</p></div>
     <div lbc-separateur></div>
-    @if (v.miennes.length) {<p style="text-align:center"><span class="pastille oui">je l’ai</span></p>
-    <ul class="liste">@for (m of v.miennes; track m.p.id) {<li><a class="ligne" [routerLink]="['/plante', m.p.id]"><div class="corps">
-      <div class="nom"><lbc-nom [genre]="m.p.genre" [nom]="m.p.nom" /></div><div class="sous">Ma plante · {{ m.sous }}</div></div><svg lbc-chevron></svg></a></li>}</ul>}
+    @if (fiche.miennes.length) {<p style="text-align:center"><span class="pastille oui">je l’ai</span></p>
+    <ul class="liste">@for (mienne of fiche.miennes; track mienne.plante.id) {<li><a class="ligne" [routerLink]="['/plante', mienne.plante.id]"><div class="corps">
+      <div class="nom"><lbc-nom [genre]="mienne.plante.genre" [nom]="mienne.plante.nom" /></div><div class="sous">Ma plante · {{ mienne.sous }}</div></div><svg lbc-chevron></svg></a></li>}</ul>}
     <section class="section"><dl class="champs">
-      @for (l of v.champs; track l.label) {<div lbc-champ [ligne]="l"></div>}</dl></section>
+      @for (ligne of fiche.champs; track ligne.label) {<div lbc-champ [ligne]="ligne"></div>}</dl></section>
     <p class="note-legende">Textes d’origine du registre de l’ICPS (en anglais).</p>
     <div class="actions">
-      @if (!v.miennes.length) {<a class="bouton" [routerLink]="['/nouvelle', v.e.i]">Ajouter à ma collection</a>}
-      <a class="bouton secondaire" [href]="v.lienEnLigne" target="_blank" rel="noopener">Ouvrir le registre en ligne</a>
+      @if (!fiche.miennes.length) {<a class="bouton" [routerLink]="['/nouvelle', fiche.cultivar.position]">Ajouter à ma collection</a>}
+      <a class="bouton secondaire" [href]="fiche.lienEnLigne" target="_blank" rel="noopener">Ouvrir le registre en ligne</a>
     </div>
 } @else if (charge()) {
     <div lbc-entete titre="Introuvable" retourDefaut="/registre"></div><p class="vide">Ce cultivar n’existe pas.</p>

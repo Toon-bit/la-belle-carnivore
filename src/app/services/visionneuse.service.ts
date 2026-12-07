@@ -8,8 +8,8 @@ export class VisionneuseService {
   /** Photos affichées en plein écran (null quand la visionneuse est fermée) */
   readonly etat = signal<OuvertureVisionneuse | null>(null);
 
-  ouvrir(o: OuvertureVisionneuse): void {
-    this.etat.set(o);
+  ouvrir(ouverture: OuvertureVisionneuse): void {
+    this.etat.set(ouverture);
     document.body.classList.add('sans-defilement');
   }
   fermer(): void {

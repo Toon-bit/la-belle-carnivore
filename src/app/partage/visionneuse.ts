@@ -27,69 +27,69 @@ export class Visionneuse {
   /** Position de la photo affichée */
   protected readonly courant = signal(0);
   /** Vrai après un premier toucher sur « Supprimer » (il faut confirmer) */
-  protected readonly confirmeSup = signal(false);
-  private minuteurSup: ReturnType<typeof setTimeout> | undefined;
+  protected readonly confirmeSuppression = signal(false);
+  private minuteurSuppression: ReturnType<typeof setTimeout> | undefined;
 
   protected readonly etat = this.service.etat;
-  protected readonly ids = computed(() => { const e = this.etat(); return e ? photosDe(e.fiche) : []; });
-  protected readonly nom = computed(() => { const e = this.etat(); return e ? nomComplet(e.fiche) : ''; });
+  protected readonly ids = computed(() => { const etat = this.etat(); return etat ? photosDe(etat.fiche) : []; });
+  protected readonly nom = computed(() => { const etat = this.etat(); return etat ? nomComplet(etat.fiche) : ''; });
   // Date de la photo affichée et « 2 / 5 »
   protected readonly position = computed(() => {
-    const e = this.etat(), ids = this.ids(), i = this.courant();
-    if (!e) return '';
-    const d = dateDePhoto(e.fiche, ids[i]);
-    return [d ? dateCourte(d) : '', ids.length > 1 ? `${i + 1} / ${ids.length}` : ''].filter(Boolean).join(' · ');
+    const etat = this.etat(), ids = this.ids(), rangCourant = this.courant();
+    if (!etat) return '';
+    const date = dateDePhoto(etat.fiche, ids[rangCourant]);
+    return [date ? dateCourte(date) : '', ids.length > 1 ? `${rangCourant + 1} / ${ids.length}` : ''].filter(Boolean).join(' · ');
   });
 
   constructor() {
     // À l'ouverture : on se place sur la photo touchée
     effect(() => {
-      const e = this.etat();
-      if (!e) return;
-      untracked(() => { this.courant.set(e.depart); this.confirmeSup.set(false); });
-      afterNextRender(() => { const d = this.defile()?.nativeElement; if (d) d.scrollLeft = e.depart * d.clientWidth; }, { injector: this.injector });
+      const etat = this.etat();
+      if (!etat) return;
+      untracked(() => { this.courant.set(etat.depart); this.confirmeSuppression.set(false); });
+      afterNextRender(() => { const defilement = this.defile()?.nativeElement; if (defilement) defilement.scrollLeft = etat.depart * defilement.clientWidth; }, { injector: this.injector });
     });
   }
 
   // La photo affichée change quand on fait glisser.
   defiler(): void {
-    const d = this.defile()?.nativeElement;
-    if (d) this.courant.set(Math.round(d.scrollLeft / d.clientWidth));
+    const defilement = this.defile()?.nativeElement;
+    if (defilement) this.courant.set(Math.round(defilement.scrollLeft / defilement.clientWidth));
   }
 
   // Ferme la visionneuse, enregistre la fiche et redessine les photos de l'écran.
-  private terminer(e: OuvertureVisionneuse): void {
-    this.donnees.enregistrer(e.sorte);
+  private terminer(etat: OuvertureVisionneuse): void {
+    this.donnees.enregistrer(etat.sorte);
     this.service.fermer();
-    e.apres();
+    etat.apres();
   }
 
   definirPrincipale(): void {
-    const e = this.etat(), i = this.courant();
-    if (!e || i === 0) return;
-    const l = this.ids().slice(); const [ph] = l.splice(i, 1); l.unshift(ph);
-    e.fiche.photos = l;
-    this.terminer(e);
+    const etat = this.etat(), rangCourant = this.courant();
+    if (!etat || rangCourant === 0) return;
+    const ordre = this.ids().slice(); const [photo] = ordre.splice(rangCourant, 1); ordre.unshift(photo);
+    etat.fiche.photos = ordre;
+    this.terminer(etat);
     this.toast.afficher('Photo principale choisie : elle apparaît dans la liste');
   }
 
   supprimer(): void {
-    const e = this.etat();
-    if (!e) return;
-    if (!this.confirmeSup()) {
-      this.confirmeSup.set(true);
-      clearTimeout(this.minuteurSup);
-      this.minuteurSup = setTimeout(() => this.confirmeSup.set(false), 4000);
+    const etat = this.etat();
+    if (!etat) return;
+    if (!this.confirmeSuppression()) {
+      this.confirmeSuppression.set(true);
+      clearTimeout(this.minuteurSuppression);
+      this.minuteurSuppression = setTimeout(() => this.confirmeSuppression.set(false), 4000);
       return;
     }
-    const ids = this.ids(), i = this.courant(), retiree = ids[i];
-    e.fiche.photos = ids.filter((_, j) => j !== i);
-    if (!e.fiche.photos.length) delete e.fiche.photos;
-    this.terminer(e);
-    this.toast.afficher('Photo supprimée', { label: 'Annuler', fn: () => {
-      const l = photosDe(e.fiche); l.splice(i, 0, retiree); e.fiche.photos = l;
-      this.donnees.enregistrer(e.sorte);
-      e.apres();
+    const ids = this.ids(), rangCourant = this.courant(), retiree = ids[rangCourant];
+    etat.fiche.photos = ids.filter((photo, rang) => rang !== rangCourant);
+    if (!etat.fiche.photos.length) delete etat.fiche.photos;
+    this.terminer(etat);
+    this.toast.afficher('Photo supprimée', { label: 'Annuler', executer: () => {
+      const photos = photosDe(etat.fiche); photos.splice(rangCourant, 0, retiree); etat.fiche.photos = photos;
+      this.donnees.enregistrer(etat.sorte);
+      etat.apres();
     } });
   }
 }

@@ -14,27 +14,27 @@ import { NomBotanique } from '../../partage/nom-botanique';
 import { Separateur } from '../../partage/separateur';
 import { JournalPlante } from './journal-plante';
 import { SECTIONS } from '../../outils/constantes';
-import { formatValeur, lienDe, norm } from '../../outils/texte';
+import { formatValeur, lienDe, cleSimplifiee } from '../../outils/texte';
 import { DonneesService } from '../../services/donnees.service';
 import { RegistreService } from '../../services/registre.service';
 
 // Champs repris de la fiche du fournisseur (« … depuis la fiche fournisseur … : a, b »).
-export function champsFournisseur(p: Plante): Set<string> {
-  const m = /fiche fournisseur[^:]*:\s*(.+)$/.exec(p.infos_completees || '');
-  return new Set(m ? m[1].split(',').map(s => s.trim()) : []);
+export function champsFournisseur(plante: Plante): Set<string> {
+  const correspondance = /fiche fournisseur[^:]*:\s*(.+)$/.exec(plante.infos_completees || '');
+  return new Set(correspondance ? correspondance[1].split(',').map(colonne => colonne.trim()) : []);
 }
 
 /* Culture : une seule section en bas. Une valeur saisie sur la fiche remplace le conseil général du genre. */
-const LIGNES_CULTURE: { label: string; k?: string; c: keyof ConseilGenre | 'rusticite' }[] = [
-  { label: 'Croissance', c: 'croissance' },
-  { label: 'Dormance', c: 'dormance' },
-  { label: 'Emplacement', k: 'emplacement', c: 'emplacement' },
-  { label: 'Exposition', k: 'exposition', c: 'exposition' },
-  { label: 'Arrosage', k: 'arrosage', c: 'arrosage' },
-  { label: 'Substrat', k: 'substrat', c: 'substrat' },
-  { label: 'Rusticité', k: 'rusticite_c', c: 'rusticite' },
-  { label: 'Températures acceptées', k: 'temperature', c: 'temperature' },
-  { label: 'Origine', k: 'origine_geo', c: 'origine' },
+const LIGNES_CULTURE: { label: string; colonne?: string; champConseil: keyof ConseilGenre | 'rusticite' }[] = [
+  { label: 'Croissance', champConseil: 'croissance' },
+  { label: 'Dormance', champConseil: 'dormance' },
+  { label: 'Emplacement', colonne: 'emplacement', champConseil: 'emplacement' },
+  { label: 'Exposition', colonne: 'exposition', champConseil: 'exposition' },
+  { label: 'Arrosage', colonne: 'arrosage', champConseil: 'arrosage' },
+  { label: 'Substrat', colonne: 'substrat', champConseil: 'substrat' },
+  { label: 'Rusticité', colonne: 'rusticite_c', champConseil: 'rusticite' },
+  { label: 'Températures acceptées', colonne: 'temperature', champConseil: 'temperature' },
+  { label: 'Origine', colonne: 'origine_geo', champConseil: 'origine' },
 ];
 /** Les trois onglets de la fiche */
 type OngletFiche = 'fiche' | 'journal' | 'culture';
@@ -58,64 +58,64 @@ export class FichePlante {
   constructor() { this.registre.charger().catch(() => {}); }
 
   protected readonly onglet = signal<OngletFiche>(dernierOnglet);
-  choisirOnglet(o: OngletFiche): void { this.onglet.set(o); dernierOnglet = o; }
+  choisirOnglet(onglet: OngletFiche): void { this.onglet.set(onglet); dernierOnglet = onglet; }
   /** Nombre d'observations, affiché sur l'onglet Journal */
-  protected readonly nbObservations = computed(() => this.donnees.journal().filter(o => o.plante === this.id()).length);
+  protected readonly nombreObservations = computed(() => this.donnees.journal().filter(observation => observation.plante === this.id()).length);
 
-  protected readonly plante = computed(() => this.donnees.plantes().find(x => x.id === this.id()) || null);
+  protected readonly plante = computed(() => this.donnees.plantes().find(plante => plante.id === this.id()) || null);
 
   // Tout ce qu'affiche la fiche, recalculé quand la plante ou les conseils changent
   protected readonly vue = computed(() => {
-    const p = this.plante();
-    if (!p) return null;
-    const fourn = champsFournisseur(p);
+    const plante = this.plante();
+    if (!plante) return null;
+    const champsDuFournisseur = champsFournisseur(plante);
     let aMarque = false, marqueFiche = false;
     // genre, catégorie, espèce ou groupe, type et forme sont déjà dans le titre et le sous-titre
-    const redit = (c: Champ): boolean => c.k === 'genre' || c.k === 'categorie' || c.k === 'forme' || c.k === 'groupe' || c.k === 'type';
+    const redit = (champDefini: Champ): boolean => champDefini.colonne === 'genre' || champDefini.colonne === 'categorie' || champDefini.colonne === 'forme' || champDefini.colonne === 'groupe' || champDefini.colonne === 'type';
     // Une ligne de la fiche, avec la mention « ❦ fournisseur » si la valeur vient du site du fournisseur
-    const ligne = (label: string, k: string, repere = ''): LigneFiche => {
-      const marque = fourn.has(k);
+    const ligne = (label: string, colonne: string, repere = ''): LigneFiche => {
+      const marque = champsDuFournisseur.has(colonne);
       if (marque) aMarque = true;
-      const v = String(p[k]);
-      return { label, texte: formatValeur(k, v), lien: lienDe(k, v), marque, repere };
+      const valeur = String(plante[colonne]);
+      return { label, texte: formatValeur(colonne, valeur), lien: lienDe(colonne, valeur), marque, repere };
     };
-    const rempli = (k: string): boolean => p[k] !== undefined && String(p[k]).trim() !== '';
-    const sections = ORDRE_FICHE.flatMap(t => SECTIONS.filter(s => s.titre === t)).map(s => ({
-      titre: s.titre,
-      lignes: s.champs.filter(c => c.k !== 'nom' && c.k !== 'a_verifier' && !redit(c) && !(c.k === 'icps_statut' && p[c.k] === 'sans objet') && rempli(c.k))
-        .map(c => ligne(c.label, c.k)),
-    })).filter(s => s.lignes.length);
+    const rempli = (colonne: string): boolean => plante[colonne] !== undefined && String(plante[colonne]).trim() !== '';
+    const sections = ORDRE_FICHE.flatMap(titre => SECTIONS.filter(section => section.titre === titre)).map(section => ({
+      titre: section.titre,
+      lignes: section.champs.filter(champDefini => champDefini.colonne !== 'nom' && champDefini.colonne !== 'a_verifier' && !redit(champDefini) && !(champDefini.colonne === 'icps_statut' && plante[champDefini.colonne] === 'sans objet') && rempli(champDefini.colonne))
+        .map(champDefini => ligne(champDefini.label, champDefini.colonne)),
+    })).filter(section => section.lignes.length);
     marqueFiche = aMarque; aMarque = false;
 
-    const conseil = this.donnees.conseils().find(c => c.genre && c.genre === p.genre) || null;
+    const conseil = this.donnees.conseils().find(conseilGenre => conseilGenre.genre && conseilGenre.genre === plante.genre) || null;
     let ligneGenre = false;
     // Rusticité du genre : le minimum de la plage de températures des conseils (ex. « -15 à 45 °C » -> −15 °C)
-    const valeurConseil = (c: keyof ConseilGenre | 'rusticite'): string => {
+    const valeurConseil = (cleConseil: keyof ConseilGenre | 'rusticite'): string => {
       if (!conseil) return '';
-      if (c === 'rusticite') {
-        const m = /^\s*(-?\d+)/.exec(conseil.temperature || '');
-        return m ? `${m[1].replace('-', '−')} °C` : '';
+      if (cleConseil === 'rusticite') {
+        const correspondance = /^\s*(-?\d+)/.exec(conseil.temperature || '');
+        return correspondance ? `${correspondance[1].replace('-', '−')} °C` : '';
       }
-      return (conseil[c] || '').replace(/^[^:]{3,12}:\s*/, '').replace(/(^|\s)-(\d)/g, '$1−$2');
+      return (conseil[cleConseil] || '').replace(/^[^:]{3,12}:\s*/, '').replace(/(^|\s)-(\d)/g, '$1−$2');
     };
-    const lignesCulture = LIGNES_CULTURE.flatMap((l): LigneFiche[] => {
-      const k = l.k;
-      if (k && rempli(k)) {
+    const lignesCulture = LIGNES_CULTURE.flatMap((ligneCulture): LigneFiche[] => {
+      const colonne = ligneCulture.colonne;
+      if (colonne && rempli(colonne)) {
         // Températures et rusticité : on garde aussi la valeur du genre en repère quand elle diffère
-        const genre = (l.c === 'temperature' || l.c === 'rusticite') ? valeurConseil(l.c) : '';
-        const repere = genre && norm(genre) !== norm(p[k]) ? genre : '';
+        const genre = (ligneCulture.champConseil === 'temperature' || ligneCulture.champConseil === 'rusticite') ? valeurConseil(ligneCulture.champConseil) : '';
+        const repere = genre && cleSimplifiee(genre) !== cleSimplifiee(plante[colonne]) ? genre : '';
         if (repere) ligneGenre = true;
-        return [ligne(l.label, k, repere)];
+        return [ligne(ligneCulture.label, colonne, repere)];
       }
-      const v = valeurConseil(l.c);
-      if (v) { ligneGenre = true; return [{ label: l.label, texte: v }]; }
+      const valeur = valeurConseil(ligneCulture.champConseil);
+      if (valeur) { ligneGenre = true; return [{ label: ligneCulture.label, texte: valeur }]; }
       return [];
     });
-    const cultivar = this.registre.cultivarDePlante(p);
+    const cultivar = this.registre.cultivarDePlante(plante);
     return {
-      p,
+      plante,
       // Sous-titre : catégorie · espèce ou groupe · type (ex. « plante carnivore · capensis · sub-tropical »)
-      sousTitre: [p.categorie === 'accompagnement' ? 'plante d’accompagnement' : 'plante carnivore', p.groupe || '', p.genre === 'Drosera' ? p.type || '' : '', p.forme === 'graines' ? 'graines' : ''].filter(Boolean).join(' · '),
+      sousTitre: [plante.categorie === 'accompagnement' ? 'plante d’accompagnement' : 'plante carnivore', plante.groupe || '', plante.genre === 'Drosera' ? plante.type || '' : '', plante.forme === 'graines' ? 'graines' : ''].filter(Boolean).join(' · '),
       sections,
       cultivar,
       lignesCulture,
@@ -123,7 +123,7 @@ export class FichePlante {
       ligneGenre,
       marqueFiche,
       marqueCulture: aMarque,
-      infos: p.infos_completees && !fourn.size ? p.infos_completees : '',
+      infos: plante.infos_completees && !champsDuFournisseur.size ? plante.infos_completees : '',
     };
   });
 }

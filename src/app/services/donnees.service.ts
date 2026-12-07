@@ -13,9 +13,9 @@
    (ou enregistrer(sorte)). */
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { ConseilGenre, Meta, Observation, Plante, Pollinisation, Semis, SorteFiche, Tourbiere } from '../modeles';
-import { CLE_JOURNAL, CLE_META, CLE_PLANTES, CLE_POLLIN, CLE_SEMIS, CLE_TOURB, GENRES_PRINCIPAUX } from '../outils/constantes';
+import { CLE_JOURNAL, CLE_META, CLE_PLANTES, CLE_POLLINISATIONS, CLE_SEMIS, CLE_TOURBIERES, GENRES_PRINCIPAUX } from '../outils/constantes';
 import { integrerGraines } from '../outils/fiches';
-import { auj, coll } from '../outils/texte';
+import { dateDuJour, comparateurFrancais } from '../outils/texte';
 import { ToastService } from './toast.service';
 
 @Injectable({ providedIn: 'root' })
@@ -51,9 +51,9 @@ export class DonneesService {
   private ecrire(cle: string, valeur: unknown): void {
     try {
       localStorage.setItem(cle, JSON.stringify(valeur));
-      this.meta.update(m => ({ ...m, modifie: Date.now() }));
+      this.meta.update(ancienne => ({ ...ancienne, modifie: Date.now() }));
       localStorage.setItem(CLE_META, JSON.stringify(this.meta()));
-    } catch (e) {
+    } catch (erreur) {
       this.toast.afficher('Enregistrement impossible : stockage du téléphone plein ou bloqué');
     }
   }
@@ -61,18 +61,18 @@ export class DonneesService {
   // liste prévient les écrans, même quand une fiche a été modifiée sur place.
   sauver(): void { this.plantes.set(this.plantes().slice()); this.ecrire(CLE_PLANTES, this.plantes()); }
   sauverSemis(): void { this.semis.set(this.semis().slice()); this.ecrire(CLE_SEMIS, this.semis()); }
-  sauverTourb(): void { this.tourbieres.set(this.tourbieres().slice()); this.ecrire(CLE_TOURB, this.tourbieres()); }
-  sauverPollinisations(): void { this.pollinisations.set(this.pollinisations().slice()); this.ecrire(CLE_POLLIN, this.pollinisations()); }
+  sauverTourbieres(): void { this.tourbieres.set(this.tourbieres().slice()); this.ecrire(CLE_TOURBIERES, this.tourbieres()); }
+  sauverPollinisations(): void { this.pollinisations.set(this.pollinisations().slice()); this.ecrire(CLE_POLLINISATIONS, this.pollinisations()); }
   sauverJournal(): void { this.journal.set(this.journal().slice()); this.ecrire(CLE_JOURNAL, this.journal()); }
   // Enregistre la liste d'une sorte de fiche (utilisé par les photos).
   enregistrer(sorte: SorteFiche): void {
     if (sorte === 'semis') this.sauverSemis();
-    else if (sorte === 'tourbiere') this.sauverTourb();
+    else if (sorte === 'tourbiere') this.sauverTourbieres();
     else this.sauver();
   }
   // Enregistre seulement les informations de suivi (ex. date du dernier export).
-  majMeta(changement: Partial<Meta>): void {
-    this.meta.update(m => ({ ...m, ...changement }));
+  mettreAJourMeta(changement: Partial<Meta>): void {
+    this.meta.update(ancienne => ({ ...ancienne, ...changement }));
     localStorage.setItem(CLE_META, JSON.stringify(this.meta()));
   }
 
@@ -87,36 +87,36 @@ export class DonneesService {
       plantes = JSON.parse(brut);
     } else {
       // Premier lancement : import de la collection préparée (collection.csv nettoyé)
-      const r = await fetch('data/collection.json');
-      plantes = await r.json();
-      meta = { importe: auj() };
+      const reponse = await fetch('data/collection.json');
+      plantes = await reponse.json();
+      meta = { importe: dateDuJour() };
       localStorage.setItem(CLE_PLANTES, JSON.stringify(plantes));
       localStorage.setItem(CLE_META, JSON.stringify(meta));
     }
     this.meta.set(meta);
     this.plantes.set(plantes);
     this.semis.set(JSON.parse(localStorage.getItem(CLE_SEMIS) || '[]'));
-    this.tourbieres.set(JSON.parse(localStorage.getItem(CLE_TOURB) || '[]'));
+    this.tourbieres.set(JSON.parse(localStorage.getItem(CLE_TOURBIERES) || '[]'));
     this.journal.set(JSON.parse(localStorage.getItem(CLE_JOURNAL) || '[]'));
-    this.pollinisations.set(JSON.parse(localStorage.getItem(CLE_POLLIN) || '[]'));
+    this.pollinisations.set(JSON.parse(localStorage.getItem(CLE_POLLINISATIONS) || '[]'));
     // Les plantes « graines » partent dans l'onglet Semis
-    const mig = integrerGraines(this.plantes(), this.semis());
-    if (mig.n) {
-      this.plantes.set(mig.plantes); this.semis.set(mig.semis);
+    const migration = integrerGraines(this.plantes(), this.semis());
+    if (migration.nombreGraines) {
+      this.plantes.set(migration.plantes); this.semis.set(migration.semis);
       this.sauver(); this.sauverSemis();
-      setTimeout(() => this.toast.afficher(`${mig.n} lot${mig.n > 1 ? 's' : ''} de graines déplacé${mig.n > 1 ? 's' : ''} vers Semis`), 600);
+      setTimeout(() => this.toast.afficher(`${migration.nombreGraines} lot${migration.nombreGraines > 1 ? 's' : ''} de graines déplacé${migration.nombreGraines > 1 ? 's' : ''} vers Semis`), 600);
     }
-    fetch('data/conseils.json').then(r => r.json()).then((c: ConseilGenre[]) => this.conseils.set(c)).catch(() => {});
+    fetch('data/conseils.json').then(reponse => reponse.json()).then((conseils: ConseilGenre[]) => this.conseils.set(conseils)).catch(() => {});
     // Demande au navigateur de ne pas effacer les données de lui-même
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   }
 
   /* ---------- Suggestions des formulaires ---------- */
   // Valeurs déjà saisies pour un champ, proposées en suggestion pendant la saisie.
-  valeursConnues(k: string): string[] {
+  valeursConnues(colonne: string): string[] {
     const base: Record<string, string[]> = { emplacement: ['intérieur', 'extérieur'], canal: ['internet', 'portes ouvertes', 'don'], genre: GENRES_PRINCIPAUX };
-    const s = new Set<string>(base[k] || []);
-    [...this.plantes(), ...this.semis()].forEach(p => { const val = p[k]; if (val) s.add(String(val)); });
-    return [...s].sort(coll.compare);
+    const valeurs = new Set<string>(base[colonne] || []);
+    [...this.plantes(), ...this.semis()].forEach(fiche => { const valeur = fiche[colonne]; if (valeur) valeurs.add(String(valeur)); });
+    return [...valeurs].sort(comparateurFrancais.compare);
   }
 }

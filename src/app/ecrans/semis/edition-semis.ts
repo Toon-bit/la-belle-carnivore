@@ -10,7 +10,7 @@ import { IcoCroix } from '../../partage/icones';
 import { GENRES_PRINCIPAUX } from '../../outils/constantes';
 import { datesDe, nouvelId } from '../../outils/fiches';
 import { nomCroisement, parentDe } from '../../outils/pollinisations';
-import { auj, coll, nomComplet } from '../../outils/texte';
+import { dateDuJour, comparateurFrancais, nomComplet } from '../../outils/texte';
 import { DonneesService } from '../../services/donnees.service';
 import { NavigationService } from '../../services/navigation.service';
 import { ToastService } from '../../services/toast.service';
@@ -25,7 +25,7 @@ const CHAMPS_SEMIS = ['genre', 'nom', 'code', 'fournisseur', 'canal', 'date_acqu
 })
 export class EditionSemis implements OnInit {
   private readonly donnees = inject(DonneesService);
-  private readonly nav = inject(NavigationService);
+  private readonly navigation = inject(NavigationService);
   private readonly toast = inject(ToastService);
 
   /** Identifiant du semis à modifier (rien pour un nouveau semis) */
@@ -33,124 +33,124 @@ export class EditionSemis implements OnInit {
   /** Pollinisation dont viennent les graines (nouveau semis depuis « Semer ces graines ») */
   readonly pollinisation = input<string>();
   /** Pollinisation reliée au semis, et son nom (« Sarracenia flava × purpurea ») */
-  protected origine: { po: Pollinisation; nom: string } | null = null;
+  protected origine: { pollinisation: Pollinisation; nom: string } | null = null;
 
   protected existant: Semis | null = null;
   protected introuvable = false;
   // Brouillon du semis (le nom n'est pas encore saisi pour un nouveau semis)
-  protected s: Partial<Semis> = {};
+  protected brouillon: Partial<Semis> = {};
   protected genres: string[] = [];
   protected fournisseurs: string[] = [];
   protected canaux: string[] = [];
   /** Dates de semis du formulaire (une ligne chacune, avec un bouton « retirer ») */
-  protected readonly dates = signal<{ n: number; valeur: string }[]>([]);
+  protected readonly dates = signal<{ numero: number; valeur: string }[]>([]);
   private prochaine = 0;
   protected readonly erreurNom = signal(false);
-  protected readonly confirmeSup = signal(false);
+  protected readonly confirmeSuppression = signal(false);
   private valeurs: Record<string, string> = {};
 
   ngOnInit(): void {
     const id = this.id();
-    this.existant = id ? this.donnees.semis().find(x => x.id === id) || null : null;
+    this.existant = id ? this.donnees.semis().find(candidat => candidat.id === id) || null : null;
     if (id && !this.existant) { this.introuvable = true; return; }
-    this.s = this.existant ? { ...this.existant } : { dates: [auj()] };
+    this.brouillon = this.existant ? { ...this.existant } : { dates: [dateDuJour()] };
     const plantes = this.donnees.plantes(), semis = this.donnees.semis();
-    const idPo = this.existant ? this.existant.id_pollinisation : this.pollinisation();
-    const po = idPo ? this.donnees.pollinisations().find(x => x.id === idPo) : undefined;
-    if (po) {
-      this.origine = { po, nom: nomCroisement(po, plantes) };
+    const idPollinisation = this.existant ? this.existant.id_pollinisation : this.pollinisation();
+    const pollinisation = idPollinisation ? this.donnees.pollinisations().find(candidate => candidate.id === idPollinisation) : undefined;
+    if (pollinisation) {
+      this.origine = { pollinisation: pollinisation, nom: nomCroisement(pollinisation, plantes) };
       if (!this.existant) {
         // Nouveau semis : genre de la mère, nom « mère × père » (sans répéter le genre)
-        const m = parentDe(po, 'mere', plantes), p = parentDe(po, 'pere', plantes);
-        this.s.id_pollinisation = po.id;
-        if (m.genre) this.s.genre = m.genre;
-        this.s.nom = `${m.nom} × ${p.genre && p.genre !== m.genre ? `${p.genre} ` : ''}${p.nom}`;
+        const mere = parentDe(pollinisation, 'mere', plantes), pere = parentDe(pollinisation, 'pere', plantes);
+        this.brouillon.id_pollinisation = pollinisation.id;
+        if (mere.genre) this.brouillon.genre = mere.genre;
+        this.brouillon.nom = `${mere.nom} × ${pere.genre && pere.genre !== mere.genre ? `${pere.genre} ` : ''}${pere.nom}`;
       }
     }
-    this.genres = [...new Set([...GENRES_PRINCIPAUX, ...plantes.map(p => p.genre), ...semis.map(x => x.genre)].filter((g): g is string => !!g))].sort(coll.compare);
-    this.fournisseurs = [...new Set([...plantes, ...semis].map(x => x.fournisseur).filter((f): f is string => !!f))].sort(coll.compare);
+    this.genres = [...new Set([...GENRES_PRINCIPAUX, ...plantes.map(plante => plante.genre), ...semis.map(unSemis => unSemis.genre)].filter((genre): genre is string => !!genre))].sort(comparateurFrancais.compare);
+    this.fournisseurs = [...new Set([...plantes, ...semis].map(fiche => fiche.fournisseur).filter((fournisseur): fournisseur is string => !!fournisseur))].sort(comparateurFrancais.compare);
     this.canaux = this.donnees.valeursConnues('canal');
-    for (const k of CHAMPS_SEMIS) this.valeurs[k] = String(this.s[k] ?? '');
-    this.dates.set((datesDe(this.s).length ? datesDe(this.s) : ['']).map(valeur => ({ n: this.prochaine++, valeur })));
-    this.nav.formModifie = false;
+    for (const champ of CHAMPS_SEMIS) this.valeurs[champ] = String(this.brouillon[champ] ?? '');
+    this.dates.set((datesDe(this.brouillon).length ? datesDe(this.brouillon) : ['']).map(valeur => ({ numero: this.prochaine++, valeur })));
+    this.navigation.formModifie = false;
   }
 
-  protected valeur(k: string): string { return this.valeurs[k] || ''; }
+  protected valeur(champ: string): string { return this.valeurs[champ] || ''; }
 
-  saisie(e: Event): void {
-    const el = e.target as HTMLInputElement;
-    if (el.name && el.name !== 'date') this.valeurs[el.name] = el.value;
-    this.nav.formModifie = true;
+  saisie(evenement: Event): void {
+    const element = evenement.target as HTMLInputElement;
+    if (element.name && element.name !== 'date') this.valeurs[element.name] = element.value;
+    this.navigation.formModifie = true;
   }
   // Une date modifiée dans sa ligne
-  majDate(n: number, e: Event): void {
-    const valeur = (e.target as HTMLInputElement).value;
-    this.dates.update(l => l.map(d => d.n === n ? { n, valeur } : d));
+  modifierDate(numero: number, evenement: Event): void {
+    const valeur = (evenement.target as HTMLInputElement).value;
+    this.dates.update(dates => dates.map(date => date.numero === numero ? { numero: numero, valeur } : date));
   }
   // « + Ajouter une date » : nouvelle ligne à la date du jour, prête à être modifiée
   plusDate(): void {
-    const n = this.prochaine++;
-    this.dates.update(l => [...l, { n, valeur: auj() }]);
-    this.nav.formModifie = true;
+    const numero = this.prochaine++;
+    this.dates.update(dates => [...dates, { numero: numero, valeur: dateDuJour() }]);
+    this.navigation.formModifie = true;
     setTimeout(() => document.querySelector<HTMLInputElement>('#dates .ligne-date:last-child input')?.focus());
   }
-  retirerDate(n: number): void {
-    this.dates.update(l => l.filter(d => d.n !== n));
-    this.nav.formModifie = true;
+  retirerDate(numero: number): void {
+    this.dates.update(dates => dates.filter(date => date.numero !== numero));
+    this.navigation.formModifie = true;
   }
 
   annuler(): void {
-    const ex = this.existant;
-    if (this.nav.formModifie && !confirm(ex ? 'Abandonner les modifications de ce semis ?' : 'Abandonner ce nouveau semis ?')) return;
-    this.nav.formModifie = false;
-    this.nav.retour(ex ? `/semis/${ex.id}` : '/semis');
+    const existant = this.existant;
+    if (this.navigation.formModifie && !confirm(existant ? 'Abandonner les modifications de ce semis ?' : 'Abandonner ce nouveau semis ?')) return;
+    this.navigation.formModifie = false;
+    this.navigation.retour(existant ? `/semis/${existant.id}` : '/semis');
   }
 
-  enregistrer(e: Event): void {
-    e.preventDefault();
-    const val = (k: string): string => (this.valeurs[k] || '').trim();
-    if (!val('nom')) { this.erreurNom.set(true); document.getElementById('s-nom')?.focus(); return; }
+  enregistrer(evenement: Event): void {
+    evenement.preventDefault();
+    const valeurSaisie = (champ: string): string => (this.valeurs[champ] || '').trim();
+    if (!valeurSaisie('nom')) { this.erreurNom.set(true); document.getElementById('s-nom')?.focus(); return; }
     // (le nom vient d'être vérifié, l'identifiant est ajouté plus bas pour un nouveau semis)
-    const donnees = { ...this.s } as Semis;
-    for (const k of CHAMPS_SEMIS) { if (val(k)) donnees[k] = val(k); else delete donnees[k]; }
-    donnees.dates = datesDe({ dates: this.dates().map(d => d.valeur) });
-    const semis = this.donnees.semis().slice(), ex = this.existant;
-    if (ex) semis[semis.indexOf(ex)] = donnees;
+    const donnees = { ...this.brouillon } as Semis;
+    for (const champ of CHAMPS_SEMIS) { if (valeurSaisie(champ)) donnees[champ] = valeurSaisie(champ); else delete donnees[champ]; }
+    donnees.dates = datesDe({ dates: this.dates().map(date => date.valeur) });
+    const semis = this.donnees.semis().slice(), existant = this.existant;
+    if (existant) semis[semis.indexOf(existant)] = donnees;
     else { donnees.id = nouvelId(semis, 'S'); semis.push(donnees); }
-    this.nav.formModifie = false;
+    this.navigation.formModifie = false;
     this.donnees.semis.set(semis);
     this.donnees.sauverSemis();
     // Graines semées : la pollinisation d'origine passe à « graines récoltées » si ce n'était pas fait
-    const po = !ex && this.origine ? this.origine.po : null;
-    if (po && (po.statut === 'prévue' || po.statut === 'réalisée' || !po.statut)) {
-      po.statut = 'graines récoltées';
-      if (!po.date_recolte) po.date_recolte = auj();
+    const pollinisationOrigine = !existant && this.origine ? this.origine.pollinisation : null;
+    if (pollinisationOrigine && (pollinisationOrigine.statut === 'prévue' || pollinisationOrigine.statut === 'réalisée' || !pollinisationOrigine.statut)) {
+      pollinisationOrigine.statut = 'graines récoltées';
+      if (!pollinisationOrigine.date_recolte) pollinisationOrigine.date_recolte = dateDuJour();
       this.donnees.sauverPollinisations();
     }
-    this.toast.afficher(ex ? 'Semis enregistré' : 'Semis ajouté');
+    this.toast.afficher(existant ? 'Semis enregistré' : 'Semis ajouté');
     // (un semis fait depuis une pollinisation ramène à la fiche de celle-ci)
-    this.nav.revenirA(!ex && this.origine ? `/semis/pollinisations/${this.origine.po.id}` : '/semis');
+    this.navigation.revenirA(!existant && this.origine ? `/semis/pollinisations/${this.origine.pollinisation.id}` : '/semis');
   }
 
   supprimer(): void {
-    const ex = this.existant;
-    if (!ex) return;
-    if (!this.confirmeSup()) {
-      this.confirmeSup.set(true);
-      setTimeout(() => this.confirmeSup.set(false), 4000);
+    const existant = this.existant;
+    if (!existant) return;
+    if (!this.confirmeSuppression()) {
+      this.confirmeSuppression.set(true);
+      setTimeout(() => this.confirmeSuppression.set(false), 4000);
       return;
     }
-    const pos = this.donnees.semis().indexOf(ex);
-    this.donnees.semis.set(this.donnees.semis().filter(x => x !== ex));
-    this.nav.formModifie = false;
+    const position = this.donnees.semis().indexOf(existant);
+    this.donnees.semis.set(this.donnees.semis().filter(semis => semis !== existant));
+    this.navigation.formModifie = false;
     this.donnees.sauverSemis();
-    this.toast.afficher(`${nomComplet(ex)} supprimé`, { label: 'Annuler', fn: () => {
-      const l = this.donnees.semis().slice(); l.splice(pos, 0, ex);
-      this.donnees.semis.set(l);
+    this.toast.afficher(`${nomComplet(existant)} supprimé`, { label: 'Annuler', executer: () => {
+      const listeSemis = this.donnees.semis().slice(); listeSemis.splice(position, 0, existant);
+      this.donnees.semis.set(listeSemis);
       this.donnees.sauverSemis();
       this.toast.afficher('Semis restauré');
-      this.nav.aller(`/semis/${ex.id}`);
+      this.navigation.aller(`/semis/${existant.id}`);
     } });
-    this.nav.revenirA('/semis');
+    this.navigation.revenirA('/semis');
   }
 }

@@ -62,7 +62,7 @@ export const routes: Routes = [
   { path: 'registre', component: ListeRegistre },
   { path: 'registre/especes', component: Especes },
   { path: 'registre/en-vente', component: EnVente },
-  { path: 'registre/:i', component: FicheCultivar },
+  { path: 'registre/:position', component: FicheCultivar },
   { path: 'reglages', component: Sauvegarde },
   { path: '**', component: ListeCollection },
 ];

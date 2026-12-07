@@ -10,14 +10,14 @@ import { Observation, Plante } from '../../modeles';
 import { dateCourte } from '../../outils/dates';
 import { nouvelId } from '../../outils/fiches';
 import { piegesDe, resumeObservation } from '../../outils/journal';
-import { auj, coll, nomComplet } from '../../outils/texte';
+import { dateDuJour, comparateurFrancais, nomComplet } from '../../outils/texte';
 import { DonneesService } from '../../services/donnees.service';
 import { NavigationService } from '../../services/navigation.service';
 import { ToastService } from '../../services/toast.service';
 
 /** Champs du formulaire (la date est obligatoire) */
-const CHAMPS_OBS = ['date', 'nb_fleurs', 'couleur_fleurs', 'nb_pieges', 'taille_pieges', 'couleur_pieges', 'nervures', 'opercule', 'notes'] as const;
-type ChampObs = typeof CHAMPS_OBS[number];
+const CHAMPS_OBSERVATION = ['date', 'nb_fleurs', 'couleur_fleurs', 'nb_pieges', 'taille_pieges', 'couleur_pieges', 'nervures', 'opercule', 'notes'] as const;
+type ChampObs = typeof CHAMPS_OBSERVATION[number];
 // Champs proposant les valeurs déjà saisies dans le journal
 const SUGGESTIONS: ChampObs[] = ['couleur_fleurs', 'couleur_pieges', 'nervures', 'opercule'];
 
@@ -29,7 +29,7 @@ const SUGGESTIONS: ChampObs[] = ['couleur_fleurs', 'couleur_pieges', 'nervures',
 })
 export class JournalPlante {
   private readonly donnees = inject(DonneesService);
-  private readonly nav = inject(NavigationService);
+  private readonly navigation = inject(NavigationService);
   private readonly toast = inject(ToastService);
   readonly plante = input.required<Plante>();
 
@@ -39,76 +39,76 @@ export class JournalPlante {
   /** Observations de la plante, de la plus récente à la plus ancienne */
   protected readonly entrees = computed(() => {
     const id = this.plante().id, pieges = this.pieges();
-    return this.donnees.journal().filter(o => o.plante === id)
-      .sort((a, b) => b.date.localeCompare(a.date) || coll.compare(b.id, a.id))
-      .map(o => ({ o, date: dateCourte(o.date), lignes: resumeObservation(o, pieges) }));
+    return this.donnees.journal().filter(observation => observation.plante === id)
+      .sort((observationA, observationB) => observationB.date.localeCompare(observationA.date) || comparateurFrancais.compare(observationB.id, observationA.id))
+      .map(observation => ({ observation, date: dateCourte(observation.date), lignes: resumeObservation(observation, pieges) }));
   });
 
   /** Valeurs déjà saisies dans tout le journal, proposées pendant la saisie */
   protected readonly connues = computed(() => {
-    const r: Record<string, string[]> = {};
-    for (const k of SUGGESTIONS) r[k] = [...new Set(this.donnees.journal().map(o => String(o[k] ?? '').trim()).filter(Boolean))].sort(coll.compare);
-    return r;
+    const suggestions: Record<string, string[]> = {};
+    for (const champ of SUGGESTIONS) suggestions[champ] = [...new Set(this.donnees.journal().map(observation => String(observation[champ] ?? '').trim()).filter(Boolean))].sort(comparateurFrancais.compare);
+    return suggestions;
   });
 
   /** Formulaire ouvert : '' pour une nouvelle observation, l'identifiant pour une modification, null fermé */
   protected readonly ouvert = signal<string | null>(null);
   protected readonly erreurDate = signal(false);
-  protected readonly confirmeSup = signal(false);
+  protected readonly confirmeSuppression = signal(false);
   private valeurs: Partial<Record<ChampObs, string>> = {};
 
-  protected valeur(k: ChampObs): string { return this.valeurs[k] || ''; }
+  protected valeur(champ: ChampObs): string { return this.valeurs[champ] || ''; }
 
-  ouvrir(o?: Observation): void {
+  ouvrir(observation?: Observation): void {
     this.valeurs = {};
-    for (const k of CHAMPS_OBS) this.valeurs[k] = o ? String(o[k] ?? '') : '';
-    if (!o) this.valeurs.date = auj();
-    this.erreurDate.set(false); this.confirmeSup.set(false);
-    this.ouvert.set(o ? o.id : '');
+    for (const champ of CHAMPS_OBSERVATION) this.valeurs[champ] = observation ? String(observation[champ] ?? '') : '';
+    if (!observation) this.valeurs.date = dateDuJour();
+    this.erreurDate.set(false); this.confirmeSuppression.set(false);
+    this.ouvert.set(observation ? observation.id : '');
     setTimeout(() => document.getElementById('journal-form')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
   }
-  fermer(): void { this.ouvert.set(null); this.nav.formModifie = false; }
+  fermer(): void { this.ouvert.set(null); this.navigation.formModifie = false; }
 
-  saisie(e: Event): void {
-    const el = e.target as HTMLInputElement;
-    if (el.name) this.valeurs[el.name as ChampObs] = el.value;
-    if (el.name === 'date' && el.value) this.erreurDate.set(false);
-    this.nav.formModifie = true;
+  saisie(evenement: Event): void {
+    const element = evenement.target as HTMLInputElement;
+    if (element.name) this.valeurs[element.name as ChampObs] = element.value;
+    if (element.name === 'date' && element.value) this.erreurDate.set(false);
+    this.navigation.formModifie = true;
   }
 
-  enregistrer(e: Event): void {
-    e.preventDefault();
-    const id = this.ouvert(), p = this.plante();
+  enregistrer(evenement: Event): void {
+    evenement.preventDefault();
+    const id = this.ouvert(), plante = this.plante();
     if (id === null) return;
-    const val = (k: ChampObs): string => (this.valeurs[k] || '').trim();
-    if (!val('date')) { this.erreurDate.set(true); document.getElementById('j-date')?.focus(); return; }
+    const valeurSaisie = (champ: ChampObs): string => (this.valeurs[champ] || '').trim();
+    if (!valeurSaisie('date')) { this.erreurDate.set(true); document.getElementById('j-date')?.focus(); return; }
     const journal = this.donnees.journal().slice();
-    const ex = id ? journal.find(o => o.id === id) : undefined;
-    const o: Observation = { ...(ex || {}), id: ex ? ex.id : nouvelId(journal, 'O'), plante: p.id, nom: nomComplet(p), date: val('date') };
-    for (const k of CHAMPS_OBS) { if (k !== 'date') { if (val(k)) o[k] = val(k); else delete o[k]; } }
-    if (ex) journal[journal.indexOf(ex)] = o; else journal.push(o);
+    const existante = id ? journal.find(observation => observation.id === id) : undefined;
+    const observation: Observation = { ...(existante || {}), id: existante ? existante.id : nouvelId(journal, 'O'), plante: plante.id, nom: nomComplet(plante), date: valeurSaisie('date') };
+    for (const champ of CHAMPS_OBSERVATION) { if (champ !== 'date') { if (valeurSaisie(champ)) observation[champ] = valeurSaisie(champ); else delete observation[champ]; } }
+    if (existante) journal[journal.indexOf(existante)] = observation; else journal.push(observation);
     this.donnees.journal.set(journal);
     this.donnees.sauverJournal();
     this.fermer();
-    this.toast.afficher(ex ? 'Observation enregistrée' : `Observation du ${dateCourte(o.date)} ajoutée`);
+    this.toast.afficher(existante ? 'Observation enregistrée' : `Observation du ${dateCourte(observation.date)} ajoutée`);
   }
 
   supprimer(): void {
     const id = this.ouvert();
-    const ex = id ? this.donnees.journal().find(o => o.id === id) : undefined;
-    if (!ex) return;
-    if (!this.confirmeSup()) {
-      this.confirmeSup.set(true);
-      setTimeout(() => this.confirmeSup.set(false), 4000);
+    const existante = id ? this.donnees.journal().find(observation => observation.id === id) : undefined;
+    if (!existante) return;
+    if (!this.confirmeSuppression()) {
+      this.confirmeSuppression.set(true);
+      setTimeout(() => this.confirmeSuppression.set(false), 4000);
       return;
     }
-    const pos = this.donnees.journal().indexOf(ex);
-    this.donnees.journal.set(this.donnees.journal().filter(o => o !== ex));
+    const position = this.donnees.journal().indexOf(existante);
+    this.donnees.journal.set(this.donnees.journal().filter(observation => observation !== existante));
     this.donnees.sauverJournal();
     this.fermer();
-    this.toast.afficher('Observation supprimée', { label: 'Annuler', fn: () => {
-      const l = this.donnees.journal().slice(); l.splice(pos, 0, ex);
-      this.donnees.journal.set(l);
+    this.toast.afficher('Observation supprimée', { label: 'Annuler', executer: () => {
+      const journal = this.donnees.journal().slice(); journal.splice(position, 0, existante);
+      this.donnees.journal.set(journal);
       this.donnees.sauverJournal();
       this.toast.afficher('Observation restaurée');
     } });

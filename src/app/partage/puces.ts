@@ -4,11 +4,11 @@ import { Directive, ElementRef, afterNextRender, inject } from '@angular/core';
 
 @Directive({
   selector: '[lbcPuces]',
-  host: { '(scroll)': 'maj()' },
+  host: { '(scroll)': 'signalerBout()' },
 })
 export class Puces {
-  private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  constructor() { afterNextRender(() => this.maj()); }
+  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  constructor() { afterNextRender(() => this.signalerBout()); }
   // « au-bout » : on a fait défiler les puces jusqu'à la dernière
-  maj(): void { this.el.classList.toggle('au-bout', this.el.scrollLeft + this.el.clientWidth >= this.el.scrollWidth - 2); }
+  signalerBout(): void { this.element.classList.toggle('au-bout', this.element.scrollLeft + this.element.clientWidth >= this.element.scrollWidth - 2); }
 }

@@ -15,8 +15,8 @@ export class ToastService {
   private minuteur: ReturnType<typeof setTimeout> | undefined;
 
   // Affiche un message ; avec un bouton, il reste un peu plus longtemps (6 s au lieu de 2,6 s).
-  afficher(msg: string, action?: ActionToast): void {
-    this.message.set(msg);
+  afficher(message: string, action?: ActionToast): void {
+    this.message.set(message);
     this.action.set(action || null);
     this.visible.set(true);
     clearTimeout(this.minuteur);
@@ -25,8 +25,8 @@ export class ToastService {
 
   // Bouton du message touché : on cache le message puis on fait l'action.
   agir(): void {
-    const a = this.action();
+    const action = this.action();
     this.visible.set(false);
-    if (a) a.fn();
+    if (action) action.executer();
   }
 }

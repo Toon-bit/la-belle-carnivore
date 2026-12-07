@@ -11,7 +11,7 @@ import { Separateur } from '../../partage/separateur';
 import { dateCourte } from '../../outils/dates';
 import { datesDe } from '../../outils/fiches';
 import { parentDe, parentsDe, statutSuivant } from '../../outils/pollinisations';
-import { auj } from '../../outils/texte';
+import { dateDuJour } from '../../outils/texte';
 import { DonneesService } from '../../services/donnees.service';
 import { ToastService } from '../../services/toast.service';
 
@@ -27,35 +27,35 @@ export class FichePollinisation {
   readonly id = input.required<string>();
 
   protected readonly vue = computed(() => {
-    const p = this.donnees.pollinisations().find(x => x.id === this.id());
-    if (!p) return null;
+    const pollinisation = this.donnees.pollinisations().find(candidate => candidate.id === this.id());
+    if (!pollinisation) return null;
     const plantes = this.donnees.plantes();
-    const mere = parentDe(p, 'mere', plantes), pere = parentDe(p, 'pere', plantes);
-    const statut = p.statut || 'réalisée';
+    const mere = parentDe(pollinisation, 'mere', plantes), pere = parentDe(pollinisation, 'pere', plantes);
+    const statut = pollinisation.statut || 'réalisée';
     return {
-      p, mere, pere, statut,
+      pollinisation, mere, pere, statut,
       // (le genre du père n'est pas répété dans le titre quand c'est celui de la mère)
-      pereTitre: parentsDe(p, plantes).pere.genre,
-      date: dateCourte(p.date),
+      pereTitre: parentsDe(pollinisation, plantes).pere.genre,
+      date: dateCourte(pollinisation.date),
       libelleDate: statut === 'prévue' ? 'Prévue le' : 'Pollinisée le',
-      recolte: dateCourte(p.date_recolte),
-      suivant: statutSuivant(p),
-      semis: this.donnees.semis().filter(s => s.id_pollinisation === p.id).map(s => {
-        const d = datesDe(s);
-        return { s, quand: d.length ? `semé le ${dateCourte(d[0])}${d.length > 1 ? ` (+${d.length - 1})` : ''}` : 'pas encore semé' };
+      recolte: dateCourte(pollinisation.date_recolte),
+      suivant: statutSuivant(pollinisation),
+      semis: this.donnees.semis().filter(unSemis => unSemis.id_pollinisation === pollinisation.id).map(unSemis => {
+        const dates = datesDe(unSemis);
+        return { semis: unSemis, quand: dates.length ? `semé le ${dateCourte(dates[0])}${dates.length > 1 ? ` (+${dates.length - 1})` : ''}` : 'pas encore semé' };
       }),
     };
   });
 
   // « Marquer réalisée » / « Graines récoltées » : passe à l'étape suivante, datée d'aujourd'hui.
   avancer(): void {
-    const v = this.vue();
-    if (!v || !v.suivant) return;
-    const p = v.p;
-    if (v.suivant === 'réalisée') p.date = auj();
-    if (v.suivant === 'graines récoltées' && !p.date_recolte) p.date_recolte = auj();
-    p.statut = v.suivant;
+    const vue = this.vue();
+    if (!vue || !vue.suivant) return;
+    const pollinisation = vue.pollinisation;
+    if (vue.suivant === 'réalisée') pollinisation.date = dateDuJour();
+    if (vue.suivant === 'graines récoltées' && !pollinisation.date_recolte) pollinisation.date_recolte = dateDuJour();
+    pollinisation.statut = vue.suivant;
     this.donnees.sauverPollinisations();
-    this.toast.afficher(v.suivant === 'réalisée' ? 'Pollinisation notée comme réalisée' : 'Graines récoltées');
+    this.toast.afficher(vue.suivant === 'réalisée' ? 'Pollinisation notée comme réalisée' : 'Graines récoltées');
   }
 }

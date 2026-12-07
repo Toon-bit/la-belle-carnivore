@@ -11,7 +11,7 @@ import { NomBotanique } from '../../partage/nom-botanique';
 import { Separateur } from '../../partage/separateur';
 import { dateCourte } from '../../outils/dates';
 import { dateDePhoto, photosDe, plantesDe } from '../../outils/fiches';
-import { coll, nomComplet } from '../../outils/texte';
+import { comparateurFrancais, nomComplet } from '../../outils/texte';
 import { DonneesService } from '../../services/donnees.service';
 import { PhotosService } from '../../services/photos.service';
 import { ToastService } from '../../services/toast.service';
@@ -31,67 +31,67 @@ export class FicheTourbiere {
   readonly id = input.required<string>();
 
   // (recalculée à chaque enregistrement, même si c'est la même fiche modifiée sur place)
-  protected readonly tourbiere = computed(() => this.donnees.tourbieres().find(x => x.id === this.id()) || null, { equal: () => false });
+  protected readonly tourbiere = computed(() => this.donnees.tourbieres().find(candidate => candidate.id === this.id()) || null, { equal: () => false });
   protected readonly sousTitre = computed(() => {
-    const t = this.tourbiere();
-    if (!t) return '';
-    const ph = photosDe(t);
-    const premiere = ph.length ? dateDePhoto(t, ph[0]) : '';
-    return ph.length ? `${ph.length} photo${ph.length > 1 ? 's' : ''}${premiere ? ` depuis le ${dateCourte(premiere)}` : ''}` : 'tourbière';
+    const tourbiere = this.tourbiere();
+    if (!tourbiere) return '';
+    const photos = photosDe(tourbiere);
+    const premiere = photos.length ? dateDePhoto(tourbiere, photos[0]) : '';
+    return photos.length ? `${photos.length} photo${photos.length > 1 ? 's' : ''}${premiere ? ` depuis le ${dateCourte(premiere)}` : ''}` : 'tourbière';
   });
 
   /** Plantes de la collection qui sont dans la tourbière, par ordre alphabétique */
   protected readonly plantes = computed(() => {
-    const t = this.tourbiere();
-    if (!t) return [];
-    const ids = new Set(plantesDe(t));
-    return this.donnees.plantes().filter(p => ids.has(p.id))
-      .sort((a, b) => coll.compare(nomComplet(a), nomComplet(b)))
-      .map(p => ({ id: p.id, photo: photosDe(p)[0], genre: p.genre || '', nom: p.nom, sous: p.groupe && p.groupe !== p.nom ? p.groupe : '' }));
+    const tourbiere = this.tourbiere();
+    if (!tourbiere) return [];
+    const ids = new Set(plantesDe(tourbiere));
+    return this.donnees.plantes().filter(plante => ids.has(plante.id))
+      .sort((planteA, planteB) => comparateurFrancais.compare(nomComplet(planteA), nomComplet(planteB)))
+      .map(plante => ({ id: plante.id, photo: photosDe(plante)[0], genre: plante.genre || '', nom: plante.nom, sous: plante.groupe && plante.groupe !== plante.nom ? plante.groupe : '' }));
   });
 
   /** Grille du suivi photo (null tant qu'elle n'est pas chargée) */
-  protected readonly suivi = signal<{ i: number; url: string; date: string }[] | null>(null);
+  protected readonly suivi = signal<{ rang: number; url: string; date: string }[] | null>(null);
   protected readonly indisponible = signal(false);
   private urls: (string | null)[] = [];
 
   constructor() {
-    effect(() => { const t = this.tourbiere(); if (t) untracked(() => this.chargerSuivi()); });
+    effect(() => { const tourbiere = this.tourbiere(); if (tourbiere) untracked(() => this.chargerSuivi()); });
     inject(DestroyRef).onDestroy(() => this.photos.liberer(this.urls));
   }
 
   /* Photos de la plus récente à la plus ancienne, chacune avec sa date */
   async chargerSuivi(): Promise<void> {
-    const t = this.tourbiere();
-    if (!t) return;
-    const ids = photosDe(t);
+    const tourbiere = this.tourbiere();
+    if (!tourbiere) return;
+    const ids = photosDe(tourbiere);
     try {
       const urls = await this.photos.urls(ids);
       this.photos.liberer(this.urls);
       this.urls = urls;
-    } catch (e) { this.indisponible.set(true); return; }
-    this.suivi.set(ids.map((id, i) => i).reverse().filter(i => this.urls[i]).map(i => {
-      const d = dateDePhoto(t, ids[i]);
-      return { i, url: this.urls[i] as string, date: d ? dateCourte(d) : '' };
+    } catch (erreur) { this.indisponible.set(true); return; }
+    this.suivi.set(ids.map((id, rang) => rang).reverse().filter(rang => this.urls[rang]).map(rang => {
+      const date = dateDePhoto(tourbiere, ids[rang]);
+      return { rang, url: this.urls[rang] as string, date: date ? dateCourte(date) : '' };
     }));
   }
 
   // Photos choisies : sans « capture », l'iPhone propose lui-même Prendre une photo / Photothèque / Fichiers
-  async choisir(e: Event): Promise<void> {
-    const t = this.tourbiere();
-    const champ = e.target as HTMLInputElement;
+  async choisir(evenement: Event): Promise<void> {
+    const tourbiere = this.tourbiere();
+    const champ = evenement.target as HTMLInputElement;
     const fichiers = [...(champ.files || [])];
     champ.value = '';
-    if (!t || !fichiers.length) return;
+    if (!tourbiere || !fichiers.length) return;
     this.toast.afficher(fichiers.length > 1 ? `Ajout de ${fichiers.length} photos…` : 'Ajout de la photo…');
-    const n = await this.photos.ajouter(t, fichiers, true, m => this.toast.afficher(m));
-    if (!n) return;
-    this.donnees.sauverTourb();
-    this.toast.afficher(n > 1 ? `${n} photos ajoutées` : 'Photo ajoutée');
+    const nombreAjoutees = await this.photos.ajouter(tourbiere, fichiers, true, message => this.toast.afficher(message));
+    if (!nombreAjoutees) return;
+    this.donnees.sauverTourbieres();
+    this.toast.afficher(nombreAjoutees > 1 ? `${nombreAjoutees} photos ajoutées` : 'Photo ajoutée');
   }
 
-  ouvrir(i: number): void {
-    const t = this.tourbiere();
-    if (t) this.visionneuse.ouvrir({ fiche: t, sorte: 'tourbiere', depart: i, urls: this.urls, dates: true, apres: () => this.chargerSuivi() });
+  ouvrir(rang: number): void {
+    const tourbiere = this.tourbiere();
+    if (tourbiere) this.visionneuse.ouvrir({ fiche: tourbiere, sorte: 'tourbiere', depart: rang, urls: this.urls, dates: true, apres: () => this.chargerSuivi() });
   }
 }

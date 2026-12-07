@@ -74,6 +74,7 @@ src/
 - Préfère les fonctions pures et `const`. Utilise les classes seulement quand un état encapsulé le justifie.
 - Typage explicite des paramètres et des retours des fonctions exportées.
 - Nommage : des noms métier explicites, pas d'abréviations (`calculerTotalTTC`, pas `calc`). Fonctions = verbe, booléens = `est`/`a`/`peut` ou `is`/`has`/`can`.
+- Chaque variable, constante, paramètre (y compris ceux des fonctions fléchées courtes) et propriété porte un nom qui dit ce qu'il contient : `plante`, `observation`, `cultivarA`, pas `p`, `o`, `a`. Pas de nom d'une ou deux lettres ni d'abréviation (`res`, `nb`, `idx`, `po`). Seule exception : `i` et `j` comme compteurs de boucle `for`.
 - Fonctions courtes : au-delà d'une trentaine de lignes, envisage un découpage.
 - Gestion d'erreurs : jamais de `catch` vide. Soit on traite l'erreur, soit on la propage.
 
@@ -101,6 +102,7 @@ src/
 4. **Séparer les intentions** : ne mélange pas refactoring et nouvelle fonctionnalité dans la même étape.
 5. **Règle du boy-scout** : tu peux améliorer légèrement le code que tu touches (nom, petite extraction), mais signale tout refactoring plus large au lieu de le faire.
 6. **Résumé final** : indique ce qui a changé, pourquoi, et ce qui reste à faire ou te paraît risqué.
+7. **Numéro de version** : chaque PR monte le champ `version` de `package.json` (avec `npm version <numéro> --no-git-tag-version`, qui met aussi `package-lock.json` à jour). Le deuxième chiffre pour une nouvelle fonction (3.6.1 → 3.7.0), le dernier pour une correction ou un nettoyage (3.6.0 → 3.6.1). C'est la seule source du numéro : l'onglet Sauvegarde et le cache hors connexion le reprennent.
 
 ## Definition of Done
 
@@ -110,6 +112,7 @@ Une tâche est terminée quand :
 - [ ] `tsc --noEmit` et le lint passent sans erreur ni avertissement nouveau ;
 - [ ] aucun code mort, `console.log` de debug ou `TODO` non signalé n'a été ajouté ;
 - [ ] aucune règle métier n'est dupliquée.
+- [ ] le numéro de version de `package.json` a été monté.
 
 ## À ne pas faire
 

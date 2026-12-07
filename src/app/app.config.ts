@@ -23,8 +23,8 @@ export const appConfig: ApplicationConfig = {
         await donnees.charger();
         registre.charger().catch(() => {});
         photos.nettoyer().catch(() => {});
-      } catch (err) {
-        donnees.erreurDemarrage.set(err instanceof Error ? err.message : String(err));
+      } catch (erreur) {
+        donnees.erreurDemarrage.set(erreur instanceof Error ? erreur.message : String(erreur));
       }
     }),
   ],

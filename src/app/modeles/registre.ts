@@ -23,9 +23,9 @@ export interface CultivarBrut {
 /** Un cultivar une fois chargé : avec les clés de recherche calculées au chargement */
 export interface Cultivar extends CultivarBrut {
   /** Position dans le registre (sert dans l'adresse #/registre/N) */
-  i: number;
+  position: number;
   /** Année en nombre (null si inconnue) */
-  n: number | null;
+  anneeEnNombre: number | null;
   /** Genre + nom simplifiés (sans accents, majuscules ni ponctuation) */
   cle: string;
   /** Texte simplifié dans lequel cherche la barre de recherche */

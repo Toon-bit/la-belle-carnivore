@@ -2,7 +2,7 @@
    à la demande) et rapprochement avec les plantes de la collection. */
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Cultivar, CultivarBrut, Plante } from '../modeles';
-import { norm, normTexte } from '../outils/texte';
+import { cleSimplifiee, texteSimplifie } from '../outils/texte';
 import { DonneesService } from './donnees.service';
 
 @Injectable({ providedIn: 'root' })
@@ -16,17 +16,17 @@ export class RegistreService {
   charger(): Promise<Cultivar[]> {
     if (!this.chargement) {
       this.chargement = (async () => {
-        const r = await fetch('data/registre.json');
-        if (!r.ok) throw new Error(`fichier introuvable (${r.status})`);
-        const bruts: CultivarBrut[] = await r.json();
-        const reg = bruts.map((e, i): Cultivar => Object.assign(e, {
-          i,
-          n: parseInt(e.annee || '', 10) || null,
-          cle: norm(e.genre + e.cultivar),
-          recherche: normTexte([e.genre, e.cultivar, e.commentaire, e.auteur].join(' ')),
+        const reponse = await fetch('data/registre.json');
+        if (!reponse.ok) throw new Error(`fichier introuvable (${reponse.status})`);
+        const bruts: CultivarBrut[] = await reponse.json();
+        const registre = bruts.map((brut, rang): Cultivar => Object.assign(brut, {
+          position: rang,
+          anneeEnNombre: parseInt(brut.annee || '', 10) || null,
+          cle: cleSimplifiee(brut.genre + brut.cultivar),
+          recherche: texteSimplifie([brut.genre, brut.cultivar, brut.commentaire, brut.auteur].join(' ')),
         }));
-        this.registre.set(reg);
-        return reg;
+        this.registre.set(registre);
+        return registre;
       })();
       // En cas d'échec, on pourra réessayer plus tard
       this.chargement.catch(() => { this.chargement = null; });
@@ -37,25 +37,25 @@ export class RegistreService {
   /* Possession : une plante possède un cultivar si son nom ICPS correspond
      (sans accents, majuscules ni ponctuation). Recalculé quand la collection change. */
   readonly index = computed((): Map<string, Plante[]> => {
-    const idx = new Map<string, Plante[]>();
-    for (const p of this.donnees.plantes()) {
-      if (!p.icps_nom) continue;
-      const a = norm(p.icps_nom);
-      for (const cle of [a, norm((p.genre || '') + p.icps_nom)]) {
-        const liste = idx.get(cle) || [];
-        if (!idx.has(cle)) idx.set(cle, liste);
-        if (!liste.includes(p)) liste.push(p);
+    const index = new Map<string, Plante[]>();
+    for (const plante of this.donnees.plantes()) {
+      if (!plante.icps_nom) continue;
+      const cleNom = cleSimplifiee(plante.icps_nom);
+      for (const cle of [cleNom, cleSimplifiee((plante.genre || '') + plante.icps_nom)]) {
+        const liste = index.get(cle) || [];
+        if (!index.has(cle)) index.set(cle, liste);
+        if (!liste.includes(plante)) liste.push(plante);
       }
     }
-    return idx;
+    return index;
   });
   // Mes plantes d'un cultivar du registre.
-  plantesDuCultivar(e: Cultivar): Plante[] { return this.index().get(e.cle) || []; }
+  plantesDuCultivar(cultivar: Cultivar): Plante[] { return this.index().get(cultivar.cle) || []; }
   // Retrouve l'entrée du registre qui correspond à une plante de la collection.
-  cultivarDePlante(p: Plante): Cultivar | null {
-    const reg = this.registre();
-    if (!reg || !p.icps_nom) return null;
-    const a = norm(p.icps_nom), b = norm((p.genre || '') + p.icps_nom);
-    return reg.find(e => e.cle === a || e.cle === b) || null;
+  cultivarDePlante(plante: Plante): Cultivar | null {
+    const registre = this.registre();
+    if (!registre || !plante.icps_nom) return null;
+    const cleNom = cleSimplifiee(plante.icps_nom), cleGenreEtNom = cleSimplifiee((plante.genre || '') + plante.icps_nom);
+    return registre.find(cultivar => cultivar.cle === cleNom || cultivar.cle === cleGenreEtNom) || null;
   }
 }

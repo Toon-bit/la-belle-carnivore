@@ -6,7 +6,7 @@ import { PhotosService } from '../services/photos.service';
 @Component({
   selector: 'span[lbc-mini]',
   host: { class: 'mini', 'aria-hidden': 'true' },
-  template: `@if (url(); as u) {<img [src]="u" alt="">}@else{<ng-content/>}`,
+  template: `@if (url(); as adresse) {<img [src]="adresse" alt="">}@else{<ng-content/>}`,
 })
 export class Mini {
   private readonly photos = inject(PhotosService);
@@ -18,7 +18,7 @@ export class Mini {
     effect(() => {
       const id = this.photo();
       this.url.set(null);
-      if (id) this.photos.urlMini(id).then(u => { if (this.photo() === id) this.url.set(u); });
+      if (id) this.photos.urlMini(id).then(url => { if (this.photo() === id) this.url.set(url); });
     });
   }
 }

@@ -8,10 +8,10 @@
    pouvoir revenir en arrière. Même format de fichiers qu'avant Angular. */
 import { Injectable, inject } from '@angular/core';
 import { DatesPhotos, EntreesZip, FicheBase, FichierZip, IdPhoto, LectureImport, Observation, Plante, Pollinisation, Semis, Tourbiere } from '../modeles';
-import { CLE_AVANT_IMPORT, CLE_JOURNAL_AVANT_IMPORT, CLE_POLLIN_AVANT_IMPORT, CLE_SEMIS_AVANT_IMPORT, CLE_TOURB_AVANT_IMPORT, COLONNES_CSV, COLONNES_JOURNAL, COLONNES_POLLIN, COLONNES_SEMIS, COLONNES_TOURB } from '../outils/constantes';
-import { csvVersFiches, lireCSV, versCSV, versCSVJournal, versCSVPollin, versCSVSemis, versCSVTourb } from '../outils/csv';
+import { CLE_AVANT_IMPORT, CLE_JOURNAL_AVANT_IMPORT, CLE_POLLINISATIONS_AVANT_IMPORT, CLE_SEMIS_AVANT_IMPORT, CLE_TOURBIERES_AVANT_IMPORT, COLONNES_CSV, COLONNES_JOURNAL, COLONNES_POLLINISATIONS, COLONNES_SEMIS, COLONNES_TOURBIERES } from '../outils/constantes';
+import { csvVersFiches, lireCSV, versCSV, versCSVJournal, versCSVPollinisations, versCSVSemis, versCSVTourbieres } from '../outils/csv';
 import { datesDe, fusionner, integrerGraines, nouvelIdPhoto, photosDe, sansMarque } from '../outils/fiches';
-import { auj, nomComplet, norm } from '../outils/texte';
+import { dateDuJour, nomComplet, cleSimplifiee } from '../outils/texte';
 import { creerZip, lireEntree, lireZip } from '../outils/zip';
 import { DonneesService } from './donnees.service';
 import { NavigationService } from './navigation.service';
@@ -23,7 +23,7 @@ export class SauvegardeService {
   private readonly donnees = inject(DonneesService);
   private readonly photos = inject(PhotosService);
   private readonly toast = inject(ToastService);
-  private readonly nav = inject(NavigationService);
+  private readonly navigation = inject(NavigationService);
 
   /** Vrai si une copie des données d'avant le dernier import est gardée */
   aCopieAvantImport(): boolean { return !!localStorage.getItem(CLE_AVANT_IMPORT); }
@@ -31,23 +31,23 @@ export class SauvegardeService {
   /* ---------- Export ---------- */
   // Fabrique le zip de sauvegarde et le propose au partage (iPhone) ou au téléchargement.
   async exporter(): Promise<void> {
-    const d = this.donnees;
-    const plantes = d.plantes(), semis = d.semis(), tourbieres = d.tourbieres(), journal = d.journal(), pollinisations = d.pollinisations();
+    const donnees = this.donnees;
+    const plantes = donnees.plantes(), semis = donnees.semis(), tourbieres = donnees.tourbieres(), journal = donnees.journal(), pollinisations = donnees.pollinisations();
     const ids = [...plantes, ...semis, ...tourbieres].flatMap(photosDe);
-    let nom = `la-belle-carnivore-${auj()}.csv`, contenu: string | Blob = versCSV(plantes), type = 'text/csv';
+    let nom = `la-belle-carnivore-${dateDuJour()}.csv`, contenu: string | Blob = versCSV(plantes), type = 'text/csv';
     if (ids.length || semis.length || tourbieres.length || journal.length || pollinisations.length) {
       if (ids.length) this.toast.afficher('Préparation de l’export avec les photos…');
-      const enc = new TextEncoder();
-      const fichiers: FichierZip[] = [{ nom: 'collection.csv', donnees: enc.encode(contenu) }];
-      if (semis.length) fichiers.push({ nom: 'semis.csv', donnees: enc.encode(versCSVSemis(semis)) });
-      if (pollinisations.length) fichiers.push({ nom: 'pollinisations.csv', donnees: enc.encode(versCSVPollin(pollinisations)) });
-      if (tourbieres.length) fichiers.push({ nom: 'tourbieres.csv', donnees: enc.encode(versCSVTourb(tourbieres)) });
-      if (journal.length) fichiers.push({ nom: 'journal.csv', donnees: enc.encode(versCSVJournal(journal)) });
+      const encodeur = new TextEncoder();
+      const fichiers: FichierZip[] = [{ nom: 'collection.csv', donnees: encodeur.encode(contenu) }];
+      if (semis.length) fichiers.push({ nom: 'semis.csv', donnees: encodeur.encode(versCSVSemis(semis)) });
+      if (pollinisations.length) fichiers.push({ nom: 'pollinisations.csv', donnees: encodeur.encode(versCSVPollinisations(pollinisations)) });
+      if (tourbieres.length) fichiers.push({ nom: 'tourbieres.csv', donnees: encodeur.encode(versCSVTourbieres(tourbieres)) });
+      if (journal.length) fichiers.push({ nom: 'journal.csv', donnees: encodeur.encode(versCSVJournal(journal)) });
       for (const id of ids) {
-        const b = await this.photos.lire(id).catch(() => null);
-        if (b) fichiers.push({ nom: `photos/${id}.jpg`, donnees: new Uint8Array(await b.arrayBuffer()) });
+        const photo = await this.photos.lire(id).catch(() => null);
+        if (photo) fichiers.push({ nom: `photos/${id}.jpg`, donnees: new Uint8Array(await photo.arrayBuffer()) });
       }
-      nom = `la-belle-carnivore-${auj()}.zip`; contenu = creerZip(fichiers); type = 'application/zip';
+      nom = `la-belle-carnivore-${dateDuJour()}.zip`; contenu = creerZip(fichiers); type = 'application/zip';
     }
     const fichier = new File([contenu], nom, { type });
     let fait = false;
@@ -55,96 +55,96 @@ export class SauvegardeService {
       try {
         await navigator.share({ files: [fichier], title: nom });
         fait = true;
-      } catch (e) {
-        if ((e as Error).name === 'AbortError') return; // partage annulé
+      } catch (erreur) {
+        if ((erreur as Error).name === 'AbortError') return; // partage annulé
       }
     }
     if (!fait) {
       const url = URL.createObjectURL(new Blob([contenu], { type }));
-      const a = document.createElement('a');
-      a.href = url; a.download = nom;
-      document.body.appendChild(a); a.click(); a.remove();
+      const lien = document.createElement('a');
+      lien.href = url; lien.download = nom;
+      document.body.appendChild(lien); lien.click(); lien.remove();
       setTimeout(() => URL.revokeObjectURL(url), 5000);
     }
-    d.majMeta({ export: Date.now() });
+    donnees.mettreAJourMeta({ export: Date.now() });
     this.toast.afficher('Export prêt');
   }
 
   /* ---------- Import ---------- */
   /* Lit un zip (collection.csv, semis.csv, pollinisations.csv, tourbieres.csv, journal.csv, photos/) ou un CSV seul */
-  async lireFichier(f: File): Promise<LectureImport> {
-    const tete = new Uint8Array(await f.slice(0, 4).arrayBuffer());
+  async lireFichier(fichier: File): Promise<LectureImport> {
+    const tete = new Uint8Array(await fichier.slice(0, 4).arrayBuffer());
     let entrees: EntreesZip | null = null;
-    let texteCollection: string | null = null, texteSemis: string | null = null, texteTourb: string | null = null, texteJournal: string | null = null, textePollin: string | null = null;
+    let texteCollection: string | null = null, texteSemis: string | null = null, texteTourbieres: string | null = null, texteJournal: string | null = null, textePollinisations: string | null = null;
     if (tete[0] === 0x50 && tete[1] === 0x4b) {
-      entrees = await lireZip(f);
+      entrees = await lireZip(fichier);
       const noms = [...entrees.keys()];
-      const nSemis = noms.find(n => /(^|\/)semis\.csv$/i.test(n));
-      const nTourb = noms.find(n => /(^|\/)tourbieres\.csv$/i.test(n));
-      const nJournal = noms.find(n => /(^|\/)journal\.csv$/i.test(n));
-      const nPollin = noms.find(n => /(^|\/)pollinisations\.csv$/i.test(n));
-      const nColl = noms.find(n => /\.csv$/i.test(n) && n !== nSemis && n !== nTourb && n !== nJournal && n !== nPollin);
-      if (!nSemis && !nColl && !nTourb && !nJournal && !nPollin) throw new Error('aucun fichier CSV dans le zip');
-      if (nPollin) textePollin = new TextDecoder().decode(await lireEntree(entrees, nPollin));
-      if (nJournal) texteJournal = new TextDecoder().decode(await lireEntree(entrees, nJournal));
-      if (nTourb) texteTourb = new TextDecoder().decode(await lireEntree(entrees, nTourb));
-      if (nColl) texteCollection = new TextDecoder().decode(await lireEntree(entrees, nColl));
-      if (nSemis) texteSemis = new TextDecoder().decode(await lireEntree(entrees, nSemis));
+      const nomSemis = noms.find(nom => /(^|\/)semis\.csv$/i.test(nom));
+      const nomTourbieres = noms.find(nom => /(^|\/)tourbieres\.csv$/i.test(nom));
+      const nomJournal = noms.find(nom => /(^|\/)journal\.csv$/i.test(nom));
+      const nomPollinisations = noms.find(nom => /(^|\/)pollinisations\.csv$/i.test(nom));
+      const nomCollection = noms.find(nom => /\.csv$/i.test(nom) && nom !== nomSemis && nom !== nomTourbieres && nom !== nomJournal && nom !== nomPollinisations);
+      if (!nomSemis && !nomCollection && !nomTourbieres && !nomJournal && !nomPollinisations) throw new Error('aucun fichier CSV dans le zip');
+      if (nomPollinisations) textePollinisations = new TextDecoder().decode(await lireEntree(entrees, nomPollinisations));
+      if (nomJournal) texteJournal = new TextDecoder().decode(await lireEntree(entrees, nomJournal));
+      if (nomTourbieres) texteTourbieres = new TextDecoder().decode(await lireEntree(entrees, nomTourbieres));
+      if (nomCollection) texteCollection = new TextDecoder().decode(await lireEntree(entrees, nomCollection));
+      if (nomSemis) texteSemis = new TextDecoder().decode(await lireEntree(entrees, nomSemis));
     } else {
-      const t = await f.text();
-      const entetes = (lireCSV(t)[0] || []).map(h => h.trim().toLowerCase());
-      if (entetes.includes('mere') && entetes.includes('pere')) textePollin = t;
-      else if (entetes.includes('dates') || entetes.includes('code')) texteSemis = t;
-      else if (entetes.includes('plante') && entetes.includes('date')) texteJournal = t;
-      else if (!entetes.includes('genre') && entetes.every(h => COLONNES_TOURB.includes(h))) texteTourb = t;
-      else texteCollection = t;
+      const texte = await fichier.text();
+      const entetes = (lireCSV(texte)[0] || []).map(entete => entete.trim().toLowerCase());
+      if (entetes.includes('mere') && entetes.includes('pere')) textePollinisations = texte;
+      else if (entetes.includes('dates') || entetes.includes('code')) texteSemis = texte;
+      else if (entetes.includes('plante') && entetes.includes('date')) texteJournal = texte;
+      else if (!entetes.includes('genre') && entetes.every(entete => COLONNES_TOURBIERES.includes(entete))) texteTourbieres = texte;
+      else texteCollection = texte;
     }
     // photos : « photos/xxx.jpg@2026-09-29 » -> nom de fichier + date
-    const separerPhotos = (p: FicheBase): void => {
-      const d: DatesPhotos = {};
-      p.photos = photosDe(p).map(x => { const [nom, date] = x.split('@'); if (date) d[nom] = date; return nom; });
-      if (!p.photos.length) delete p.photos;
-      p._datesNoms = d;
+    const separerPhotos = (fiche: FicheBase): void => {
+      const dates: DatesPhotos = {};
+      fiche.photos = photosDe(fiche).map(photo => { const [nom, date] = photo.split('@'); if (date) dates[nom] = date; return nom; });
+      if (!fiche.photos.length) delete fiche.photos;
+      fiche._datesNoms = dates;
     };
-    const res: LectureImport & { ignorees: number } = { entrees, ignorees: 0 };
+    const lecture: LectureImport & { ignorees: number } = { entrees, ignorees: 0 };
     if (texteCollection !== null) {
-      const r = csvVersFiches<Plante>(lireCSV(texteCollection), COLONNES_CSV, 'P');
-      if (r.erreur !== undefined && texteSemis === null && texteTourb === null) return { erreur: r.erreur };
-      if (r.erreur === undefined) { r.plantes.forEach(separerPhotos); res.plantes = r.plantes; res.ignorees += r.ignorees; }
+      const resultat = csvVersFiches<Plante>(lireCSV(texteCollection), COLONNES_CSV, 'P');
+      if (resultat.erreur !== undefined && texteSemis === null && texteTourbieres === null) return { erreur: resultat.erreur };
+      if (resultat.erreur === undefined) { resultat.plantes.forEach(separerPhotos); lecture.plantes = resultat.plantes; lecture.ignorees += resultat.ignorees; }
     }
     if (texteSemis !== null) {
-      const r = csvVersFiches<Semis>(lireCSV(texteSemis), COLONNES_SEMIS, 'S');
-      if (r.erreur !== undefined && !res.plantes && texteTourb === null) return { erreur: r.erreur };
-      if (r.erreur === undefined) {
-        r.plantes.forEach(s => { s.dates = datesDe(s); separerPhotos(s); });
-        res.semis = r.plantes; res.ignorees += r.ignorees;
+      const resultat = csvVersFiches<Semis>(lireCSV(texteSemis), COLONNES_SEMIS, 'S');
+      if (resultat.erreur !== undefined && !lecture.plantes && texteTourbieres === null) return { erreur: resultat.erreur };
+      if (resultat.erreur === undefined) {
+        resultat.plantes.forEach(semis => { semis.dates = datesDe(semis); separerPhotos(semis); });
+        lecture.semis = resultat.plantes; lecture.ignorees += resultat.ignorees;
       }
     }
-    if (texteTourb !== null) {
-      const r = csvVersFiches<Tourbiere>(lireCSV(texteTourb), COLONNES_TOURB, 'T');
-      if (r.erreur === undefined) { r.plantes.forEach(separerPhotos); res.tourbieres = r.plantes; res.ignorees += r.ignorees; }
+    if (texteTourbieres !== null) {
+      const resultat = csvVersFiches<Tourbiere>(lireCSV(texteTourbieres), COLONNES_TOURBIERES, 'T');
+      if (resultat.erreur === undefined) { resultat.plantes.forEach(separerPhotos); lecture.tourbieres = resultat.plantes; lecture.ignorees += resultat.ignorees; }
     }
     if (texteJournal !== null) {
       // (identifiants O001… ; une observation sans date ou sans plante est laissée de côté)
-      const r = csvVersFiches<Observation>(lireCSV(texteJournal), COLONNES_JOURNAL, 'O');
-      if (r.erreur === undefined) {
-        const valides = r.plantes.filter(o => o.plante && o.date);
-        res.journal = valides; res.ignorees += r.ignorees + r.plantes.length - valides.length;
+      const resultat = csvVersFiches<Observation>(lireCSV(texteJournal), COLONNES_JOURNAL, 'O');
+      if (resultat.erreur === undefined) {
+        const valides = resultat.plantes.filter(observation => observation.plante && observation.date);
+        lecture.journal = valides; lecture.ignorees += resultat.ignorees + resultat.plantes.length - valides.length;
       }
     }
-    if (textePollin !== null) {
-      const r = csvVersFiches<Pollinisation>(lireCSV(textePollin), COLONNES_POLLIN, 'X', 'mere');
-      if (r.erreur === undefined) { res.pollinisations = r.plantes; res.ignorees += r.ignorees; }
-      else if (!res.plantes && !res.semis && !res.tourbieres && !res.journal) return { erreur: r.erreur };
+    if (textePollinisations !== null) {
+      const resultat = csvVersFiches<Pollinisation>(lireCSV(textePollinisations), COLONNES_POLLINISATIONS, 'X', 'mere');
+      if (resultat.erreur === undefined) { lecture.pollinisations = resultat.plantes; lecture.ignorees += resultat.ignorees; }
+      else if (!lecture.plantes && !lecture.semis && !lecture.tourbieres && !lecture.journal) return { erreur: resultat.erreur };
     }
-    if (!res.plantes && !res.semis && !res.tourbieres && !res.journal && !res.pollinisations) return { erreur: 'Aucune fiche avec un nom dans ce fichier.' };
-    return res;
+    if (!lecture.plantes && !lecture.semis && !lecture.tourbieres && !lecture.journal && !lecture.pollinisations) return { erreur: 'Aucune fiche avec un nom dans ce fichier.' };
+    return lecture;
   }
 
   /* Rattache les photos importées : prises dans le zip, ou déjà présentes sur le téléphone */
-  private async resoudrePhotos(p: FicheBase, entrees: EntreesZip | null | undefined): Promise<void> {
+  private async resoudrePhotos(fiche: FicheBase, entrees: EntreesZip | null | undefined): Promise<void> {
     const ids: IdPhoto[] = [], dates: DatesPhotos = {};
-    for (const nom of photosDe(p)) {
+    for (const nom of photosDe(fiche)) {
       const base = nom.replace(/^.*\//, '').replace(/\.jpe?g$/i, '');
       let id: IdPhoto | null = null;
       try {
@@ -153,52 +153,52 @@ export class SauvegardeService {
           id = nouvelIdPhoto();
           await this.photos.enregistrer(id, new Blob([await lireEntree(entrees, nom)], { type: 'image/jpeg' }));
         }
-      } catch (e) { /* photo illisible : ignorée */ }
-      if (id) { ids.push(id); if (p._datesNoms && p._datesNoms[nom]) dates[id] = p._datesNoms[nom]; }
+      } catch (erreur) { /* photo illisible : ignorée */ }
+      if (id) { ids.push(id); if (fiche._datesNoms && fiche._datesNoms[nom]) dates[id] = fiche._datesNoms[nom]; }
     }
-    delete p._datesNoms;
-    if (ids.length) p.photos = ids; else delete p.photos;
-    if (Object.keys(dates).length) p.datesPhotos = dates;
+    delete fiche._datesNoms;
+    if (ids.length) fiche.photos = ids; else delete fiche.photos;
+    if (Object.keys(dates).length) fiche.datesPhotos = dates;
   }
 
   // Applique un import lu par lireFichier : remplacer = true pour « Remplacer », false pour « Ajouter ».
-  async appliquer(lu: LectureImport, remplacer: boolean): Promise<void> {
-    const d = this.donnees;
-    const pl = lu.plantes || [], se = lu.semis || [], to = lu.tourbieres || [], jo = lu.journal || [], po = lu.pollinisations || [];
-    for (const p of [...pl, ...se, ...to]) await this.resoudrePhotos(p, lu.entrees);
-    const avant = d.plantes(), semisAvant = d.semis(), tourbAvant = d.tourbieres(), journalAvant = d.journal(), pollinAvant = d.pollinisations(), importeAvant = d.meta().importe;
+  async appliquer(lecture: LectureImport, remplacer: boolean): Promise<void> {
+    const donnees = this.donnees;
+    const plantesLues = lecture.plantes || [], semisLus = lecture.semis || [], tourbieresLues = lecture.tourbieres || [], journalLu = lecture.journal || [], pollinisationsLues = lecture.pollinisations || [];
+    for (const fiche of [...plantesLues, ...semisLus, ...tourbieresLues]) await this.resoudrePhotos(fiche, lecture.entrees);
+    const plantesAvant = donnees.plantes(), semisAvant = donnees.semis(), tourbieresAvant = donnees.tourbieres(), journalAvant = donnees.journal(), pollinisationsAvant = donnees.pollinisations(), importeAvant = donnees.meta().importe;
     try {
-      localStorage.setItem(CLE_AVANT_IMPORT, JSON.stringify(avant));
+      localStorage.setItem(CLE_AVANT_IMPORT, JSON.stringify(plantesAvant));
       localStorage.setItem(CLE_SEMIS_AVANT_IMPORT, JSON.stringify(semisAvant));
-      localStorage.setItem(CLE_TOURB_AVANT_IMPORT, JSON.stringify(tourbAvant));
+      localStorage.setItem(CLE_TOURBIERES_AVANT_IMPORT, JSON.stringify(tourbieresAvant));
       localStorage.setItem(CLE_JOURNAL_AVANT_IMPORT, JSON.stringify(journalAvant));
-      localStorage.setItem(CLE_POLLIN_AVANT_IMPORT, JSON.stringify(pollinAvant));
-    } catch (err) { /* place insuffisante : l'annulation immédiate reste possible */ }
-    let nouvPl: Plante[], nouvSe: Semis[], nouvTo: Tourbiere[], nouvJo: Observation[], nouvPo: Pollinisation[], bilan: string;
+      localStorage.setItem(CLE_POLLINISATIONS_AVANT_IMPORT, JSON.stringify(pollinisationsAvant));
+    } catch (erreur) { /* place insuffisante : l'annulation immédiate reste possible */ }
+    let nouvellesPlantes: Plante[], nouveauxSemis: Semis[], nouvellesTourbieres: Tourbiere[], nouveauJournal: Observation[], nouvellesPollinisations: Pollinisation[], bilan: string;
     if (remplacer) {
-      nouvPl = lu.plantes ? pl : avant;
-      nouvSe = lu.semis ? se : semisAvant;
-      nouvTo = lu.tourbieres ? to : tourbAvant;
-      nouvJo = lu.journal ? jo : journalAvant;
-      nouvPo = lu.pollinisations ? po : pollinAvant;
+      nouvellesPlantes = lecture.plantes ? plantesLues : plantesAvant;
+      nouveauxSemis = lecture.semis ? semisLus : semisAvant;
+      nouvellesTourbieres = lecture.tourbieres ? tourbieresLues : tourbieresAvant;
+      nouveauJournal = lecture.journal ? journalLu : journalAvant;
+      nouvellesPollinisations = lecture.pollinisations ? pollinisationsLues : pollinisationsAvant;
       bilan = 'Import terminé';
     } else {
-      const a = fusionner(avant, pl, 'P'), b = fusionner(semisAvant, se, 'S'), c = fusionner(tourbAvant, to, 'T'), e = fusionner(pollinAvant, po, 'X');
+      const fusionPlantes = fusionner(plantesAvant, plantesLues, 'P'), fusionSemis = fusionner(semisAvant, semisLus, 'S'), fusionTourbieres = fusionner(tourbieresAvant, tourbieresLues, 'T'), fusionPollinisations = fusionner(pollinisationsAvant, pollinisationsLues, 'X');
       // (le journal n'entre pas dans le bilan : ce sont des observations, pas des fiches)
-      nouvPl = a.liste; nouvSe = b.liste; nouvTo = c.liste; nouvJo = fusionner(journalAvant, jo, 'O').liste; nouvPo = e.liste;
-      const ajout = a.ajout + b.ajout + c.ajout + e.ajout, maj = a.maj + b.maj + c.maj + e.maj;
-      bilan = [ajout ? `${ajout} ajouté${ajout > 1 ? 's' : ''}` : '', maj ? `${maj} mis à jour` : ''].filter(Boolean).join(', ') || 'Rien à importer';
+      nouvellesPlantes = fusionPlantes.liste; nouveauxSemis = fusionSemis.liste; nouvellesTourbieres = fusionTourbieres.liste; nouveauJournal = fusionner(journalAvant, journalLu, 'O').liste; nouvellesPollinisations = fusionPollinisations.liste;
+      const ajouts = fusionPlantes.ajout + fusionSemis.ajout + fusionTourbieres.ajout + fusionPollinisations.ajout, misesAJour = fusionPlantes.misesAJour + fusionSemis.misesAJour + fusionTourbieres.misesAJour + fusionPollinisations.misesAJour;
+      bilan = [ajouts ? `${ajouts} ajouté${ajouts > 1 ? 's' : ''}` : '', misesAJour ? `${misesAJour} mis à jour` : ''].filter(Boolean).join(', ') || 'Rien à importer';
     }
-    const mig = integrerGraines(nouvPl, nouvSe);
-    d.plantes.set(mig.plantes.map(sansMarque));
-    d.semis.set(mig.semis.map(sansMarque));
-    d.tourbieres.set(nouvTo.map(sansMarque));
-    d.journal.set(nouvJo.map(sansMarque));
-    d.pollinisations.set(nouvPo.map(sansMarque));
-    d.meta.update(m => ({ ...m, importe: auj() }));
-    d.sauver(); d.sauverSemis(); d.sauverTourb(); d.sauverJournal(); d.sauverPollinisations();
-    this.toast.afficher(bilan, { label: 'Annuler', fn: () => this.annulerImport(avant, importeAvant, semisAvant, tourbAvant, journalAvant, pollinAvant) });
-    this.nav.aller('/');
+    const migration = integrerGraines(nouvellesPlantes, nouveauxSemis);
+    donnees.plantes.set(migration.plantes.map(sansMarque));
+    donnees.semis.set(migration.semis.map(sansMarque));
+    donnees.tourbieres.set(nouvellesTourbieres.map(sansMarque));
+    donnees.journal.set(nouveauJournal.map(sansMarque));
+    donnees.pollinisations.set(nouvellesPollinisations.map(sansMarque));
+    donnees.meta.update(ancienne => ({ ...ancienne, importe: dateDuJour() }));
+    donnees.sauver(); donnees.sauverSemis(); donnees.sauverTourbieres(); donnees.sauverJournal(); donnees.sauverPollinisations();
+    this.toast.afficher(bilan, { label: 'Annuler', executer: () => this.annulerImport(plantesAvant, importeAvant, semisAvant, tourbieresAvant, journalAvant, pollinisationsAvant) });
+    this.navigation.aller('/');
   }
 
   /* ---------- Import de nouvelles plantes (CSV) ----------
@@ -207,20 +207,20 @@ export class SauvegardeService {
      éventuelle est ignorée : rien n'est remplacé ni supprimé. Une plante déjà présente
      (même genre + nom et même fournisseur ou même lien vendeur) est laissée de côté,
      pour qu'un fichier importé deux fois ne crée pas de doublons. */
-  async lireNouvellesPlantes(f: File): Promise<{ plantes: Plante[]; doublons: string[]; ignorees: number } | { erreur: string }> {
-    const r = csvVersFiches<Plante>(lireCSV(await f.text()), COLONNES_CSV, 'P');
-    if (r.erreur !== undefined) return { erreur: r.erreur };
-    const cle = (p: Plante): string => norm(nomComplet(p));
+  async lireNouvellesPlantes(fichier: File): Promise<{ plantes: Plante[]; doublons: string[]; ignorees: number } | { erreur: string }> {
+    const resultat = csvVersFiches<Plante>(lireCSV(await fichier.text()), COLONNES_CSV, 'P');
+    if (resultat.erreur !== undefined) return { erreur: resultat.erreur };
+    const cle = (plante: Plante): string => cleSimplifiee(nomComplet(plante));
     const deja = this.donnees.plantes();
     const plantes: Plante[] = [], doublons: string[] = [];
-    for (const p of r.plantes) {
-      delete p.photos; // pas de photos dans ce fichier : on les ajoute ensuite sur la fiche
-      p._idGenere = true; // toujours une nouvelle fiche
-      const present = [...deja, ...plantes].some(x => cle(x) === cle(p) &&
-        ((!!p.url && x.url === p.url) || norm(x.fournisseur) === norm(p.fournisseur)));
-      if (present) doublons.push(nomComplet(p)); else plantes.push(p);
+    for (const plante of resultat.plantes) {
+      delete plante.photos; // pas de photos dans ce fichier : on les ajoute ensuite sur la fiche
+      plante._idGenere = true; // toujours une nouvelle fiche
+      const present = [...deja, ...plantes].some(autre => cle(autre) === cle(plante) &&
+        ((!!plante.url && autre.url === plante.url) || cleSimplifiee(autre.fournisseur) === cleSimplifiee(plante.fournisseur)));
+      if (present) doublons.push(nomComplet(plante)); else plantes.push(plante);
     }
-    return { plantes, doublons, ignorees: r.ignorees };
+    return { plantes, doublons, ignorees: resultat.ignorees };
   }
   // Ajoute les nouvelles plantes lues par lireNouvellesPlantes (avec « Annuler » ensuite).
   ajouterNouvellesPlantes(plantes: Plante[]): Promise<void> {
@@ -230,25 +230,25 @@ export class SauvegardeService {
   // « Revenir aux données d'avant le dernier import » (copie gardée sur le téléphone).
   revenirAvantImport(): void {
     const lire = <T>(cle: string): T | null => JSON.parse(localStorage.getItem(cle) || 'null');
-    this.annulerImport(lire<Plante[]>(CLE_AVANT_IMPORT) || [], this.donnees.meta().importe, lire<Semis[]>(CLE_SEMIS_AVANT_IMPORT), lire<Tourbiere[]>(CLE_TOURB_AVANT_IMPORT), lire<Observation[]>(CLE_JOURNAL_AVANT_IMPORT), lire<Pollinisation[]>(CLE_POLLIN_AVANT_IMPORT));
+    this.annulerImport(lire<Plante[]>(CLE_AVANT_IMPORT) || [], this.donnees.meta().importe, lire<Semis[]>(CLE_SEMIS_AVANT_IMPORT), lire<Tourbiere[]>(CLE_TOURBIERES_AVANT_IMPORT), lire<Observation[]>(CLE_JOURNAL_AVANT_IMPORT), lire<Pollinisation[]>(CLE_POLLINISATIONS_AVANT_IMPORT));
   }
 
   // Bouton « Annuler » après un import : remet les données d'avant.
-  private annulerImport(avant: Plante[], importeAvant: string | undefined, semisAvant: Semis[] | null, tourbAvant: Tourbiere[] | null, journalAvant: Observation[] | null, pollinAvant: Pollinisation[] | null = null): void {
-    const d = this.donnees;
-    d.plantes.set(avant);
-    if (semisAvant) d.semis.set(semisAvant);
-    if (tourbAvant) d.tourbieres.set(tourbAvant);
-    if (journalAvant) d.journal.set(journalAvant);
-    if (pollinAvant) d.pollinisations.set(pollinAvant);
-    d.meta.update(m => ({ ...m, importe: importeAvant }));
-    d.sauver(); d.sauverSemis(); d.sauverTourb(); d.sauverJournal(); d.sauverPollinisations();
+  private annulerImport(plantesAvant: Plante[], importeAvant: string | undefined, semisAvant: Semis[] | null, tourbieresAvant: Tourbiere[] | null, journalAvant: Observation[] | null, pollinisationsAvant: Pollinisation[] | null = null): void {
+    const donnees = this.donnees;
+    donnees.plantes.set(plantesAvant);
+    if (semisAvant) donnees.semis.set(semisAvant);
+    if (tourbieresAvant) donnees.tourbieres.set(tourbieresAvant);
+    if (journalAvant) donnees.journal.set(journalAvant);
+    if (pollinisationsAvant) donnees.pollinisations.set(pollinisationsAvant);
+    donnees.meta.update(ancienne => ({ ...ancienne, importe: importeAvant }));
+    donnees.sauver(); donnees.sauverSemis(); donnees.sauverTourbieres(); donnees.sauverJournal(); donnees.sauverPollinisations();
     localStorage.removeItem(CLE_AVANT_IMPORT);
     localStorage.removeItem(CLE_SEMIS_AVANT_IMPORT);
-    localStorage.removeItem(CLE_TOURB_AVANT_IMPORT);
+    localStorage.removeItem(CLE_TOURBIERES_AVANT_IMPORT);
     localStorage.removeItem(CLE_JOURNAL_AVANT_IMPORT);
-    localStorage.removeItem(CLE_POLLIN_AVANT_IMPORT);
-    this.toast.afficher(`Données d’avant l’import restaurées (${d.plantes().length} plantes, ${d.semis().length} semis)`);
-    this.nav.aller('/');
+    localStorage.removeItem(CLE_POLLINISATIONS_AVANT_IMPORT);
+    this.toast.afficher(`Données d’avant l’import restaurées (${donnees.plantes().length} plantes, ${donnees.semis().length} semis)`);
+    this.navigation.aller('/');
   }
 }

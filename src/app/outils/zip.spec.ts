@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { creerZip, lireEntree, lireZip } from './zip';
 
-const texte = (s: string): Uint8Array<ArrayBuffer> => new TextEncoder().encode(s);
+const texte = (chaine: string): Uint8Array<ArrayBuffer> => new TextEncoder().encode(chaine);
 
 describe('creerZip puis lireZip', () => {
   it('restitue les mêmes noms et les mêmes octets, y compris un nom accentué', async () => {

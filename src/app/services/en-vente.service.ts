@@ -3,25 +3,25 @@
    Rapproche aussi chaque cultivar des plantes de ma collection (tag « je l'ai »). */
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { FichierEnVente, Plante } from '../modeles';
-import { norm } from '../outils/texte';
+import { cleSimplifiee } from '../outils/texte';
 import { DonneesService } from './donnees.service';
 
 // Partie entre apostrophes d'un nom (de la première à la dernière, pour garder « Brook's Hybrid »).
-const entreApostrophes = (s: string): string => (/['‘’](.+)['‘’]/.exec(s) || [])[1] || '';
+const entreApostrophes = (nom: string): string => (/['‘’](.+)['‘’]/.exec(nom) || [])[1] || '';
 // Vrai si le nom décrit un croisement (« flava X, 'Leah Wilkerson' », « 'Helen Mary' x (…) »),
 // sans compter le « x » d'un hybride nommé en tête (« x moorei 'Adrian Slack' »).
-const estCroisement = (s: string): boolean => /(^|[\s,(])x([\s,(]|$)/i.test(s.replace(/^\s*x\s+/i, '')) || /\bOP\b|O\.P\./.test(s);
+const estCroisement = (nom: string): boolean => /(^|[\s,(])x([\s,(]|$)/i.test(nom.replace(/^\s*x\s+/i, '')) || /\bOP\b|O\.P\./.test(nom);
 
 // Distance d'édition entre deux clés (lettres ajoutées, retirées ou changées).
-function distance(a: string, b: string): number {
-  if (Math.abs(a.length - b.length) > 2) return 99;
-  let prec = Array.from({ length: b.length + 1 }, (_, j) => j);
-  for (let i = 1; i <= a.length; i++) {
-    const cour = [i];
-    for (let j = 1; j <= b.length; j++) cour[j] = Math.min(prec[j] + 1, cour[j - 1] + 1, prec[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-    prec = cour;
+function distance(texteA: string, texteB: string): number {
+  if (Math.abs(texteA.length - texteB.length) > 2) return 99;
+  let lignePrecedente = Array.from({ length: texteB.length + 1 }, (valeurIgnoree, colonne) => colonne);
+  for (let i = 1; i <= texteA.length; i++) {
+    const ligneCourante = [i];
+    for (let j = 1; j <= texteB.length; j++) ligneCourante[j] = Math.min(lignePrecedente[j] + 1, ligneCourante[j - 1] + 1, lignePrecedente[j - 1] + (texteA[i - 1] === texteB[j - 1] ? 0 : 1));
+    lignePrecedente = ligneCourante;
   }
-  return prec[b.length];
+  return lignePrecedente[texteB.length];
 }
 
 @Injectable({ providedIn: 'root' })
@@ -34,11 +34,11 @@ export class EnVenteService {
   // Charge le fichier seulement quand on en a besoin (une seule fois).
   charger(): Promise<FichierEnVente> {
     if (!this.chargement) {
-      this.chargement = fetch('data/en-vente.json').then(async r => {
-        if (!r.ok) throw new Error(`fichier introuvable (${r.status})`);
-        const d: FichierEnVente = await r.json();
-        this.donneesVente.set(d);
-        return d;
+      this.chargement = fetch('data/en-vente.json').then(async reponse => {
+        if (!reponse.ok) throw new Error(`fichier introuvable (${reponse.status})`);
+        const fichier: FichierEnVente = await reponse.json();
+        this.donneesVente.set(fichier);
+        return fichier;
       });
       this.chargement.catch(() => { this.chargement = null; });
     }
@@ -50,33 +50,33 @@ export class EnVenteService {
      de son nom (« leucophylla 'Hurricane Creek White' clone #F »), ou par son nom entier
      (« Bella »). Les croisements et semis (« x », « OP ») ne comptent pas. */
   private readonly index = computed((): Map<string, Plante[]> => {
-    const idx = new Map<string, Plante[]>();
-    const ajouter = (cle: string, p: Plante): void => {
+    const index = new Map<string, Plante[]>();
+    const ajouter = (cle: string, plante: Plante): void => {
       if (cle.length < 3) return;
-      const l = idx.get(cle) || [];
-      if (!l.includes(p)) l.push(p);
-      idx.set(cle, l);
+      const plantes = index.get(cle) || [];
+      if (!plantes.includes(plante)) plantes.push(plante);
+      index.set(cle, plantes);
     };
-    for (const p of this.donnees.plantes()) {
-      if (p.categorie === 'accompagnement' || p.forme === 'graines') continue;
-      if (p.icps_nom) { ajouter(norm(entreApostrophes(p.icps_nom) || p.icps_nom.replace(/^\S+\s+/, '')), p); continue; }
-      if (p.icps_statut === 'non enregistré' || estCroisement(p.nom)) continue;
-      ajouter(norm(entreApostrophes(p.nom) || p.nom), p);
+    for (const plante of this.donnees.plantes()) {
+      if (plante.categorie === 'accompagnement' || plante.forme === 'graines') continue;
+      if (plante.icps_nom) { ajouter(cleSimplifiee(entreApostrophes(plante.icps_nom) || plante.icps_nom.replace(/^\S+\s+/, '')), plante); continue; }
+      if (plante.icps_statut === 'non enregistré' || estCroisement(plante.nom)) continue;
+      ajouter(cleSimplifiee(entreApostrophes(plante.nom) || plante.nom), plante);
     }
-    return idx;
+    return index;
   });
 
   // Mes plantes d'un cultivar en vente (« Sarracenia 'Bella' »). Tolère une faute de frappe
   // (une lettre, deux pour les noms longs) en plus des accents, majuscules et ponctuation.
   plantesDe(icps: string): Plante[] {
-    const genre = norm(icps.split(/\s/, 1)[0]);
-    const cle = norm(entreApostrophes(icps) || icps);
-    const memeGenre = (p: Plante): boolean => !p.genre || norm(p.genre) === genre;
+    const genre = cleSimplifiee(icps.split(/\s/, 1)[0]);
+    const cle = cleSimplifiee(entreApostrophes(icps) || icps);
+    const memeGenre = (plante: Plante): boolean => !plante.genre || cleSimplifiee(plante.genre) === genre;
     const exact = (this.index().get(cle) || []).filter(memeGenre);
     if (exact.length || cle.length < 6) return exact;
     const tolere = cle.length >= 12 ? 2 : 1;
     const proches: Plante[] = [];
-    for (const [k, l] of this.index()) if (k.length >= 6 && distance(k, cle) <= tolere) proches.push(...l.filter(memeGenre));
+    for (const [cleIndex, plantes] of this.index()) if (cleIndex.length >= 6 && distance(cleIndex, cle) <= tolere) proches.push(...plantes.filter(memeGenre));
     return [...new Set(proches)];
   }
 }

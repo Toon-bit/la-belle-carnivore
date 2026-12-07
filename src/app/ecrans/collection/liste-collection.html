@@ -5,13 +5,13 @@
     <p class="compteur capitales" id="compteur">{{ donnees.plantes().length }} plante{{ donnees.plantes().length > 1 ? 's' : '' }} dans la collection</p>
     @if (donnees.rappelSauvegarde(); as rappel) {<p class="alerte">{{ rappel }} <a routerLink="/reglages">Faire une sauvegarde</a></p>}
     <div class="outils">
-      <div class="recherche"><svg lbc-loupe></svg><input type="search" id="q" placeholder="Rechercher une plante" [value]="q()" (input)="chercher($event)" autocomplete="off" enterkeyhint="search"></div>
+      <div class="recherche"><svg lbc-loupe></svg><input type="search" id="q" placeholder="Rechercher une plante" [value]="recherche()" (input)="chercher($event)" autocomplete="off" enterkeyhint="search"></div>
       <div class="puces" role="group" aria-label="Filtrer par genre" lbcPuces>
-        @for (f of filtres(); track f.nom) {<button class="puce" [attr.aria-pressed]="genre() === f.nom" (click)="filtrer(f.nom)">{{ f.nom }}<small>{{ f.compte }}</small></button>}
+        @for (filtre of filtres(); track filtre.nom) {<button class="puce" [attr.aria-pressed]="genre() === filtre.nom" (click)="filtrer(filtre.nom)">{{ filtre.nom }}<small>{{ filtre.compte }}</small></button>}
       </div>
     </div>
-    <div id="liste">@for (g of groupes(); track g.genre) {<h3 class="groupe-titre">{{ g.genre }} <span class="compte" [attr.aria-label]="g.plantes.length + ' plante' + (g.plantes.length > 1 ? 's' : '')">{{ g.plantes.length }}</span></h3><ul class="liste">@for (p of g.plantes; track p.id) {<li><a class="ligne" [routerLink]="['/plante', p.id]">
-        <span lbc-mini [photo]="p.photo"><svg lbc-feuille></svg></span>
-        <div class="corps"><div class="nom"><lbc-nom [nom]="p.nom" />@if (p.graines) { <span class="etiquette">graines</span>}@if (p.icps) { <span class="etiquette icps">ICPS</span>}</div>
-        @if (p.sous) {<div class="sous">{{ p.sous }}</div>}</div><svg lbc-chevron></svg></a></li>}</ul>}@empty {<p class="vide">{{ donnees.plantes().length ? 'Aucune plante ne correspond.' : 'La collection est vide. Touchez + pour ajouter une plante.' }}</p>}</div>
+    <div id="liste">@for (groupe of groupes(); track groupe.genre) {<h3 class="groupe-titre">{{ groupe.genre }} <span class="compte" [attr.aria-label]="groupe.plantes.length + ' plante' + (groupe.plantes.length > 1 ? 's' : '')">{{ groupe.plantes.length }}</span></h3><ul class="liste">@for (plante of groupe.plantes; track plante.id) {<li><a class="ligne" [routerLink]="['/plante', plante.id]">
+        <span lbc-mini [photo]="plante.photo"><svg lbc-feuille></svg></span>
+        <div class="corps"><div class="nom"><lbc-nom [nom]="plante.nom" />@if (plante.graines) { <span class="etiquette">graines</span>}@if (plante.icps) { <span class="etiquette icps">ICPS</span>}</div>
+        @if (plante.sous) {<div class="sous">{{ plante.sous }}</div>}</div><svg lbc-chevron></svg></a></li>}</ul>}@empty {<p class="vide">{{ donnees.plantes().length ? 'Aucune plante ne correspond.' : 'La collection est vide. Touchez + pour ajouter une plante.' }}</p>}</div>
     <a class="flottant" routerLink="/nouvelle" aria-label="Ajouter une plante"><svg lbc-plus></svg></a>

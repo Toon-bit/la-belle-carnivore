@@ -15,7 +15,7 @@ import { NavigationService } from '../services/navigation.service';
   templateUrl: './entete.html',
 })
 export class Entete {
-  protected readonly nav = inject(NavigationService);
+  protected readonly navigation = inject(NavigationService);
   readonly titre = input('');
   readonly annuler = input(false);
   readonly modifier = input<string | null>(null);

@@ -33,13 +33,13 @@ const tous = [];
 })(dist);
 
 // À garder hors connexion : tout sauf le service worker lui-même et les fichiers techniques
-const exclus = f => f === 'sw.js' || f === '3rdpartylicenses.txt' || f === 'prerendered-routes.json' || f.endsWith('.map');
-const aGarder = ['./', ...tous.filter(f => !exclus(f)).sort()];
+const exclus = fichier => fichier === 'sw.js' || fichier === '3rdpartylicenses.txt' || fichier === 'prerendered-routes.json' || fichier.endsWith('.map');
+const aGarder = ['./', ...tous.filter(fichier => !exclus(fichier)).sort()];
 
 const cheminSw = join(dist, 'sw.js');
 const sw = readFileSync(cheminSw, 'utf8')
   .replace("'lbc-v__VERSION__'", `'lbc-v${version}-${releve}'`)
-  .replace('__FICHIERS__', '[\n' + aGarder.map(f => `  '${f}',`).join('\n') + '\n]');
+  .replace('__FICHIERS__', '[\n' + aGarder.map(fichier => `  '${fichier}',`).join('\n') + '\n]');
 if (sw.includes('__VERSION__') || sw.includes('__FICHIERS__')) throw new Error('sw.js : version ou liste des fichiers non remplacée');
 writeFileSync(cheminSw, sw);
 
