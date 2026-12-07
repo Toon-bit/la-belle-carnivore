@@ -69,61 +69,77 @@ export class FichePlante {
     const plante = this.plante();
     if (!plante) return null;
     const champsDuFournisseur = champsFournisseur(plante);
-    let aMarque = false, marqueFiche = false;
-    // genre, catégorie, espèce ou groupe, type et forme sont déjà dans le titre et le sous-titre
-    const redit = (champDefini: Champ): boolean => champDefini.colonne === 'genre' || champDefini.colonne === 'categorie' || champDefini.colonne === 'forme' || champDefini.colonne === 'groupe' || champDefini.colonne === 'type';
-    // Une ligne de la fiche, avec la mention « ❦ fournisseur » si la valeur vient du site du fournisseur
-    const ligne = (label: string, colonne: string, repere = ''): LigneFiche => {
-      const marque = champsDuFournisseur.has(colonne);
-      if (marque) aMarque = true;
-      const valeur = String(plante[colonne]);
-      return { label, texte: formatValeur(colonne, valeur), lien: lienDe(colonne, valeur), marque, repere };
-    };
-    const rempli = (colonne: string): boolean => plante[colonne] !== undefined && String(plante[colonne]).trim() !== '';
-    const sections = ORDRE_FICHE.flatMap(titre => SECTIONS.filter(section => section.titre === titre)).map(section => ({
-      titre: section.titre,
-      lignes: section.champs.filter(champDefini => champDefini.colonne !== 'nom' && champDefini.colonne !== 'a_verifier' && !redit(champDefini) && !(champDefini.colonne === 'icps_statut' && plante[champDefini.colonne] === 'sans objet') && rempli(champDefini.colonne))
-        .map(champDefini => ligne(champDefini.label, champDefini.colonne)),
-    })).filter(section => section.lignes.length);
-    marqueFiche = aMarque; aMarque = false;
-
     const conseil = this.donnees.conseils().find(conseilGenre => conseilGenre.genre && conseilGenre.genre === plante.genre) || null;
-    let ligneGenre = false;
-    // Rusticité du genre : le minimum de la plage de températures des conseils (ex. « -15 à 45 °C » -> −15 °C)
-    const valeurConseil = (cleConseil: keyof ConseilGenre | 'rusticite'): string => {
-      if (!conseil) return '';
-      if (cleConseil === 'rusticite') {
-        const correspondance = /^\s*(-?\d+)/.exec(conseil.temperature || '');
-        return correspondance ? `${correspondance[1].replace('-', '−')} °C` : '';
-      }
-      return (conseil[cleConseil] || '').replace(/^[^:]{3,12}:\s*/, '').replace(/(^|\s)-(\d)/g, '$1−$2');
-    };
-    const lignesCulture = LIGNES_CULTURE.flatMap((ligneCulture): LigneFiche[] => {
-      const colonne = ligneCulture.colonne;
-      if (colonne && rempli(colonne)) {
-        // Températures et rusticité : on garde aussi la valeur du genre en repère quand elle diffère
-        const genre = (ligneCulture.champConseil === 'temperature' || ligneCulture.champConseil === 'rusticite') ? valeurConseil(ligneCulture.champConseil) : '';
-        const repere = genre && cleSimplifiee(genre) !== cleSimplifiee(plante[colonne]) ? genre : '';
-        if (repere) ligneGenre = true;
-        return [ligne(ligneCulture.label, colonne, repere)];
-      }
-      const valeur = valeurConseil(ligneCulture.champConseil);
-      if (valeur) { ligneGenre = true; return [{ label: ligneCulture.label, texte: valeur }]; }
-      return [];
-    });
-    const cultivar = this.registre.cultivarDePlante(plante);
+    const sections = sectionsFiche(plante, champsDuFournisseur);
+    const culture = cultureDe(plante, conseil, champsDuFournisseur);
     return {
       plante,
       // Sous-titre : catégorie · espèce ou groupe · type (ex. « plante carnivore · capensis · sub-tropical »)
       sousTitre: [plante.categorie === 'accompagnement' ? 'plante d’accompagnement' : 'plante carnivore', plante.groupe || '', plante.genre === 'Drosera' ? plante.type || '' : '', plante.forme === 'graines' ? 'graines' : ''].filter(Boolean).join(' · '),
       sections,
-      cultivar,
-      lignesCulture,
+      cultivar: this.registre.cultivarDePlante(plante),
+      lignesCulture: culture.lignes,
       conseil,
-      ligneGenre,
-      marqueFiche,
-      marqueCulture: aMarque,
+      ligneGenre: culture.ligneGenre,
+      marqueFiche: sections.some(section => section.lignes.some(ligne => ligne.marque)),
+      marqueCulture: culture.lignes.some(ligne => ligne.marque),
       infos: plante.infos_completees && !champsDuFournisseur.size ? plante.infos_completees : '',
     };
   });
+}
+
+/** Une section de l'onglet Fiche */
+interface SectionFiche { titre: string; lignes: LigneFiche[] }
+
+// Vrai si la plante a une valeur (non vide) pour cette colonne.
+const estRempli = (plante: Plante, colonne: string): boolean => plante[colonne] !== undefined && String(plante[colonne]).trim() !== '';
+
+// Une ligne de la fiche, avec la mention « ❦ fournisseur » si la valeur vient du site du fournisseur.
+function ligneDe(plante: Plante, champsDuFournisseur: Set<string>, label: string, colonne: string, repere = ''): LigneFiche {
+  const valeur = String(plante[colonne]);
+  return { label, texte: formatValeur(colonne, valeur), lien: lienDe(colonne, valeur), marque: champsDuFournisseur.has(colonne), repere };
+}
+
+// Genre, catégorie, espèce ou groupe, type et forme sont déjà dans le titre et le sous-titre.
+const estDansLeTitre = (champDefini: Champ): boolean => ['genre', 'categorie', 'forme', 'groupe', 'type'].includes(champDefini.colonne);
+
+// Onglet Fiche : les sections dans l'ordre de la fiche, avec seulement les champs remplis.
+function sectionsFiche(plante: Plante, champsDuFournisseur: Set<string>): SectionFiche[] {
+  return ORDRE_FICHE.flatMap(titre => SECTIONS.filter(section => section.titre === titre)).map(section => ({
+    titre: section.titre,
+    lignes: section.champs.filter(champDefini => champDefini.colonne !== 'nom' && champDefini.colonne !== 'a_verifier' && !estDansLeTitre(champDefini)
+      && !(champDefini.colonne === 'icps_statut' && plante[champDefini.colonne] === 'sans objet') && estRempli(plante, champDefini.colonne))
+      .map(champDefini => ligneDe(plante, champsDuFournisseur, champDefini.label, champDefini.colonne)),
+  })).filter(section => section.lignes.length);
+}
+
+// Conseil du genre pour une ligne de culture. La rusticité est le minimum de la plage
+// de températures des conseils (ex. « -15 à 45 °C » -> −15 °C).
+function valeurConseil(conseil: ConseilGenre | null, cleConseil: keyof ConseilGenre | 'rusticite'): string {
+  if (!conseil) return '';
+  if (cleConseil === 'rusticite') {
+    const correspondance = /^\s*(-?\d+)/.exec(conseil.temperature || '');
+    return correspondance ? `${correspondance[1].replace('-', '−')} °C` : '';
+  }
+  return (conseil[cleConseil] || '').replace(/^[^:]{3,12}:\s*/, '').replace(/(^|\s)-(\d)/g, '$1−$2');
+}
+
+// Onglet Culture : la valeur saisie sur la plante, sinon le conseil du genre.
+// ligneGenre est vrai si une ligne vient des conseils du genre (ou y renvoie en repère).
+function cultureDe(plante: Plante, conseil: ConseilGenre | null, champsDuFournisseur: Set<string>): { lignes: LigneFiche[]; ligneGenre: boolean } {
+  let ligneGenre = false;
+  const lignes = LIGNES_CULTURE.flatMap((ligneCulture): LigneFiche[] => {
+    const colonne = ligneCulture.colonne;
+    if (colonne && estRempli(plante, colonne)) {
+      // Températures et rusticité : on garde aussi la valeur du genre en repère quand elle diffère
+      const genre = (ligneCulture.champConseil === 'temperature' || ligneCulture.champConseil === 'rusticite') ? valeurConseil(conseil, ligneCulture.champConseil) : '';
+      const repere = genre && cleSimplifiee(genre) !== cleSimplifiee(plante[colonne]) ? genre : '';
+      if (repere) ligneGenre = true;
+      return [ligneDe(plante, champsDuFournisseur, ligneCulture.label, colonne, repere)];
+    }
+    const valeur = valeurConseil(conseil, ligneCulture.champConseil);
+    if (valeur) { ligneGenre = true; return [{ label: ligneCulture.label, texte: valeur }]; }
+    return [];
+  });
+  return { lignes, ligneGenre };
 }
