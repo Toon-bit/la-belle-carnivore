@@ -23,7 +23,6 @@ export class RegistreService {
           i,
           n: parseInt(e.annee || '', 10) || null,
           cle: norm(e.genre + e.cultivar),
-          cleCourte: norm(e.cultivar),
           recherche: normTexte([e.genre, e.cultivar, e.commentaire, e.auteur].join(' ')),
         }));
         this.registre.set(reg);
