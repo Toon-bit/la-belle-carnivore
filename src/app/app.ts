@@ -25,7 +25,7 @@
      shared/ ...... morceaux réutilisés (barre du haut, photos, icônes…) et
                     petites fonctions (textes, dates, fiches)
      collection/, semis/, tourbieres/, registre/, sauvegarde/
-                    un dossier par onglet : un sous-dossier par écran, et
+                    un dossier par onglet : un sous-dossier par composant, et
                     shared/ pour ce que plusieurs écrans de l'onglet partagent
    ===================================================================== */
 import { Component, inject } from '@angular/core';

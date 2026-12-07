@@ -61,16 +61,19 @@ src/
     core/                 Services uniques de l'app, utilisés par plusieurs
                           fonctionnalités (données, navigation, toast…), et
                           types des fiches.
-    shared/               Composants, filtres et fonctions pures utilisés par
-                          plusieurs fonctionnalités.
+    shared/               Composants (un dossier chacun), filtres et fonctions
+                          pures utilisés par plusieurs fonctionnalités.
     <fonctionnalite>/     Un dossier par onglet : collection, semis (avec les
                           pollinisations), tourbieres, registre, sauvegarde.
-      <ecran>/            Un dossier par écran : <ecran>.ts|html|spec.ts.
-      shared/             Services, types et fonctions pures propres à cette
-                          fonctionnalité, utilisés par plusieurs de ses écrans.
+      <composant>/        Un dossier par composant (écran ou morceau d'écran) :
+                          <composant>.ts|html|spec.ts.
+      shared/             Composants (un dossier chacun), services, types et
+                          fonctions pures propres à cette fonctionnalité,
+                          utilisés par plusieurs de ses écrans.
 ```
 
 - Fichiers : mots séparés par des tirets, sans suffixe de type (`fiche-plante.ts`, pas `fiche-plante.component.ts`). Le `.ts`, le `.html` et le `.spec.ts` d'un composant sont côte à côte et portent le même nom.
+- Chaque composant a son propre dossier, à son nom, même s'il n'est utilisé que par un autre composant (ex. `collection/journal-plante/`, section de la fiche plante) : jamais deux composants dans le même dossier. Les filtres (`pluriel.ts`) et les fichiers de fonctions pures restent directement dans leur dossier `shared/`.
 - Un fichier, un concept (un composant, un service ou un ensemble de fonctions sur un même sujet). Pas de nom fourre-tout (`utils.ts`, `helpers.ts`).
 - Un fichier va dans le dossier le plus proche de ceux qui l'utilisent : l'écran, puis le `shared/` de la fonctionnalité, puis `shared/` ou `core/`. On le remonte quand une deuxième fonctionnalité en a besoin.
 - Un écran n'importe jamais un fichier d'un autre écran ni d'une autre fonctionnalité : ce qui est partagé passe par un `shared/` ou par `core/`.
