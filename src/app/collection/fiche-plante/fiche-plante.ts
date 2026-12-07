@@ -7,11 +7,11 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Champ, ConseilGenre, LigneFiche, Plante } from '../../core/modeles';
-import { BandePhotos } from '../../shared/bande-photos';
-import { ChampFiche } from '../../shared/champ';
-import { Entete } from '../../shared/entete';
-import { NomBotanique } from '../../shared/nom-botanique';
-import { Separateur } from '../../shared/separateur';
+import { BandePhotos } from '../../shared/bande-photos/bande-photos';
+import { ChampFiche } from '../../shared/champ/champ';
+import { Entete } from '../../shared/entete/entete';
+import { NomBotanique } from '../../shared/nom-botanique/nom-botanique';
+import { Separateur } from '../../shared/separateur/separateur';
 import { champsFournisseur } from '../shared/fournisseur';
 import { JournalPlante } from '../journal-plante/journal-plante';
 import { SECTIONS } from '../../core/constantes';

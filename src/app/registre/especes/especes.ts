@@ -4,11 +4,11 @@
    espèce les plantes de ma collection rattachées à elle (champ « Espèce ou groupe »). */
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ChampFiche } from '../../shared/champ';
-import { IcoLoupe } from '../../shared/icones';
-import { NomBotanique } from '../../shared/nom-botanique';
-import { Puces } from '../../shared/puces';
-import { Separateur } from '../../shared/separateur';
+import { ChampFiche } from '../../shared/champ/champ';
+import { IcoLoupe } from '../../shared/icones/icones';
+import { NomBotanique } from '../../shared/nom-botanique/nom-botanique';
+import { Puces } from '../../shared/puces/puces';
+import { Separateur } from '../../shared/separateur/separateur';
 import { SousMenuRegistre } from '../shared/sous-menu-registre';
 import { LigneFiche } from '../../core/modeles';
 import { comparateurFrancais, texteSimplifie } from '../../shared/texte';

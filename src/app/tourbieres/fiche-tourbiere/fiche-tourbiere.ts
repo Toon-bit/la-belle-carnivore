@@ -4,11 +4,11 @@
    de la collection qui y sont (choisies dans Modifier), chacune ouvrant sa fiche. */
 import { Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Entete } from '../../shared/entete';
-import { IcoAppareil, IcoChevron, IcoFeuille } from '../../shared/icones';
-import { Mini } from '../../shared/mini';
-import { NomBotanique } from '../../shared/nom-botanique';
-import { Separateur } from '../../shared/separateur';
+import { Entete } from '../../shared/entete/entete';
+import { IcoAppareil, IcoChevron, IcoFeuille } from '../../shared/icones/icones';
+import { Mini } from '../../shared/mini/mini';
+import { NomBotanique } from '../../shared/nom-botanique/nom-botanique';
+import { Separateur } from '../../shared/separateur/separateur';
 import { dateCourte } from '../../shared/dates';
 import { dateDePhoto, photosDe, plantesDe } from '../../shared/fiches';
 import { comparateurFrancais, nomComplet, pluriel } from '../../shared/texte';

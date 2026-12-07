@@ -3,10 +3,10 @@
    par statut (prévue, réalisée, graines récoltées, échouée). */
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IcoChevron, IcoPlus } from '../../shared/icones';
-import { NomBotanique } from '../../shared/nom-botanique';
-import { Puces } from '../../shared/puces';
-import { Separateur } from '../../shared/separateur';
+import { IcoChevron, IcoPlus } from '../../shared/icones/icones';
+import { NomBotanique } from '../../shared/nom-botanique/nom-botanique';
+import { Puces } from '../../shared/puces/puces';
+import { Separateur } from '../../shared/separateur/separateur';
 import { SousMenuSemis } from '../shared/sous-menu-semis';
 import { STATUTS_POLLINISATION } from '../../core/constantes';
 import { parentsDe, resumeStatut } from '../shared/pollinisations';

@@ -3,10 +3,10 @@
    Liste des semis, la plus récente date de semis en premier, avec recherche. */
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IcoChevron, IcoLoupe, IcoPlus, IcoPot } from '../../shared/icones';
-import { Mini } from '../../shared/mini';
-import { NomBotanique } from '../../shared/nom-botanique';
-import { Separateur } from '../../shared/separateur';
+import { IcoChevron, IcoLoupe, IcoPlus, IcoPot } from '../../shared/icones/icones';
+import { Mini } from '../../shared/mini/mini';
+import { NomBotanique } from '../../shared/nom-botanique/nom-botanique';
+import { Separateur } from '../../shared/separateur/separateur';
 import { SousMenuSemis } from '../shared/sous-menu-semis';
 import { dateCourte } from '../../shared/dates';
 import { datesDe, derniereDate, photosDe } from '../../shared/fiches';

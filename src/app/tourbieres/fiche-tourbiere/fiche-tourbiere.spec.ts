@@ -6,7 +6,7 @@ import { provideRouter } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Tourbiere } from '../../core/modeles';
 import { CLE_TOURBIERES } from '../../core/constantes';
-import { Visionneuse } from '../../shared/visionneuse';
+import { Visionneuse } from '../../shared/visionneuse/visionneuse';
 import { DonneesService } from '../../core/donnees.service';
 import { PhotosService } from '../../core/photos.service';
 import { ToastService } from '../../core/toast.service';

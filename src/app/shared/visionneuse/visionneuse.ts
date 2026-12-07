@@ -1,16 +1,16 @@
-/* shared/visionneuse.ts — photo en plein écran : date en haut, glisser pour passer
+/* shared/visionneuse/visionneuse.ts — photo en plein écran : date en haut, glisser pour passer
    à la suivante, boutons « Supprimer » et « Définir comme principale » (la miniature
    de la liste). Ouverte par VisionneuseService, dessinée dans app.html. */
 import { Component, ElementRef, afterNextRender, computed, effect, inject, signal, untracked, viewChild, Injector } from '@angular/core';
-import { Fiche, OuvertureVisionneuse } from '../core/modeles';
-import { dateCourte } from './dates';
-import { dateDePhoto, photosDe } from './fiches';
-import { nomComplet } from './texte';
-import { DonneesService } from '../core/donnees.service';
-import { ToastService } from '../core/toast.service';
-import { VisionneuseService } from '../core/visionneuse.service';
-import { IcoEtoile } from './icones';
-import { ConfirmationSuppression } from './confirmation-suppression';
+import { Fiche, OuvertureVisionneuse } from '../../core/modeles';
+import { dateCourte } from '../dates';
+import { dateDePhoto, photosDe } from '../fiches';
+import { nomComplet } from '../texte';
+import { DonneesService } from '../../core/donnees.service';
+import { ToastService } from '../../core/toast.service';
+import { VisionneuseService } from '../../core/visionneuse.service';
+import { IcoEtoile } from '../icones/icones';
+import { ConfirmationSuppression } from '../confirmation-suppression';
 
 @Component({
   selector: 'lbc-visionneuse',

@@ -5,8 +5,8 @@
    et le nom du croisement sont préremplis, et le semis garde le lien (id_pollinisation). */
 import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { Pollinisation, Semis } from '../../core/modeles';
-import { Entete } from '../../shared/entete';
-import { IcoCroix } from '../../shared/icones';
+import { Entete } from '../../shared/entete/entete';
+import { IcoCroix } from '../../shared/icones/icones';
 import { GENRES_PRINCIPAUX } from '../../core/constantes';
 import { datesDe, nouvelId, remplacerFiche } from '../../shared/fiches';
 import { nomCroisement, parentDe } from '../shared/pollinisations';

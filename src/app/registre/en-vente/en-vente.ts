@@ -6,9 +6,9 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { OffreVente, Plante } from '../../core/modeles';
-import { IcoLoupe } from '../../shared/icones';
-import { Puces } from '../../shared/puces';
-import { Separateur } from '../../shared/separateur';
+import { IcoLoupe } from '../../shared/icones/icones';
+import { Puces } from '../../shared/puces/puces';
+import { Separateur } from '../../shared/separateur/separateur';
 import { SousMenuRegistre } from '../shared/sous-menu-registre';
 import { MOIS } from '../../core/constantes';
 import { comparateurFrancais, texteSimplifie } from '../../shared/texte';
