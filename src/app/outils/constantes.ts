@@ -2,10 +2,10 @@
    outils/constantes.ts — réglages et listes fixes de l'app
    =====================================================================
    Noms des « tiroirs » du téléphone (localStorage) où sont rangées les
-   données, champs des fiches, colonnes des fichiers CSV, mois, périodes.
+   données, champs des fiches, colonnes des fichiers CSV, mois.
    Ne pas changer les noms des tiroirs : ce sont eux qui retrouvent les
    données déjà enregistrées sur l'iPhone. */
-import { Periode, Section, StatutPollinisation } from '../modeles';
+import { Section, StatutPollinisation } from '../modeles';
 import paquet from '../../../package.json';
 
 // Numéro affiché dans l'onglet Sauvegarde : le champ « version » de package.json.
@@ -90,11 +90,3 @@ export const COLONNES_POLLIN: string[] = ['id', 'statut', 'date', 'mere', 'mere_
 export const COLONNES_JOURNAL: string[] = ['id', 'plante', 'nom', 'date', 'nb_fleurs', 'couleur_fleurs', 'nb_pieges', 'taille_pieges', 'couleur_pieges', 'nervures', 'opercule', 'notes'];
 
 export const MOIS: string[] = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
-// Périodes d'obtention des cultivars (registre ICPS).
-export const PERIODES: Periode[] = [
-  { k: 'av1990', label: 'Avant 1990', t: a => a < 1990 },
-  { k: '1990', label: '1990 à 1999', t: a => a >= 1990 && a < 2000 },
-  { k: '2000', label: '2000 à 2009', t: a => a >= 2000 && a < 2010 },
-  { k: '2010', label: '2010 à 2019', t: a => a >= 2010 && a < 2020 },
-  { k: '2020', label: '2020 et après', t: a => a >= 2020 },
-];

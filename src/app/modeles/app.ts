@@ -26,7 +26,7 @@ export interface EtatAffichage {
   /** Statut choisi dans Semis → Pollinisation */
   po: string;
   /** Recherche et filtres du Registre */
-  r: { q: string; genre: string; possede: string; auteur: string; periode: string; tri: string };
+  r: { q: string; genre: string; possede: string };
   /** Recherche et espèce choisie du Registre → Espèces */
   e: { q: string; espece: string };
   /** Recherche, site choisi, tri et disponibilité du Registre → En vente */
@@ -59,14 +59,6 @@ export interface Champ {
 export interface Section {
   titre: string;
   champs: Champ[];
-}
-
-/** Période d'obtention des cultivars (filtre du registre) */
-export interface Periode {
-  k: string;
-  label: string;
-  /** Vrai si l'année fait partie de la période */
-  t: (annee: number) => boolean;
 }
 
 /** Bouton facultatif d'un message temporaire (ex. « Annuler ») */

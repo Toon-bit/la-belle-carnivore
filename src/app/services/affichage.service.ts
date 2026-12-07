@@ -8,7 +8,7 @@ import { EtatAffichage } from '../modeles';
 export class AffichageService {
   readonly ui: EtatAffichage = {
     q: '', genre: 'Tous', qs: '', po: 'Tous',
-    r: { q: '', genre: 'Tous', possede: 'tous', auteur: '', periode: '', tri: 'nom' },
+    r: { q: '', genre: 'Tous', possede: 'tous' },
     e: { q: '', espece: 'Toutes' },
     v: { q: '', site: 'Tous', tri: 'cultivar', stock: 'toutes' },
     defilement: {},
