@@ -5,12 +5,13 @@
    app.routes.ts. Ce service suit chaque changement d'écran pour :
      • colorer le bon onglet de la barre du bas ;
      • cacher la barre d'onglets pendant une saisie (formulaires) ;
+       (ces deux informations sont dans le champ « data » des routes) ;
      • retrouver la position de défilement de chaque écran ;
      • fermer la visionneuse de photos ;
      • tenir une petite pile de l'historique, pour que « Retour » et
        « Enregistrer » reviennent au bon endroit sans empiler de doublons. */
 import { Injectable, Injector, afterNextRender, inject, signal } from '@angular/core';
-import { NavigationEnd, NavigationStart, Router } from '@angular/router';
+import { Data, NavigationEnd, NavigationStart, Router } from '@angular/router';
 import { AffichageService } from './affichage.service';
 import { VisionneuseService } from './visionneuse.service';
 
@@ -54,20 +55,26 @@ export class NavigationService {
     this.retour(cible);
   }
 
-  // Appelée à chaque changement d'écran.
+  // Appelée à chaque changement d'écran. L'onglet et le mode formulaire viennent du
+  // champ « data » de la route affichée (voir app.routes.ts).
   private arrivee(url: string): void {
     this.noterPile(url);
     const chemin = url.replace(/^\/?/, '').replace(/[?#].*$/, '');
-    const morceaux = chemin.split('/').map(decodeURIComponent);
     this.cleCourante = chemin || 'collection';
-    this.onglet.set(['registre', 'reglages', 'semis', 'tourbieres'].includes(morceaux[0]) ? morceaux[0] : 'collection');
-    const edition = morceaux[0] === 'nouvelle' || (morceaux[0] === 'plante' && morceaux[2] === 'modifier') ||
-      (morceaux[0] === 'semis' && (morceaux[1] === 'nouveau' || morceaux[2] === 'modifier')) ||
-      (morceaux[0] === 'semis' && morceaux[1] === 'pollinisations' && (morceaux[2] === 'nouvelle' || morceaux[3] === 'modifier')) ||
-      (morceaux[0] === 'tourbieres' && (morceaux[1] === 'nouvelle' || morceaux[2] === 'modifier'));
-    document.body.classList.toggle('en-edition', edition);
-    if (!edition) this.formModifie = false;
+    const donneesRoute = this.donneesDeLaRouteAffichee();
+    const onglet = donneesRoute['onglet'];
+    this.onglet.set(typeof onglet === 'string' ? onglet : 'collection');
+    const formulaire = donneesRoute['formulaire'] === true;
+    document.body.classList.toggle('en-edition', formulaire);
+    if (!formulaire) this.formModifie = false;
     this.restaurerDefilement();
+  }
+
+  // Champ « data » de la route de l'écran affiché (la plus profonde).
+  private donneesDeLaRouteAffichee(): Data {
+    let route = this.router.routerState.snapshot.root;
+    while (route.firstChild) route = route.firstChild;
+    return route.data;
   }
 
   // Remet l'écran à sa position de défilement d'avant (en haut pour un nouvel écran),

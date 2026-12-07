@@ -20,7 +20,11 @@
      Sarracenia en vente       #/registre/en-vente         EnVente
      Fiche cultivar ICPS       #/registre/N                FicheCultivar
      Sauvegarde                #/reglages                  Sauvegarde
-   Une adresse inconnue affiche la Collection. */
+   Une adresse inconnue affiche la Collection.
+
+   « data » de chaque route, lu par core/navigation.service.ts :
+     onglet      onglet en surbrillance dans la barre du bas (par défaut : collection) ;
+     formulaire  vrai pour un écran de saisie : la barre d'onglets est cachée. */
 import { Routes } from '@angular/router';
 import { EditionPlante } from './collection/edition-plante/edition-plante';
 import { FichePlante } from './collection/fiche-plante/fiche-plante';
@@ -42,27 +46,27 @@ import { ListeTourbieres } from './tourbieres/liste-tourbieres/liste-tourbieres'
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', component: ListeCollection },
-  { path: 'plante/:id/modifier', component: EditionPlante },
+  { path: 'plante/:id/modifier', component: EditionPlante, data: { formulaire: true } },
   { path: 'plante/:id', component: FichePlante },
-  { path: 'nouvelle', component: EditionPlante },
-  { path: 'nouvelle/:cultivar', component: EditionPlante },
-  { path: 'semis', component: ListeSemis },
-  { path: 'semis/pollinisations', component: ListePollinisations },
-  { path: 'semis/pollinisations/nouvelle', component: EditionPollinisation },
-  { path: 'semis/pollinisations/:id/modifier', component: EditionPollinisation },
-  { path: 'semis/pollinisations/:id', component: FichePollinisation },
-  { path: 'semis/nouveau', component: EditionSemis },
-  { path: 'semis/nouveau/:pollinisation', component: EditionSemis },
-  { path: 'semis/:id/modifier', component: EditionSemis },
-  { path: 'semis/:id', component: FicheSemis },
-  { path: 'tourbieres', component: ListeTourbieres },
-  { path: 'tourbieres/nouvelle', component: EditionTourbiere },
-  { path: 'tourbieres/:id/modifier', component: EditionTourbiere },
-  { path: 'tourbieres/:id', component: FicheTourbiere },
-  { path: 'registre', component: ListeRegistre },
-  { path: 'registre/especes', component: Especes },
-  { path: 'registre/en-vente', component: EnVente },
-  { path: 'registre/:position', component: FicheCultivar },
-  { path: 'reglages', component: Sauvegarde },
+  { path: 'nouvelle', component: EditionPlante, data: { formulaire: true } },
+  { path: 'nouvelle/:cultivar', component: EditionPlante, data: { formulaire: true } },
+  { path: 'semis', component: ListeSemis, data: { onglet: 'semis' } },
+  { path: 'semis/pollinisations', component: ListePollinisations, data: { onglet: 'semis' } },
+  { path: 'semis/pollinisations/nouvelle', component: EditionPollinisation, data: { onglet: 'semis', formulaire: true } },
+  { path: 'semis/pollinisations/:id/modifier', component: EditionPollinisation, data: { onglet: 'semis', formulaire: true } },
+  { path: 'semis/pollinisations/:id', component: FichePollinisation, data: { onglet: 'semis' } },
+  { path: 'semis/nouveau', component: EditionSemis, data: { onglet: 'semis', formulaire: true } },
+  { path: 'semis/nouveau/:pollinisation', component: EditionSemis, data: { onglet: 'semis', formulaire: true } },
+  { path: 'semis/:id/modifier', component: EditionSemis, data: { onglet: 'semis', formulaire: true } },
+  { path: 'semis/:id', component: FicheSemis, data: { onglet: 'semis' } },
+  { path: 'tourbieres', component: ListeTourbieres, data: { onglet: 'tourbieres' } },
+  { path: 'tourbieres/nouvelle', component: EditionTourbiere, data: { onglet: 'tourbieres', formulaire: true } },
+  { path: 'tourbieres/:id/modifier', component: EditionTourbiere, data: { onglet: 'tourbieres', formulaire: true } },
+  { path: 'tourbieres/:id', component: FicheTourbiere, data: { onglet: 'tourbieres' } },
+  { path: 'registre', component: ListeRegistre, data: { onglet: 'registre' } },
+  { path: 'registre/especes', component: Especes, data: { onglet: 'registre' } },
+  { path: 'registre/en-vente', component: EnVente, data: { onglet: 'registre' } },
+  { path: 'registre/:position', component: FicheCultivar, data: { onglet: 'registre' } },
+  { path: 'reglages', component: Sauvegarde, data: { onglet: 'reglages' } },
   { path: '**', component: ListeCollection },
 ];
