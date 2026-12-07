@@ -5,6 +5,6 @@ export interface Tourbiere extends FicheBase {
   nom: string;
   emplacement?: string;
   notes?: string;
-  /** Plantes de la collection plantées dans la tourbière : identifiants « P001|P012 » */
-  plantes?: string;
+  /** Identifiants des plantes de la collection plantées dans la tourbière (écrits « P001|P012 » dans le CSV) */
+  plantes?: string[];
 }

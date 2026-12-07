@@ -1,18 +1,39 @@
 /* outils/fiches.ts — outils communs aux plantes, semis et tourbières :
    photos d'une fiche, dates de semis, identifiants, graines → semis, fusion d'un import. */
-import { FicheBase, IdPhoto, Plante, Semis } from '../modeles';
+import { FicheBase, IdPhoto, Plante, Semis, Tourbiere } from '../modeles';
 
 // Liste des identifiants de photos d'une fiche (plante, semis ou tourbière).
-export const photosDe = (fiche: Pick<FicheBase, 'photos'>): IdPhoto[] => Array.isArray(fiche.photos) ? fiche.photos : (fiche.photos ? String(fiche.photos).split('|').filter(Boolean) : []);
-// Identifiants des plantes d'une tourbière (colonne « plantes » : « P001|P012 »).
-export const plantesDe = (tourbiere: { plantes?: string }): string[] => String(tourbiere.plantes || '').split(/[|,;\s]+/).filter(Boolean);
+export const photosDe = (fiche: Pick<FicheBase, 'photos'>): IdPhoto[] => fiche.photos ?? [];
+// Identifiants des plantes d'une tourbière.
+export const plantesDe = (tourbiere: Pick<Tourbiere, 'plantes'>): string[] => tourbiere.plantes ?? [];
 // Identifiant unique d'une nouvelle photo (ex. « phm1x2y3abcd »).
 export const nouvelIdPhoto = (): IdPhoto => 'ph' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 // Date associée à une photo (semis, tourbières).
 export const dateDePhoto = (fiche: Pick<FicheBase, 'datesPhotos'>, id: IdPhoto): string => (fiche.datesPhotos || {})[id] || '';
 
 // Dates de semis d'un semis, sans doublon et dans l'ordre.
-export const datesDe = (semis: Pick<Semis, 'dates'>): string[] => [...new Set((Array.isArray(semis.dates) ? semis.dates : String(semis.dates || '').split('|')).map(date => String(date).trim()).filter(Boolean))].sort();
+export const datesDe = (semis: Pick<Semis, 'dates'>): string[] => [...new Set((semis.dates ?? []).map(date => date.trim()).filter(Boolean))].sort();
+
+/* ---------- Colonnes « liste » venues de l'extérieur ----------
+   Dans le CSV, les colonnes photos, dates et plantes sont écrites « a|b » ; les données
+   enregistrées par une ancienne version de l'app peuvent aussi les avoir gardées en texte.
+   Ces fonctions, appelées à la lecture (CSV importé, téléphone, collection de départ),
+   en font des listes : ensuite, ces colonnes sont toujours des listes. */
+// Valeur lue : déjà une liste, ou texte découpé aux séparateurs (morceaux vides retirés).
+const listeLue = (valeur: unknown, separateurs: RegExp): string[] =>
+  (Array.isArray(valeur) ? valeur.map(String) : String(valeur ?? '').split(separateurs)).filter(Boolean);
+// Fiche lue : ses photos en liste.
+export const normaliserPhotos = <T extends FicheBase>(fiche: T): T => fiche.photos === undefined ? fiche : { ...fiche, photos: listeLue(fiche.photos, /\|/) };
+// Semis lu : ses photos et ses dates en listes (dates triées, sans doublon).
+export function normaliserSemis(semis: Semis): Semis {
+  const lu = normaliserPhotos(semis);
+  return semis.dates === undefined ? lu : { ...lu, dates: datesDe({ dates: listeLue(semis.dates, /\|/) }) };
+}
+// Tourbière lue : ses photos et ses plantes en listes (« | », virgule, point-virgule ou espaces entre les identifiants).
+export function normaliserTourbiere(tourbiere: Tourbiere): Tourbiere {
+  const lue = normaliserPhotos(tourbiere);
+  return tourbiere.plantes === undefined ? lue : { ...lue, plantes: listeLue(tourbiere.plantes, /[|,;\s]+/) };
+}
 export const derniereDate = (semis: Semis): string => datesDe(semis).slice(-1)[0] || '';
 
 // Nouvelle liste où la fiche de même identifiant est remplacée (les fiches ne sont jamais

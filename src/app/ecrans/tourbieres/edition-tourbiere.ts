@@ -94,7 +94,7 @@ export class EditionTourbiere implements OnInit {
     // Plantes cochées, dans l'ordre des identifiants (une plante supprimée de la collection ne reste pas)
     const existe = new Set(this.donnees.plantes().map(plante => plante.id));
     const plantes = [...this.choisies()].filter(id => existe.has(id)).sort(comparateurFrancais.compare);
-    if (plantes.length) donnees.plantes = plantes.join('|'); else delete donnees.plantes;
+    if (plantes.length) donnees.plantes = plantes; else delete donnees.plantes;
     const liste = this.donnees.tourbieres().slice(), existante = this.existante;
     if (existante) liste[liste.indexOf(existante)] = donnees;
     else { donnees.id = nouvelId(liste, 'T'); liste.push(donnees); }

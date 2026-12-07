@@ -10,7 +10,7 @@ import { Injectable, inject } from '@angular/core';
 import { DatesPhotos, EntreesZip, FicheBase, FichierZip, IdPhoto, LectureImport, Observation, Plante, Pollinisation, Semis, Tourbiere } from '../modeles';
 import { CLE_AVANT_IMPORT, CLE_JOURNAL_AVANT_IMPORT, CLE_POLLINISATIONS_AVANT_IMPORT, CLE_SEMIS_AVANT_IMPORT, CLE_TOURBIERES_AVANT_IMPORT, COLONNES_CSV, COLONNES_JOURNAL, COLONNES_POLLINISATIONS, COLONNES_SEMIS, COLONNES_TOURBIERES } from '../outils/constantes';
 import { csvVersFiches, lireCSV, versCSV, versCSVJournal, versCSVPollinisations, versCSVSemis, versCSVTourbieres } from '../outils/csv';
-import { datesDe, fusionner, integrerGraines, nouvelIdPhoto, photosDe, sansMarque } from '../outils/fiches';
+import { fusionner, integrerGraines, normaliserPhotos, normaliserSemis, normaliserTourbiere, nouvelIdPhoto, photosDe, sansMarque } from '../outils/fiches';
 import { dateDuJour, nomComplet, cleSimplifiee } from '../outils/texte';
 import { creerZip, lireEntree, lireZip } from '../outils/zip';
 import { DonneesService } from './donnees.service';
@@ -110,19 +110,18 @@ export class SauvegardeService {
     if (texteCollection !== null) {
       const resultat = csvVersFiches<Plante>(lireCSV(texteCollection), COLONNES_CSV, 'P');
       if (resultat.erreur !== undefined && texteSemis === null && texteTourbieres === null) return { erreur: resultat.erreur };
-      if (resultat.erreur === undefined) { resultat.plantes.forEach(separerPhotos); lecture.plantes = resultat.plantes; lecture.ignorees += resultat.ignorees; }
+      if (resultat.erreur === undefined) { lecture.plantes = resultat.plantes.map(normaliserPhotos); lecture.plantes.forEach(separerPhotos); lecture.ignorees += resultat.ignorees; }
     }
     if (texteSemis !== null) {
       const resultat = csvVersFiches<Semis>(lireCSV(texteSemis), COLONNES_SEMIS, 'S');
       if (resultat.erreur !== undefined && !lecture.plantes && texteTourbieres === null) return { erreur: resultat.erreur };
       if (resultat.erreur === undefined) {
-        resultat.plantes.forEach(semis => { semis.dates = datesDe(semis); separerPhotos(semis); });
-        lecture.semis = resultat.plantes; lecture.ignorees += resultat.ignorees;
+        lecture.semis = resultat.plantes.map(normaliserSemis); lecture.semis.forEach(separerPhotos); lecture.ignorees += resultat.ignorees;
       }
     }
     if (texteTourbieres !== null) {
       const resultat = csvVersFiches<Tourbiere>(lireCSV(texteTourbieres), COLONNES_TOURBIERES, 'T');
-      if (resultat.erreur === undefined) { resultat.plantes.forEach(separerPhotos); lecture.tourbieres = resultat.plantes; lecture.ignorees += resultat.ignorees; }
+      if (resultat.erreur === undefined) { lecture.tourbieres = resultat.plantes.map(normaliserTourbiere); lecture.tourbieres.forEach(separerPhotos); lecture.ignorees += resultat.ignorees; }
     }
     if (texteJournal !== null) {
       // (identifiants O001… ; une observation sans date ou sans plante est laissée de côté)
@@ -230,7 +229,9 @@ export class SauvegardeService {
   // « Revenir aux données d'avant le dernier import » (copie gardée sur le téléphone).
   revenirAvantImport(): void {
     const lire = <T>(cle: string): T | null => JSON.parse(localStorage.getItem(cle) || 'null');
-    this.annulerImport(lire<Plante[]>(CLE_AVANT_IMPORT) || [], this.donnees.meta().importe, lire<Semis[]>(CLE_SEMIS_AVANT_IMPORT), lire<Tourbiere[]>(CLE_TOURBIERES_AVANT_IMPORT), lire<Observation[]>(CLE_JOURNAL_AVANT_IMPORT), lire<Pollinisation[]>(CLE_POLLINISATIONS_AVANT_IMPORT));
+    const semisAvant = lire<Semis[]>(CLE_SEMIS_AVANT_IMPORT), tourbieresAvant = lire<Tourbiere[]>(CLE_TOURBIERES_AVANT_IMPORT);
+    this.annulerImport((lire<Plante[]>(CLE_AVANT_IMPORT) || []).map(normaliserPhotos), this.donnees.meta().importe, semisAvant && semisAvant.map(normaliserSemis),
+      tourbieresAvant && tourbieresAvant.map(normaliserTourbiere), lire<Observation[]>(CLE_JOURNAL_AVANT_IMPORT), lire<Pollinisation[]>(CLE_POLLINISATIONS_AVANT_IMPORT));
   }
 
   // Bouton « Annuler » après un import : remet les données d'avant.

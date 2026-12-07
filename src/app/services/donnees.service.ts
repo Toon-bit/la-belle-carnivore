@@ -15,7 +15,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { ConseilGenre, Fiche, Meta, Observation, Plante, Pollinisation, Semis, SorteFiche, Tourbiere } from '../modeles';
 import { CLE_JOURNAL, CLE_META, CLE_PLANTES, CLE_POLLINISATIONS, CLE_SEMIS, CLE_TOURBIERES, GENRES_PRINCIPAUX } from '../outils/constantes';
-import { integrerGraines, remplacerFiche } from '../outils/fiches';
+import { integrerGraines, normaliserPhotos, normaliserSemis, normaliserTourbiere, remplacerFiche } from '../outils/fiches';
 import { dateDuJour, comparateurFrancais } from '../outils/texte';
 import { ToastService } from './toast.service';
 
@@ -84,19 +84,19 @@ export class DonneesService {
     let plantes: Plante[];
     const brut = localStorage.getItem(CLE_PLANTES);
     if (brut) {
-      plantes = JSON.parse(brut);
+      plantes = JSON.parse(brut).map(normaliserPhotos);
     } else {
       // Premier lancement : import de la collection préparée (collection.csv nettoyé)
       const reponse = await fetch('data/collection.json');
-      plantes = await reponse.json();
+      plantes = (await reponse.json()).map(normaliserPhotos);
       meta = { importe: dateDuJour() };
       localStorage.setItem(CLE_PLANTES, JSON.stringify(plantes));
       localStorage.setItem(CLE_META, JSON.stringify(meta));
     }
     this.meta.set(meta);
     this.plantes.set(plantes);
-    this.semis.set(JSON.parse(localStorage.getItem(CLE_SEMIS) || '[]'));
-    this.tourbieres.set(JSON.parse(localStorage.getItem(CLE_TOURBIERES) || '[]'));
+    this.semis.set(JSON.parse(localStorage.getItem(CLE_SEMIS) || '[]').map(normaliserSemis));
+    this.tourbieres.set(JSON.parse(localStorage.getItem(CLE_TOURBIERES) || '[]').map(normaliserTourbiere));
     this.journal.set(JSON.parse(localStorage.getItem(CLE_JOURNAL) || '[]'));
     this.pollinisations.set(JSON.parse(localStorage.getItem(CLE_POLLINISATIONS) || '[]'));
     // Les plantes « graines » partent dans l'onglet Semis

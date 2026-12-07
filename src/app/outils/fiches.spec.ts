@@ -1,15 +1,12 @@
 /* Tests de caractérisation de outils/fiches.ts : identifiants, photos et dates
    des fiches, déplacement des graines vers les semis, fusion d'un import. */
 import { describe, expect, it } from 'vitest';
-import { Plante, Semis } from '../modeles';
-import { datesDe, fusionner, integrerGraines, nouvelId, photosDe, plantesDe, remplacerFiche, sansMarque } from './fiches';
+import { Plante, Semis, Tourbiere } from '../modeles';
+import { datesDe, fusionner, integrerGraines, normaliserPhotos, normaliserSemis, normaliserTourbiere, nouvelId, photosDe, plantesDe, remplacerFiche, sansMarque } from './fiches';
 
 describe('photosDe', () => {
   it('renvoie la liste telle quelle quand les photos sont déjà une liste', () => {
     expect(photosDe({ photos: ['ph1', 'ph2'] })).toEqual(['ph1', 'ph2']);
-  });
-  it('découpe le texte « a|b » d’un CSV importé, sans morceaux vides', () => {
-    expect(photosDe({ photos: 'a.jpg||b.jpg' })).toEqual(['a.jpg', 'b.jpg']);
   });
   it('renvoie une liste vide quand la fiche n’a pas de photo', () => {
     expect(photosDe({})).toEqual([]);
@@ -17,8 +14,8 @@ describe('photosDe', () => {
 });
 
 describe('plantesDe', () => {
-  it('accepte « | », virgule, point-virgule et espaces comme séparateurs', () => {
-    expect(plantesDe({ plantes: 'P001|P002, P003; P004' })).toEqual(['P001', 'P002', 'P003', 'P004']);
+  it('renvoie la liste des plantes de la tourbière', () => {
+    expect(plantesDe({ plantes: ['P001', 'P002'] })).toEqual(['P001', 'P002']);
   });
   it('renvoie une liste vide pour une tourbière sans plante', () => {
     expect(plantesDe({})).toEqual([]);
@@ -29,8 +26,27 @@ describe('datesDe', () => {
   it('trie les dates et retire les doublons et les vides', () => {
     expect(datesDe({ dates: ['2026-03-02', '', '2026-01-10', '2026-03-02'] })).toEqual(['2026-01-10', '2026-03-02']);
   });
-  it('découpe le texte « d1|d2 » d’un CSV importé', () => {
-    expect(datesDe({ dates: '2026-03-02| 2026-01-10 ' })).toEqual(['2026-01-10', '2026-03-02']);
+});
+
+// Les colonnes « liste » arrivent en texte « a|b » d'un CSV importé ou d'une ancienne version
+// (JSON.parse les donne telles quelles, sans vérifier leur type : c'est ce que fait lue()).
+describe('normaliserPhotos, normaliserSemis, normaliserTourbiere', () => {
+  const lue = <T>(fiche: object): T => JSON.parse(JSON.stringify(fiche));
+  it('normaliserPhotos d’un texte « a|b » d’un CSV importé le découpe, sans morceaux vides', () => {
+    expect(normaliserPhotos(lue<Plante>({ id: 'P001', nom: 'a', photos: 'a.jpg||b.jpg' }))).toEqual({ id: 'P001', nom: 'a', photos: ['a.jpg', 'b.jpg'] });
+  });
+  it('normaliserPhotos d’une liste ou d’une fiche sans photo la laisse telle quelle', () => {
+    expect(normaliserPhotos({ id: 'P001', photos: ['ph1', 'ph2'] })).toEqual({ id: 'P001', photos: ['ph1', 'ph2'] });
+    expect(normaliserPhotos({ id: 'P001' })).toEqual({ id: 'P001' });
+  });
+  it('normaliserSemis d’un texte « d1|d2 » d’un CSV importé le découpe, trié, sans doublon ni espaces', () => {
+    expect(normaliserSemis(lue<Semis>({ id: 'S001', nom: 'a', dates: '2026-03-02| 2026-01-10 |2026-03-02' }))).toEqual({ id: 'S001', nom: 'a', dates: ['2026-01-10', '2026-03-02'] });
+  });
+  it('normaliserTourbiere accepte « | », virgule, point-virgule et espaces entre les plantes', () => {
+    expect(normaliserTourbiere(lue<Tourbiere>({ id: 'T001', nom: 'Bac', plantes: 'P001|P002, P003; P004' }))).toEqual({ id: 'T001', nom: 'Bac', plantes: ['P001', 'P002', 'P003', 'P004'] });
+  });
+  it('normaliserTourbiere met aussi les photos en liste', () => {
+    expect(normaliserTourbiere(lue<Tourbiere>({ id: 'T001', nom: 'Bac', photos: 'a|b' }))).toEqual({ id: 'T001', nom: 'Bac', photos: ['a', 'b'] });
   });
 });
 
@@ -47,7 +63,7 @@ describe('nouvelId', () => {
 });
 
 describe('integrerGraines', () => {
-  const graines: Plante = { id: 'P005', genre: 'Drosera', nom: 'capensis', forme: 'graines', date_semis: '2026-02-01', fournisseur: 'X', photos: 'a|b' };
+  const graines: Plante = { id: 'P005', genre: 'Drosera', nom: 'capensis', forme: 'graines', date_semis: '2026-02-01', fournisseur: 'X', photos: ['a', 'b'] };
   const plant: Plante = { id: 'P001', genre: 'Sarracenia', nom: "'Bella'", forme: 'plant' };
 
   it('déplace une plante « graines » vers les semis en gardant ses autres champs', () => {

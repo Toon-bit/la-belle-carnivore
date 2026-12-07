@@ -1,7 +1,7 @@
 /* outils/csv.ts — conversion fiches ⇄ tableau CSV (lisible dans Excel ou Numbers) */
 import { FicheBase, Observation, Plante, Pollinisation, ResultatCSV, Semis, Tourbiere } from '../modeles';
 import { COLONNES_CSV, COLONNES_JOURNAL, COLONNES_POLLINISATIONS, COLONNES_SEMIS, COLONNES_TOURBIERES } from './constantes';
-import { dateDePhoto, datesDe, photosDe } from './fiches';
+import { dateDePhoto, datesDe, photosDe, plantesDe } from './fiches';
 import { comparateurFrancais } from './texte';
 
 // Protège une valeur (guillemets, virgules, retours à la ligne) pour le CSV.
@@ -20,7 +20,7 @@ function fichesVersCSV<T extends FicheBase>(fiches: T[], colonnes: string[], val
 // Une fonction par fichier : collection.csv, semis.csv, tourbieres.csv, journal.csv, pollinisations.csv.
 export const versCSV = (plantes: Plante[]): string => fichesVersCSV(plantes, COLONNES_CSV, (plante, colonne) => colonne === 'photos' ? colonnePhotos(plante) : plante[colonne]);
 export const versCSVSemis = (semis: Semis[]): string => fichesVersCSV(semis, COLONNES_SEMIS, (unSemis, colonne) => colonne === 'photos' ? colonnePhotos(unSemis) : colonne === 'dates' ? datesDe(unSemis).join('|') : unSemis[colonne]);
-export const versCSVTourbieres = (tourbieres: Tourbiere[]): string => fichesVersCSV(tourbieres, COLONNES_TOURBIERES, (tourbiere, colonne) => colonne === 'photos' ? colonnePhotos(tourbiere) : tourbiere[colonne]);
+export const versCSVTourbieres = (tourbieres: Tourbiere[]): string => fichesVersCSV(tourbieres, COLONNES_TOURBIERES, (tourbiere, colonne) => colonne === 'photos' ? colonnePhotos(tourbiere) : colonne === 'plantes' ? plantesDe(tourbiere).join('|') : tourbiere[colonne]);
 export const versCSVJournal = (journal: Observation[]): string => fichesVersCSV(journal, COLONNES_JOURNAL, (observation, colonne) => observation[colonne]);
 export const versCSVPollinisations = (pollinisations: Pollinisation[]): string => fichesVersCSV(pollinisations, COLONNES_POLLINISATIONS, (pollinisation, colonne) => pollinisation[colonne]);
 
