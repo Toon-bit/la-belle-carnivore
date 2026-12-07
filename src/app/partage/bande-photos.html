@@ -1,10 +1,18 @@
 <!-- Bandeau de photos d'une fiche (voir bande-photos.ts) -->
 @if (indisponible()) {
-<p class="petit">Les photos ne sont pas disponibles sur cet appareil.</p>
-}@else{
-<div class="bande-photos">
-      @for (vignette of vignettes(); track vignette.url) {<button class="vignette" type="button" [attr.aria-label]="vignette.etiquette" (click)="ouvrir(vignette.rang)"><img [src]="vignette.url" alt="">@if (vignette.badge) {<span class="badge-principale">{{ vignette.badge }}</span>}</button>}
-      <label class="vignette ajout" for="photo-fichier"><svg lbc-appareil></svg><span>{{ nombrePhotos() ? 'Ajouter' : 'Ajouter une photo' }}</span></label>
-    </div>
-    <input id="photo-fichier" type="file" accept="image/*" multiple class="cache" (change)="choisir($event)">
+  <p class="petit">Les photos ne sont pas disponibles sur cet appareil.</p>
+} @else {
+  <div class="bande-photos">
+    @for (vignette of vignettes(); track vignette.url) {
+      <button class="vignette" type="button" [attr.aria-label]="vignette.etiquette" (click)="ouvrir(vignette.rang)">
+        <img [src]="vignette.url" alt="" />
+        @if (vignette.badge) {
+          <span class="badge-principale">{{ vignette.badge }}</span>
+        }
+      </button>
+    }
+    <label class="vignette ajout" for="photo-fichier">
+      <svg lbc-appareil></svg><span>{{ nombrePhotos() ? "Ajouter" : "Ajouter une photo" }}</span></label>
+  </div>
+  <input id="photo-fichier" type="file" accept="image/*" multiple class="cache" (change)="choisir($event)" />
 }

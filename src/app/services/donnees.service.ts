@@ -8,13 +8,14 @@
    Angular : les données déjà présentes sur l'iPhone sont reprises telles quelles.
 
    Les listes sont des « signaux » Angular : chaque écran qui les lit se
-   redessine tout seul quand elles changent. Après avoir modifié une fiche,
-   appeler sauver(), sauverSemis(), sauverPollinisations(), sauverTourb() ou sauverJournal()
-   (ou enregistrer(sorte)). */
+   redessine tout seul quand elles changent. Une fiche n'est jamais modifiée sur
+   place : on met dans la liste une nouvelle fiche (voir remplacerFiche), puis on
+   appelle sauver(), sauverSemis(), sauverPollinisations(), sauverTourbieres() ou
+   sauverJournal() (ou simplement remplacer(sorte, fiche)). */
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { ConseilGenre, Meta, Observation, Plante, Pollinisation, Semis, SorteFiche, Tourbiere } from '../modeles';
+import { ConseilGenre, Fiche, Meta, Observation, Plante, Pollinisation, Semis, SorteFiche, Tourbiere } from '../modeles';
 import { CLE_JOURNAL, CLE_META, CLE_PLANTES, CLE_POLLINISATIONS, CLE_SEMIS, CLE_TOURBIERES, GENRES_PRINCIPAUX } from '../outils/constantes';
-import { integrerGraines } from '../outils/fiches';
+import { integrerGraines, normaliserPhotos, normaliserSemis, normaliserTourbiere, remplacerFiche } from '../outils/fiches';
 import { dateDuJour, comparateurFrancais } from '../outils/texte';
 import { ToastService } from './toast.service';
 
@@ -57,18 +58,17 @@ export class DonneesService {
       this.toast.afficher('Enregistrement impossible : stockage du téléphone plein ou bloqué');
     }
   }
-  // Enregistre les plantes (appelée après chaque modification). Une nouvelle copie de la
-  // liste prévient les écrans, même quand une fiche a été modifiée sur place.
-  sauver(): void { this.plantes.set(this.plantes().slice()); this.ecrire(CLE_PLANTES, this.plantes()); }
-  sauverSemis(): void { this.semis.set(this.semis().slice()); this.ecrire(CLE_SEMIS, this.semis()); }
-  sauverTourbieres(): void { this.tourbieres.set(this.tourbieres().slice()); this.ecrire(CLE_TOURBIERES, this.tourbieres()); }
-  sauverPollinisations(): void { this.pollinisations.set(this.pollinisations().slice()); this.ecrire(CLE_POLLINISATIONS, this.pollinisations()); }
-  sauverJournal(): void { this.journal.set(this.journal().slice()); this.ecrire(CLE_JOURNAL, this.journal()); }
-  // Enregistre la liste d'une sorte de fiche (utilisé par les photos).
-  enregistrer(sorte: SorteFiche): void {
-    if (sorte === 'semis') this.sauverSemis();
-    else if (sorte === 'tourbiere') this.sauverTourbieres();
-    else this.sauver();
+  // Enregistre les plantes (appelée après chaque changement de la liste).
+  sauver(): void { this.ecrire(CLE_PLANTES, this.plantes()); }
+  sauverSemis(): void { this.ecrire(CLE_SEMIS, this.semis()); }
+  sauverTourbieres(): void { this.ecrire(CLE_TOURBIERES, this.tourbieres()); }
+  sauverPollinisations(): void { this.ecrire(CLE_POLLINISATIONS, this.pollinisations()); }
+  sauverJournal(): void { this.ecrire(CLE_JOURNAL, this.journal()); }
+  // Remplace une fiche (même identifiant) dans la liste de sa sorte, puis enregistre cette liste (utilisé par les photos).
+  remplacer(sorte: SorteFiche, fiche: Fiche): void {
+    if (sorte === 'semis') { this.semis.set(remplacerFiche(this.semis(), fiche)); this.sauverSemis(); }
+    else if (sorte === 'tourbiere') { this.tourbieres.set(remplacerFiche(this.tourbieres(), fiche)); this.sauverTourbieres(); }
+    else { this.plantes.set(remplacerFiche(this.plantes(), fiche)); this.sauver(); }
   }
   // Enregistre seulement les informations de suivi (ex. date du dernier export).
   mettreAJourMeta(changement: Partial<Meta>): void {
@@ -84,19 +84,19 @@ export class DonneesService {
     let plantes: Plante[];
     const brut = localStorage.getItem(CLE_PLANTES);
     if (brut) {
-      plantes = JSON.parse(brut);
+      plantes = JSON.parse(brut).map(normaliserPhotos);
     } else {
       // Premier lancement : import de la collection préparée (collection.csv nettoyé)
       const reponse = await fetch('data/collection.json');
-      plantes = await reponse.json();
+      plantes = (await reponse.json()).map(normaliserPhotos);
       meta = { importe: dateDuJour() };
       localStorage.setItem(CLE_PLANTES, JSON.stringify(plantes));
       localStorage.setItem(CLE_META, JSON.stringify(meta));
     }
     this.meta.set(meta);
     this.plantes.set(plantes);
-    this.semis.set(JSON.parse(localStorage.getItem(CLE_SEMIS) || '[]'));
-    this.tourbieres.set(JSON.parse(localStorage.getItem(CLE_TOURBIERES) || '[]'));
+    this.semis.set(JSON.parse(localStorage.getItem(CLE_SEMIS) || '[]').map(normaliserSemis));
+    this.tourbieres.set(JSON.parse(localStorage.getItem(CLE_TOURBIERES) || '[]').map(normaliserTourbiere));
     this.journal.set(JSON.parse(localStorage.getItem(CLE_JOURNAL) || '[]'));
     this.pollinisations.set(JSON.parse(localStorage.getItem(CLE_POLLINISATIONS) || '[]'));
     // Les plantes « graines » partent dans l'onglet Semis

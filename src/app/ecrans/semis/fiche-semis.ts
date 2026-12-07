@@ -11,7 +11,7 @@ import { IcoChevron } from '../../partage/icones';
 import { NomBotanique } from '../../partage/nom-botanique';
 import { Separateur } from '../../partage/separateur';
 import { dateCourte } from '../../outils/dates';
-import { datesDe } from '../../outils/fiches';
+import { datesDe, remplacerFiche } from '../../outils/fiches';
 import { parentsDe, resumeStatut } from '../../outils/pollinisations';
 import { dateDuJour, formatValeur, lienDe } from '../../outils/texte';
 import { DonneesService } from '../../services/donnees.service';
@@ -53,7 +53,8 @@ export class FicheSemis {
     const vue = this.vue(), date = champ.value;
     if (!vue || !date) return;
     if (datesDe(vue.semis).includes(date)) { this.toast.afficher('Cette date est déjà notée'); return; }
-    vue.semis.dates = datesDe({ dates: [...datesDe(vue.semis), date] });
+    const semis = { ...vue.semis, dates: datesDe({ dates: [...datesDe(vue.semis), date] }) };
+    this.donnees.semis.set(remplacerFiche(this.donnees.semis(), semis));
     this.donnees.sauverSemis();
     this.toast.afficher(`Semis du ${dateCourte(date)} ajouté`);
     champ.value = this.aujourdhui;

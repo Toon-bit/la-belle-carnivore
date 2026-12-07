@@ -1,3 +1,17 @@
 <!-- Barre du haut d'un écran (voir entete.ts) -->
-@if (annuler()) {<button class="lien-btn" type="button" id="annuler" (click)="annule.emit()">Annuler</button>}@else{<button class="lien-btn" type="button" (click)="navigation.retour(retourDefaut())">‹ Retour</button>}
-    <span class="titre">{{ titre() }}</span><span>@if (modifier(); as lien) {<a class="lien-btn fort" [routerLink]="lien">Modifier</a>}@if (enregistrer(); as formulaire) {<button class="lien-btn fort" type="submit" [attr.form]="formulaire">Enregistrer</button>}@if (!modifier() && !enregistrer()) {<span style="display:inline-block;width:70px"></span>}</span>
+@if (annuler()) {
+  <button class="lien-btn" type="button" id="annuler" (click)="annule.emit()">Annuler</button>
+} @else {
+  <button class="lien-btn" type="button" (click)="navigation.retour(retourDefaut())">‹ Retour</button>
+}
+<span class="titre">{{ titre() }}</span><span>
+  @if (modifier(); as lien) {
+    <a class="lien-btn fort" [routerLink]="lien">Modifier</a>
+  }
+  @if (enregistrer(); as formulaire) {
+    <button class="lien-btn fort" type="submit" [attr.form]="formulaire">Enregistrer</button>
+  }
+  @if (!modifier() && !enregistrer()) {
+    <span style="display: inline-block; width: 70px"></span>
+  }
+</span>

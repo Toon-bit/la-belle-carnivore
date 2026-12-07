@@ -28,7 +28,7 @@ export class BandePhotos {
 
   /** La fiche dont on montre les photos */
   readonly fiche = input.required<Fiche>();
-  /** Liste à enregistrer après un ajout */
+  /** Liste où remplacer la fiche après un ajout */
   readonly sorte = input<SorteFiche>('plante');
   /** Photos datées, dans l'ordre chronologique (semis) */
   readonly dates = input(false);
@@ -46,7 +46,7 @@ export class BandePhotos {
   }
 
   // (Re)dessine le bandeau à partir des photos de la fiche.
-  async charger(): Promise<void> {
+  private async charger(): Promise<void> {
     const fiche = this.fiche();
     const ids = photosDe(fiche);
     try {
@@ -73,15 +73,15 @@ export class BandePhotos {
     champ.value = '';
     if (!fichiers.length) return;
     this.toast.afficher(fichiers.length > 1 ? `Ajout de ${fichiers.length} photos…` : 'Ajout de la photo…');
-    const nombreAjoutees = await this.photos.ajouter(this.fiche(), fichiers, this.dates(), message => this.toast.afficher(message));
+    const { fiche, nombreAjoutees } = await this.photos.ajouter(this.fiche(), fichiers, this.dates(), message => this.toast.afficher(message));
     if (!nombreAjoutees) return;
-    this.donnees.enregistrer(this.sorte());
-    await this.charger();
+    // (la fiche remplacée revient par l'entrée « fiche », et le bandeau se redessine)
+    this.donnees.remplacer(this.sorte(), fiche);
     this.toast.afficher(nombreAjoutees > 1 ? `${nombreAjoutees} photos ajoutées` : 'Photo ajoutée');
   }
 
   // Photo touchée : plein écran.
   ouvrir(rang: number): void {
-    this.visionneuse.ouvrir({ fiche: this.fiche(), sorte: this.sorte(), depart: rang, urls: this.urls, dates: this.dates(), apres: () => this.charger() });
+    this.visionneuse.ouvrir({ fiche: this.fiche(), sorte: this.sorte(), depart: rang, urls: this.urls, dates: this.dates() });
   }
 }

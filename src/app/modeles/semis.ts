@@ -6,8 +6,8 @@ export interface Semis extends FicheBase {
   genre?: string;
   /** Repère libre : étiquette du pot, numéro de lot… */
   code?: string;
-  /** Dates de semis (AAAA-MM-JJ) ; dans un CSV, texte « d1|d2 » avant conversion */
-  dates?: string[] | string;
+  /** Dates de semis (AAAA-MM-JJ), triées (écrites « d1|d2 » dans le CSV) */
+  dates?: string[];
   groupe?: string;
   fournisseur?: string;
   canal?: string;

@@ -1,36 +1,99 @@
 <!-- Registre → En vente (voir en-vente.ts) : recherche, puces par site, tri et disponibilité, offres -->
-    <nav lbc-sous-menu-registre actif="vente"></nav>
-    <div class="fiche-tete"><h1>En vente</h1><p class="capitales">cultivars de Sarracenia en pépinière</p></div>
-    <div lbc-separateur></div>
+<nav lbc-sous-menu-registre actif="vente"></nav>
+<div class="fiche-tete">
+  <h1>En vente</h1>
+  <p class="capitales">cultivars de Sarracenia en pépinière</p>
+</div>
+<div lbc-separateur></div>
 @if (erreur()) {
-    <p class="alerte">Impossible de lire les offres (data/en-vente.json) : {{ erreur() }}. Vérifiez que le fichier est bien présent dans le dossier data.</p>
+  <p class="alerte">Impossible de lire les offres (data/en-vente.json) : {{ erreur() }}. Vérifiez que le fichier est bien présent dans le dossier data.</p>
 } @else if (!vente.donneesVente()) {
-    <p class="vide">Chargement des offres…</p>
+  <p class="vide">Chargement des offres…</p>
 } @else {
-    <p class="compteur capitales">{{ lignes().length }} offre{{ lignes().length > 1 ? 's' : '' }} · {{ nombreCultivars() }} cultivar{{ nombreCultivars() > 1 ? 's' : '' }} · {{ nombrePossedes() }} dans ma collection</p>
-    <div class="outils">
-      <div class="recherche"><svg lbc-loupe></svg><input type="search" id="q" placeholder="Rechercher un cultivar ou un site" [value]="recherche()" (input)="chercher($event)" autocomplete="off" enterkeyhint="search"></div>
-      <div class="puces" role="group" aria-label="Filtrer par site" lbcPuces>
-        @for (filtre of filtres(); track filtre.nom) {<button class="puce" [attr.aria-pressed]="site() === filtre.nom" (click)="filtrer(filtre.nom)">{{ filtre.nom }}<small>{{ filtre.compte }}</small></button>}
-      </div>
+  <p class="compteur capitales">{{ lignes().length }} offre{{ lignes().length > 1 ? "s" : "" }} · {{ nombreCultivars() }} cultivar{{
+      nombreCultivars() > 1 ? "s" : ""
+    }}
+    · {{ nombrePossedes() }} dans ma collection</p>
+  <div class="outils">
+    <div class="recherche">
+      <svg lbc-loupe></svg>
+      <input
+        type="search"
+        id="q"
+        placeholder="Rechercher un cultivar ou un site"
+        [value]="recherche()"
+        (input)="chercher($event)"
+        autocomplete="off"
+        enterkeyhint="search"
+      />
     </div>
-    <div class="filtres">
-      <label><span class="capitales">Trier par</span><select (change)="trier($event)">
+    <div class="puces" role="group" aria-label="Filtrer par site" lbcPuces>
+      @for (filtre of filtres(); track filtre.nom) {
+        <button class="puce" [attr.aria-pressed]="site() === filtre.nom" (click)="filtrer(filtre.nom)">{{ filtre.nom }}<small>{{ filtre.compte }}</small>
+        </button>
+      }
+    </div>
+  </div>
+  <div class="filtres">
+    <label>
+      <span class="capitales">Trier par</span>
+      <select (change)="trier($event)">
         <option value="cultivar" [selected]="tri() === 'cultivar'">Cultivar</option>
         <option value="site" [selected]="tri() === 'site'">Site</option>
-        <option value="prix" [selected]="tri() === 'prix'">Prix croissant</option></select></label>
-      <label><span class="capitales">Disponibilité</span><select (change)="filtrerDisponibilite($event)">
+        <option value="prix" [selected]="tri() === 'prix'">Prix croissant</option>
+      </select></label>
+    <label>
+      <span class="capitales">Disponibilité</span>
+      <select (change)="filtrerDisponibilite($event)">
         <option value="toutes" [selected]="stock() === 'toutes'">Toutes</option>
-        <option value="stock" [selected]="stock() === 'stock'">En stock</option></select></label>
-    </div>
-    <div id="liste" class="en-vente">@for (groupe of groupes(); track groupe.cle) {
-      @if (groupe.titre) {<h3 class="groupe-titre">@if (groupe.genre) {<span><i>{{ groupe.genre }}</i> <span class="cv">{{ groupe.titre }}</span></span>} @else {{{ groupe.titre }}}
-        <span class="compte" [attr.aria-label]="groupe.lignes.length + ' offre' + (groupe.lignes.length > 1 ? 's' : '')">{{ groupe.lignes.length }}</span>
-        @if (groupe.miennes.length) {<a class="pastille oui" [routerLink]="['/plante', groupe.miennes[0].id]">je l’ai</a>}</h3>}
-      <ul class="liste">@for (ligne of groupe.lignes; track $index) {<li [class.rupture]="!ligne.offre.stock"><a class="ligne" [href]="ligne.offre.url" target="_blank" rel="noopener"><div class="corps">
-        <div class="nom">@if (tri() === 'cultivar') {{{ ligne.offre.site }}} @else {<i>{{ ligne.genre }}</i> {{ ligne.cultivar }}}@if (ligne.moinsChere) { <span class="etiquette moins-chere">moins chère</span>}@if (tri() !== 'cultivar' && ligne.miennes.length) { <span class="etiquette je-l-ai">je l’ai</span>}</div>
-        <div class="sous">{{ sous(ligne) }}</div></div>
-        <div class="prix"><b>{{ ligne.prix }}</b><span>{{ ligne.offre.stock ? 'en stock' : 'rupture' }}</span></div></a></li>}</ul>
-    }@empty {<p class="vide">Aucune offre ne correspond.</p>}</div>
-    <p class="note-legende">Prix et disponibilités relevés le {{ releve() }} sur les sites des pépinières : vérifiez sur le site avant de commander. « Moins chère » : l’offre en stock la moins chère du cultivar, tous sites et toutes tailles confondus.</p>
+        <option value="stock" [selected]="stock() === 'stock'">En stock</option>
+      </select></label>
+  </div>
+  <div id="liste" class="en-vente">
+    @for (groupe of groupes(); track groupe.cle) {
+      @if (groupe.titre) {
+        <h3 class="groupe-titre">
+          @if (groupe.genre) {
+            <span>
+              <i>{{ groupe.genre }}</i>&ngsp;<span class="cv">{{ groupe.titre }}</span></span>
+          } @else {
+            {{ groupe.titre }}
+          }
+          <span class="compte" [attr.aria-label]="groupe.lignes.length + ' offre' + (groupe.lignes.length > 1 ? 's' : '')">{{
+            groupe.lignes.length
+          }}</span>
+          @if (groupe.miennes.length) {
+            <a class="pastille oui" [routerLink]="['/plante', groupe.miennes[0].id]">je l’ai</a>
+          }
+        </h3>
+      }
+      <ul class="liste">
+        @for (ligne of groupe.lignes; track $index) {
+          <li [class.rupture]="!ligne.offre.stock">
+            <a class="ligne" [href]="ligne.offre.url" target="_blank" rel="noopener">
+              <div class="corps">
+                <div class="nom">
+                  @if (tri() === "cultivar") {{{ ligne.offre.site }}} @else {<i>{{ ligne.genre }}</i> {{ ligne.cultivar }}}
+                  @if (ligne.moinsChere) {
+                    &ngsp;<span class="etiquette moins-chere">moins chère</span>
+                  }
+                  @if (tri() !== "cultivar" && ligne.miennes.length) {
+                    &ngsp;<span class="etiquette je-l-ai">je l’ai</span>
+                  }
+                </div>
+                <div class="sous">{{ sous(ligne) }}</div>
+              </div>
+              <div class="prix">
+                <b>{{ ligne.prix }}</b>
+                <span>{{ ligne.offre.stock ? "en stock" : "rupture" }}</span>
+              </div></a>
+          </li>
+        }
+      </ul>
+    } @empty {
+      <p class="vide">Aucune offre ne correspond.</p>
+    }
+  </div>
+  <p class="note-legende">Prix et disponibilités relevés le {{ releve() }} sur les sites des pépinières : vérifiez sur le site avant de commander. « Moins chère »
+    : l’offre en stock la moins chère du cultivar, tous sites et toutes tailles confondus.</p>
 }

@@ -1,21 +1,59 @@
 <!-- Écran Registre (voir liste-registre.ts) : recherche, puces de genre, case « Seulement ceux que j'ai », liste -->
 @if (erreur()) {
-  <p class="alerte">Impossible de lire le registre ICPS (data/registre.json) : {{ erreur() }}. Vérifiez que le fichier est bien présent dans le dossier data.</p>
+  <p class="alerte">Impossible de lire le registre ICPS (data/registre.json) : {{ erreur() }}. Vérifiez que le fichier est bien présent dans le dossier
+    data.</p>
 } @else if (!registre.registre()) {
   <p class="vide">Chargement du registre…</p>
 } @else {
-    <nav lbc-sous-menu-registre actif="icps"></nav>
-    <div class="fiche-tete"><h1>Registre ICPS</h1><p class="capitales">cultivars enregistrés</p></div>
-    <div lbc-separateur></div>
-    <p class="compteur capitales" id="compteur">{{ liste().length }} cultivar{{ liste().length > 1 ? 's' : '' }} sur {{ cultivars().length }} · {{ nombrePossedes() }} dans ma collection</p>
-    <div class="outils">
-      <div class="recherche"><svg lbc-loupe></svg><input type="search" id="q" placeholder="Rechercher un cultivar ou un synonyme" [value]="recherche()" (input)="chercher($event)" autocomplete="off" enterkeyhint="search"></div>
-      <div class="puces" role="group" aria-label="Filtrer par genre" lbcPuces>
-        @for (filtre of filtres(); track filtre.nom) {<button class="puce" [attr.aria-pressed]="genre() === filtre.nom" (click)="filtrer(filtre.nom)">{{ filtre.nom }}<small>{{ filtre.compte }}</small></button>}
-      </div>
+  <nav lbc-sous-menu-registre actif="icps"></nav>
+  <div class="fiche-tete">
+    <h1>Registre ICPS</h1>
+    <p class="capitales">cultivars enregistrés</p>
+  </div>
+  <div lbc-separateur></div>
+  <p class="compteur capitales" id="compteur">{{ liste().length }} cultivar{{ liste().length > 1 ? "s" : "" }} sur {{ cultivars().length }} · {{ nombrePossedes() }} dans ma
+    collection</p>
+  <div class="outils">
+    <div class="recherche">
+      <svg lbc-loupe></svg>
+      <input
+        type="search"
+        id="q"
+        placeholder="Rechercher un cultivar ou un synonyme"
+        [value]="recherche()"
+        (input)="chercher($event)"
+        autocomplete="off"
+        enterkeyhint="search"
+      />
     </div>
-    <label class="case"><input type="checkbox" id="possede" [checked]="possede() === 'oui'" (change)="basculerPossede($event)"><span>Seulement ceux que j’ai <span class="petit">({{ nombrePossedes() }})</span></span></label>
-    <ul class="liste" id="liste">@for (ligne of liste(); track ligne.cultivar.position) {<li><a class="ligne" [routerLink]="['/registre', ligne.cultivar.position]"><div class="corps"><div class="nom"><i>{{ ligne.cultivar.genre }}</i> {{ ligne.cultivar.cultivar }}</div>
-        <div class="sous">{{ ligne.sous }}</div></div>
-        @if (ligne.possede) {<span class="pastille oui muette" role="img" aria-label="dans ma collection" title="Dans ma collection"></span>}<svg lbc-chevron></svg></a></li>}@empty {<li class="vide">Aucun cultivar ne correspond.</li>}</ul>
+    <div class="puces" role="group" aria-label="Filtrer par genre" lbcPuces>
+      @for (filtre of filtres(); track filtre.nom) {
+        <button class="puce" [attr.aria-pressed]="genre() === filtre.nom" (click)="filtrer(filtre.nom)">{{ filtre.nom }}<small>{{ filtre.compte }}</small>
+        </button>
+      }
+    </div>
+  </div>
+  <label class="case">
+    <input type="checkbox" id="possede" [checked]="possede() === 'oui'" (change)="basculerPossede($event)" />
+    <span>Seulement ceux que j’ai <span class="petit">({{ nombrePossedes() }})</span></span>
+  </label>
+  <ul class="liste" id="liste">
+    @for (ligne of liste(); track ligne.cultivar.position) {
+      <li>
+        <a class="ligne" [routerLink]="['/registre', ligne.cultivar.position]">
+          <div class="corps">
+            <div class="nom">
+              <i>{{ ligne.cultivar.genre }}</i> {{ ligne.cultivar.cultivar }}</div>
+            <div class="sous">{{ ligne.sous }}</div>
+          </div>
+          @if (ligne.possede) {
+            <span class="pastille oui muette" role="img" aria-label="dans ma collection" title="Dans ma collection"></span>
+          }
+          <svg lbc-chevron></svg>
+        </a>
+      </li>
+    } @empty {
+      <li class="vide">Aucun cultivar ne correspond.</li>
+    }
+  </ul>
 }

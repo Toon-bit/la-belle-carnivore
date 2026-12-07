@@ -1,10 +1,47 @@
 <!-- Écran Semis (voir liste-semis.ts) : titre, recherche, liste des semis -->
-    <nav lbc-sous-menu-semis actif="semis"></nav>
-    <div class="fiche-tete"><h1>Semis</h1><p class="capitales">{{ donnees.semis().length }} semis</p></div>
-    <div lbc-separateur></div>
-    <div class="outils"><div class="recherche"><svg lbc-loupe></svg><input type="search" id="q" placeholder="Rechercher un semis ou un code" [value]="recherche()" (input)="chercher($event)" autocomplete="off" enterkeyhint="search"></div></div>
-    <div id="liste">@if (lignes().length) {<ul class="liste">@for (ligne of lignes(); track ligne.semis.id) {<li><a class="ligne" [routerLink]="['/semis', ligne.semis.id]">
-        <span lbc-mini [photo]="ligne.photo"><svg lbc-pot></svg></span>
-        <div class="corps"><div class="nom"><lbc-nom [genre]="ligne.semis.genre" [nom]="ligne.semis.nom" />@if (ligne.semis.code) { <span class="etiquette code">{{ ligne.semis.code }}</span>}</div>
-        <div class="sous">{{ ligne.quand }}</div></div><svg lbc-chevron></svg></a></li>}</ul>}@else{<p class="vide">{{ donnees.semis().length ? 'Aucun semis ne correspond.' : 'Aucun semis pour l’instant. Touchez + pour en ajouter un.' }}</p>}</div>
-    <a class="flottant" routerLink="/semis/nouveau" aria-label="Ajouter un semis"><svg lbc-plus></svg></a>
+<nav lbc-sous-menu-semis actif="semis"></nav>
+<div class="fiche-tete">
+  <h1>Semis</h1>
+  <p class="capitales">{{ donnees.semis().length }} semis</p>
+</div>
+<div lbc-separateur></div>
+<div class="outils">
+  <div class="recherche">
+    <svg lbc-loupe></svg>
+    <input
+      type="search"
+      id="q"
+      placeholder="Rechercher un semis ou un code"
+      [value]="recherche()"
+      (input)="chercher($event)"
+      autocomplete="off"
+      enterkeyhint="search"
+    />
+  </div>
+</div>
+<div id="liste">
+  @if (lignes().length) {
+    <ul class="liste">
+      @for (ligne of lignes(); track ligne.semis.id) {
+        <li>
+          <a class="ligne" [routerLink]="['/semis', ligne.semis.id]">
+            <span lbc-mini [photo]="ligne.photo"><svg lbc-pot></svg></span>
+            <div class="corps">
+              <div class="nom">
+                <lbc-nom [genre]="ligne.semis.genre" [nom]="ligne.semis.nom" />
+                @if (ligne.semis.code) {
+                  &ngsp;<span class="etiquette code">{{ ligne.semis.code }}</span>
+                }
+              </div>
+              <div class="sous">{{ ligne.quand }}</div>
+            </div>
+            <svg lbc-chevron></svg>
+          </a>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="vide">{{ donnees.semis().length ? "Aucun semis ne correspond." : "Aucun semis pour l’instant. Touchez + pour en ajouter un." }}</p>
+  }
+</div>
+<a class="flottant" routerLink="/semis/nouveau" aria-label="Ajouter un semis"><svg lbc-plus></svg></a>
