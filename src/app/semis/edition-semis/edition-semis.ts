@@ -8,7 +8,7 @@ import { Pollinisation, Semis } from '../../core/modeles';
 import { Entete } from '../../shared/entete/entete';
 import { IcoCroix } from '../../shared/icones/icones';
 import { GENRES_PRINCIPAUX } from '../../core/constantes';
-import { datesDe, nouvelId, remplacerFiche } from '../../shared/fiches';
+import { datesDe, nouvelId } from '../../shared/fiches';
 import { nomCroisement, parentDe } from '../shared/pollinisations';
 import { comparateurFrancais, nomComplet } from '../../shared/texte';
 import { dateDuJour } from '../../shared/dates';
@@ -124,8 +124,7 @@ export class EditionSemis implements OnInit {
     const pollinisationOrigine = !existant && this.origine ? this.origine.pollinisation : null;
     if (pollinisationOrigine && (pollinisationOrigine.statut === 'prévue' || pollinisationOrigine.statut === 'réalisée' || !pollinisationOrigine.statut)) {
       const recoltee: Pollinisation = { ...pollinisationOrigine, statut: 'graines récoltées', date_recolte: pollinisationOrigine.date_recolte || dateDuJour() };
-      this.donnees.pollinisations.set(remplacerFiche(this.donnees.pollinisations(), recoltee));
-      this.donnees.sauver('pollinisations');
+      this.donnees.remplacer('pollinisations', recoltee);
     }
     this.toast.afficher(existant ? 'Semis enregistré' : 'Semis ajouté');
     // (un semis fait depuis une pollinisation ramène à la fiche de celle-ci)
