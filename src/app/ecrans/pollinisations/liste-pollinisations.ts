@@ -13,10 +13,11 @@ import { parentsDe, resumeStatut } from '../../outils/pollinisations';
 import { comparateurFrancais, pluriel } from '../../outils/texte';
 import { AffichageService } from '../../services/affichage.service';
 import { DonneesService } from '../../services/donnees.service';
+import { Pluriel } from '../../partage/pluriel';
 
 @Component({
   selector: 'lbc-liste-pollinisations',
-  imports: [RouterLink, IcoChevron, IcoPlus, NomBotanique, Puces, Separateur, SousMenuSemis],
+  imports: [RouterLink, IcoChevron, IcoPlus, NomBotanique, Puces, Separateur, SousMenuSemis, Pluriel],
   templateUrl: './liste-pollinisations.html',
 })
 export class ListePollinisations {

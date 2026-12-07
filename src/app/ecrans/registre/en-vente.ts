@@ -15,6 +15,7 @@ import { comparateurFrancais, texteSimplifie } from '../../outils/texte';
 import { AffichageService } from '../../services/affichage.service';
 import { EnVenteService } from '../../services/en-vente.service';
 import { NavigationService } from '../../services/navigation.service';
+import { Pluriel } from '../../partage/pluriel';
 
 /** Une offre prête à afficher */
 interface LigneVente {
@@ -41,7 +42,7 @@ const euros = (montant: number | null): string => montant === null ? 'prix non a
 
 @Component({
   selector: 'lbc-en-vente',
-  imports: [RouterLink, IcoLoupe, Puces, Separateur, SousMenuRegistre],
+  imports: [RouterLink, IcoLoupe, Puces, Separateur, SousMenuRegistre, Pluriel],
   templateUrl: './en-vente.html',
 })
 export class EnVente {

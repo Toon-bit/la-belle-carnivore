@@ -13,6 +13,7 @@ import { photosDe } from '../../outils/fiches';
 import { comparateurFrancais, groupeFiltre, nomComplet, texteSimplifie } from '../../outils/texte';
 import { AffichageService } from '../../services/affichage.service';
 import { DonneesService } from '../../services/donnees.service';
+import { Pluriel } from '../../partage/pluriel';
 
 /** Une ligne de la liste */
 interface LignePlante { id: string; photo: string | undefined; nom: string; graines: boolean; icps: boolean; sous: string }
@@ -21,7 +22,7 @@ interface GroupeGenre { genre: string; plantes: LignePlante[] }
 
 @Component({
   selector: 'lbc-liste-collection',
-  imports: [RouterLink, IcoChevron, IcoFeuille, IcoLoupe, IcoPlus, Mini, NomBotanique, Puces, Separateur],
+  imports: [RouterLink, IcoChevron, IcoFeuille, IcoLoupe, IcoPlus, Mini, NomBotanique, Puces, Separateur, Pluriel],
   templateUrl: './liste-collection.html',
 })
 export class ListeCollection {

@@ -16,7 +16,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { ConseilGenre, Fiche, Meta, Observation, Plante, Pollinisation, Semis, SorteFiche, Tourbiere } from '../modeles';
 import { CLE_JOURNAL, CLE_META, CLE_PLANTES, CLE_POLLINISATIONS, CLE_SEMIS, CLE_TOURBIERES, GENRES_PRINCIPAUX } from '../outils/constantes';
 import { integrerGraines, normaliserPhotos, normaliserSemis, normaliserTourbiere, remplacerFiche } from '../outils/fiches';
-import { comparateurFrancais } from '../outils/texte';
+import { comparateurFrancais, pluriel } from '../outils/texte';
 import { dateDuJour } from '../outils/dates';
 import { ToastService } from './toast.service';
 
@@ -105,7 +105,7 @@ export class DonneesService {
     if (migration.nombreGraines) {
       this.plantes.set(migration.plantes); this.semis.set(migration.semis);
       this.sauver(); this.sauverSemis();
-      setTimeout(() => this.toast.afficher(`${migration.nombreGraines} lot${migration.nombreGraines > 1 ? 's' : ''} de graines déplacé${migration.nombreGraines > 1 ? 's' : ''} vers Semis`), 600);
+      setTimeout(() => this.toast.afficher(`${pluriel(migration.nombreGraines, 'lot de graines déplacé', 'lots de graines déplacés')} vers Semis`), 600);
     }
     fetch('data/conseils.json').then(reponse => reponse.json()).then((conseils: ConseilGenre[]) => this.conseils.set(conseils)).catch(() => {});
     // Demande au navigateur de ne pas effacer les données de lui-même

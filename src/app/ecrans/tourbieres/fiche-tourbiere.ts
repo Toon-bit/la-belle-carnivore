@@ -11,7 +11,7 @@ import { NomBotanique } from '../../partage/nom-botanique';
 import { Separateur } from '../../partage/separateur';
 import { dateCourte } from '../../outils/dates';
 import { dateDePhoto, photosDe, plantesDe } from '../../outils/fiches';
-import { comparateurFrancais, nomComplet } from '../../outils/texte';
+import { comparateurFrancais, nomComplet, pluriel } from '../../outils/texte';
 import { DonneesService } from '../../services/donnees.service';
 import { PhotosService } from '../../services/photos.service';
 import { ToastService } from '../../services/toast.service';
@@ -36,7 +36,7 @@ export class FicheTourbiere {
     if (!tourbiere) return '';
     const photos = photosDe(tourbiere);
     const premiere = photos.length ? dateDePhoto(tourbiere, photos[0]) : '';
-    return photos.length ? `${photos.length} photo${photos.length > 1 ? 's' : ''}${premiere ? ` depuis le ${dateCourte(premiere)}` : ''}` : 'tourbière';
+    return photos.length ? `${pluriel(photos.length, 'photo', 'photos')}${premiere ? ` depuis le ${dateCourte(premiere)}` : ''}` : 'tourbière';
   });
 
   /** Plantes de la collection qui sont dans la tourbière, par ordre alphabétique */

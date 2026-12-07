@@ -66,9 +66,9 @@
             <strong>{{ resume.fichier }}</strong> :
             {{
               resume.plantes.length
-                ? resume.plantes.length + " plante" + (resume.plantes.length > 1 ? "s" : "") + " à ajouter"
+                ? (resume.plantes.length | pluriel: "plante" : "plantes") + " à ajouter"
                 : "aucune nouvelle plante"
-            }}.@if (resume.ignorees) { {{ resume.ignorees }} ligne{{ resume.ignorees > 1 ? "s" : "" }} sans nom ignorée{{ resume.ignorees > 1 ? "s" : "" }}.}
+            }}.@if (resume.ignorees) { {{ resume.ignorees | pluriel: "ligne sans nom ignorée" : "lignes sans nom ignorées" }}.}
           </p>
           @if (resume.noms.length) {
             <p class="petit" style="margin: 2px 0 0">{{ resume.noms.join(" · ") }}</p>

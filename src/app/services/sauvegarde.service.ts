@@ -11,7 +11,7 @@ import { DatesPhotos, EntreesZip, FicheBase, FichierZip, IdPhoto, LectureImport,
 import { CLE_AVANT_IMPORT, CLE_JOURNAL_AVANT_IMPORT, CLE_POLLINISATIONS_AVANT_IMPORT, CLE_SEMIS_AVANT_IMPORT, CLE_TOURBIERES_AVANT_IMPORT, COLONNES_CSV, COLONNES_JOURNAL, COLONNES_POLLINISATIONS, COLONNES_SEMIS, COLONNES_TOURBIERES } from '../outils/constantes';
 import { csvVersFiches, lireCSV, versCSV, versCSVJournal, versCSVPollinisations, versCSVSemis, versCSVTourbieres } from '../outils/csv';
 import { fusionner, integrerGraines, normaliserPhotos, normaliserSemis, normaliserTourbiere, nouvelIdPhoto, photosDe, sansMarque } from '../outils/fiches';
-import { nomComplet, cleSimplifiee } from '../outils/texte';
+import { nomComplet, cleSimplifiee, pluriel } from '../outils/texte';
 import { dateDuJour } from '../outils/dates';
 import { creerZip, lireEntree, lireZip } from '../outils/zip';
 import { DonneesService } from './donnees.service';
@@ -187,7 +187,7 @@ export class SauvegardeService {
       // (le journal n'entre pas dans le bilan : ce sont des observations, pas des fiches)
       nouvellesPlantes = fusionPlantes.liste; nouveauxSemis = fusionSemis.liste; nouvellesTourbieres = fusionTourbieres.liste; nouveauJournal = fusionner(journalAvant, journalLu, 'O').liste; nouvellesPollinisations = fusionPollinisations.liste;
       const ajouts = fusionPlantes.ajout + fusionSemis.ajout + fusionTourbieres.ajout + fusionPollinisations.ajout, misesAJour = fusionPlantes.misesAJour + fusionSemis.misesAJour + fusionTourbieres.misesAJour + fusionPollinisations.misesAJour;
-      bilan = [ajouts ? `${ajouts} ajouté${ajouts > 1 ? 's' : ''}` : '', misesAJour ? `${misesAJour} mis à jour` : ''].filter(Boolean).join(', ') || 'Rien à importer';
+      bilan = [ajouts ? pluriel(ajouts, 'ajouté', 'ajoutés') : '', misesAJour ? `${misesAJour} mis à jour` : ''].filter(Boolean).join(', ') || 'Rien à importer';
     }
     const migration = integrerGraines(nouvellesPlantes, nouveauxSemis);
     donnees.plantes.set(migration.plantes.map(sansMarque));

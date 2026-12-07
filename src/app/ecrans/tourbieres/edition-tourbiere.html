@@ -29,7 +29,7 @@
       <legend>Plantes</legend>
       <p class="aide">Cochez les plantes de votre collection qui sont dans cette tourbière.
         @if (choisies().size) {
-          &ngsp;<strong>{{ choisies().size }} cochée{{ choisies().size > 1 ? "s" : "" }}.</strong>
+          &ngsp;<strong>{{ choisies().size | pluriel: "cochée" : "cochées" }}.</strong>
         }
       </p>
       @if (donnees.plantes().length) {

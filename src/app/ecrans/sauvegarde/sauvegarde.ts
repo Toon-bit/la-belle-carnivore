@@ -11,6 +11,7 @@ import { photosDe } from '../../outils/fiches';
 import { pluriel } from '../../outils/texte';
 import { DonneesService } from '../../services/donnees.service';
 import { SauvegardeService } from '../../services/sauvegarde.service';
+import { Pluriel } from '../../partage/pluriel';
 
 /** Résumé du fichier choisi, avant de l'importer */
 interface Resume { fichier: string; contenu: string; ignorees: string; graines: string; remplace: string; lecture: LectureImport }
@@ -19,7 +20,7 @@ interface ResumeNouvelles { fichier: string; plantes: Plante[]; noms: string[]; 
 
 @Component({
   selector: 'lbc-sauvegarde',
-  imports: [Separateur],
+  imports: [Separateur, Pluriel],
   templateUrl: './sauvegarde.html',
 })
 export class Sauvegarde {

@@ -11,10 +11,11 @@ import { comparateurFrancais, nomComplet, texteSimplifie } from '../../outils/te
 import { DonneesService } from '../../services/donnees.service';
 import { NavigationService } from '../../services/navigation.service';
 import { ToastService } from '../../services/toast.service';
+import { Pluriel } from '../../partage/pluriel';
 
 @Component({
   selector: 'lbc-edition-tourbiere',
-  imports: [Entete, IcoLoupe, NomBotanique],
+  imports: [Entete, IcoLoupe, NomBotanique, Pluriel],
   templateUrl: './edition-tourbiere.html',
 })
 export class EditionTourbiere implements OnInit {

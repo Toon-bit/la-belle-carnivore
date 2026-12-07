@@ -10,9 +10,7 @@
 } @else if (!vente.donneesVente()) {
   <p class="vide">Chargement des offres…</p>
 } @else {
-  <p class="compteur capitales">{{ lignes().length }} offre{{ lignes().length > 1 ? "s" : "" }} · {{ nombreCultivars() }} cultivar{{
-      nombreCultivars() > 1 ? "s" : ""
-    }}
+  <p class="compteur capitales">{{ lignes().length | pluriel: "offre" : "offres" }} · {{ nombreCultivars() | pluriel: "cultivar" : "cultivars" }}
     · {{ nombrePossedes() }} dans ma collection</p>
   <div class="outils">
     <div class="recherche">
@@ -59,7 +57,7 @@
           } @else {
             {{ groupe.titre }}
           }
-          <span class="compte" [attr.aria-label]="groupe.lignes.length + ' offre' + (groupe.lignes.length > 1 ? 's' : '')">{{
+          <span class="compte" [attr.aria-label]="groupe.lignes.length | pluriel: 'offre' : 'offres'">{{
             groupe.lignes.length
           }}</span>
           @if (groupe.miennes.length) {

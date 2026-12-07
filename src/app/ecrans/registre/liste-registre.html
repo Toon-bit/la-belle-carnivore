@@ -11,7 +11,7 @@
     <p class="capitales">cultivars enregistrés</p>
   </div>
   <div lbc-separateur></div>
-  <p class="compteur capitales" id="compteur">{{ liste().length }} cultivar{{ liste().length > 1 ? "s" : "" }} sur {{ cultivars().length }} · {{ nombrePossedes() }} dans ma
+  <p class="compteur capitales" id="compteur">{{ liste().length | pluriel: "cultivar" : "cultivars" }} sur {{ cultivars().length }} · {{ nombrePossedes() }} dans ma
     collection</p>
   <div class="outils">
     <div class="recherche">
