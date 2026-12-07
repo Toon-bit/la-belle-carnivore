@@ -29,7 +29,6 @@ export interface Cultivar extends CultivarBrut {
   n: number | null;
   /** Genre + nom simplifiés (sans accents, majuscules ni ponctuation) */
   cle: string;
-  cleCourte: string;
   /** Texte simplifié dans lequel cherche la barre de recherche */
   recherche: string;
 }

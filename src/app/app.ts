@@ -46,7 +46,6 @@ export class App {
 
   /** Message affiché à la place de l'app si les données n'ont pas pu être chargées */
   protected readonly erreur = this.donnees.erreurDemarrage;
-  protected readonly fichierLocal = location.protocol === 'file:';
 
   // La barre de recherche prend un filet quand elle colle en haut.
   defilement(): void {

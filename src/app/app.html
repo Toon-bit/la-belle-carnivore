@@ -3,8 +3,7 @@
 <div id="app">
   <main id="view" tabindex="-1">
     @if (erreur(); as message) {
-      @if (fichierLocal) {<p class="alerte">Ouverte en double-clic, la page ne peut pas lire les fichiers de données (data/*.json) : le navigateur l’interdit. Ouvrez l’app depuis son adresse web, ou lancez un petit serveur local dans ce dossier.</p>}
-      @else {<p class="alerte">Impossible de charger la collection : {{ message }}</p>}
+      <p class="alerte">Impossible de charger la collection : {{ message }}</p>
     } @else {
       <router-outlet />
     }
