@@ -47,15 +47,15 @@ L'ordre de priorité en cas de conflit est : **comportement correct > lisibilit�
 
 ## Architecture
 
-Dossiers du [guide de style Angular v17](https://v17.angular.io/guide/styleguide#file-tree), noms de fichiers du [guide actuel](https://angular.dev/style-guide) (`fiche-plante.ts`, sans suffixe `.component`, sans `NgModule`) :
+Dossiers du [guide de style Angular v17](https://v17.angular.io/guide/styleguide#file-tree), noms de fichiers du [guide actuel](https://angular.dev/style-guide) (`user-profile.ts`, sans suffixe `.component`, sans `NgModule`) :
 
 ```
 src/app/
-  core/            services uniques de l'app, types des fiches, constantes
-  shared/          ce que plusieurs onglets partagent
-  <onglet>/        collection, semis, tourbieres, registre, sauvegarde
-    <composant>/   un dossier par composant : .ts, .html et .spec.ts
-    shared/        ce que plusieurs composants de l'onglet partagent
+  core/                services uniques de l'app, modèles de données, constantes
+  shared/              ce que plusieurs fonctionnalités partagent
+  <fonctionnalite>/    un dossier par fonctionnalité
+    <composant>/       un dossier par composant : .ts, .html et .spec.ts
+    shared/            ce que plusieurs composants de la fonctionnalité partagent
 ```
 
 - La logique métier est en fonctions pures (sans DOM, réseau, stockage ni horloge), testées unitairement. Les services font les accès externes ; les composants affichent et appellent, sans règle métier.
@@ -68,7 +68,7 @@ src/app/
 - Préfère les fonctions pures et `const`. Utilise les classes seulement quand un état encapsulé le justifie.
 - Typage explicite des paramètres et des retours des fonctions exportées.
 - Nommage : des noms métier explicites, pas d'abréviations (`calculerTotalTTC`, pas `calc`). Fonctions = verbe, booléens = `est`/`a`/`peut` ou `is`/`has`/`can`.
-- Chaque variable, constante, paramètre (y compris ceux des fonctions fléchées courtes) et propriété porte un nom qui dit ce qu'il contient : `plante`, `observation`, `cultivarA`, pas `p`, `o`, `a`. Pas de nom d'une ou deux lettres ni d'abréviation (`res`, `nb`, `idx`, `po`). Seule exception : `i` et `j` comme compteurs de boucle `for`.
+- Chaque variable, constante, paramètre (y compris ceux des fonctions fléchées courtes) et propriété porte un nom qui dit ce qu'il contient : `client`, `commande`, `produitA`, pas `c`, `cmd`, `a`. Pas de nom d'une ou deux lettres ni d'abréviation (`res`, `nb`, `idx`, `po`). Seule exception : `i` et `j` comme compteurs de boucle `for`.
 - Fonctions courtes : au-delà d'une trentaine de lignes, envisage un découpage.
 - Gestion d'erreurs : jamais de `catch` vide. Soit on traite l'erreur, soit on la propage.
 
@@ -96,7 +96,7 @@ src/app/
 4. **Séparer les intentions** : ne mélange pas refactoring et nouvelle fonctionnalité dans la même étape.
 5. **Règle du boy-scout** : tu peux améliorer légèrement le code que tu touches (nom, petite extraction), mais signale tout refactoring plus large au lieu de le faire.
 6. **Résumé final** : indique ce qui a changé, pourquoi, et ce qui reste à faire ou te paraît risqué.
-7. **Numéro de version** : chaque PR monte le champ `version` de `package.json` (avec `npm version <numéro> --no-git-tag-version`, qui met aussi `package-lock.json` à jour). Le deuxième chiffre pour une nouvelle fonction (3.6.1 → 3.7.0), le dernier pour une correction ou un nettoyage (3.6.0 → 3.6.1). C'est la seule source du numéro : l'onglet Sauvegarde et le cache hors connexion le reprennent.
+7. **Numéro de version** : chaque PR monte le champ `version` de `package.json` (avec `npm version <numéro> --no-git-tag-version`, qui met aussi `package-lock.json` à jour). Le deuxième chiffre pour une nouvelle fonction (1.2.3 → 1.3.0), le dernier pour une correction ou un nettoyage (1.2.3 → 1.2.4). C'est la seule source du numéro de version.
 
 ## Definition of Done
 
