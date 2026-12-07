@@ -6,32 +6,34 @@
    --------------------------
    • L'app est écrite avec Angular. Chaque écran est un « composant » : un
      fichier .ts (ce que fait l'écran) et un fichier .html (ce qu'il affiche),
-     rangés par onglet dans ecrans/.
+     dans un dossier à son nom, rangé dans le dossier de son onglet.
    • app.html contient le cadre fixe : la zone <main id="view"> où s'affiche
      l'écran en cours, la barre d'onglets en bas, les messages temporaires et
      la visionneuse de photos.
    • La navigation passe par l'adresse après le « # » (ex. #/plante/P012) :
      app.routes.ts dit quel écran afficher pour chaque adresse.
-   • Les données restent sur le téléphone (services/donnees.service.ts et
-     services/photos.service.ts) : localStorage pour les fiches, IndexedDB
+   • Les données restent sur le téléphone (core/donnees.service.ts et
+     core/photos.service.ts) : localStorage pour les fiches, IndexedDB
      pour les photos. data/*.json sont les données de départ (collection,
      registre ICPS, conseils de culture).
 
    Plan des dossiers
    -----------------
-     modeles/ ..... forme des données (Plante, Semis, Tourbiere, Cultivar…)
-     outils/ ...... réglages fixes et petites fonctions (textes, dates, CSV, zip)
-     services/ .... données partagées par tous les écrans (fiches, photos,
-                    registre, navigation, messages, sauvegarde)
-     partage/ ..... morceaux réutilisés (barre du haut, photos, icônes…)
-     ecrans/ ...... un dossier par onglet, un composant par écran
+     core/ ........ services uniques de l'app (fiches, photos, registre ICPS,
+                    navigation, messages), forme des données (modeles/)
+                    et réglages fixes (constantes.ts)
+     shared/ ...... morceaux réutilisés (barre du haut, photos, icônes…) et
+                    petites fonctions (textes, dates, fiches)
+     collection/, semis/, tourbieres/, registre/, sauvegarde/
+                    un dossier par onglet : un sous-dossier par écran, et
+                    shared/ pour ce que plusieurs écrans de l'onglet partagent
    ===================================================================== */
 import { Component, inject } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
-import { Visionneuse } from './partage/visionneuse';
-import { DonneesService } from './services/donnees.service';
-import { NavigationService } from './services/navigation.service';
-import { ToastService } from './services/toast.service';
+import { Visionneuse } from './shared/visionneuse';
+import { DonneesService } from './core/donnees.service';
+import { NavigationService } from './core/navigation.service';
+import { ToastService } from './core/toast.service';
 
 @Component({
   selector: 'lbc-racine',

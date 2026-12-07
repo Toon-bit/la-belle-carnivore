@@ -22,23 +22,23 @@
      Sauvegarde                #/reglages                  Sauvegarde
    Une adresse inconnue affiche la Collection. */
 import { Routes } from '@angular/router';
-import { EditionPlante } from './ecrans/collection/edition-plante';
-import { FichePlante } from './ecrans/collection/fiche-plante';
-import { ListeCollection } from './ecrans/collection/liste-collection';
-import { EditionPollinisation } from './ecrans/pollinisations/edition-pollinisation';
-import { FichePollinisation } from './ecrans/pollinisations/fiche-pollinisation';
-import { ListePollinisations } from './ecrans/pollinisations/liste-pollinisations';
-import { EnVente } from './ecrans/registre/en-vente';
-import { Especes } from './ecrans/registre/especes';
-import { FicheCultivar } from './ecrans/registre/fiche-cultivar';
-import { ListeRegistre } from './ecrans/registre/liste-registre';
-import { Sauvegarde } from './ecrans/sauvegarde/sauvegarde';
-import { EditionSemis } from './ecrans/semis/edition-semis';
-import { FicheSemis } from './ecrans/semis/fiche-semis';
-import { ListeSemis } from './ecrans/semis/liste-semis';
-import { EditionTourbiere } from './ecrans/tourbieres/edition-tourbiere';
-import { FicheTourbiere } from './ecrans/tourbieres/fiche-tourbiere';
-import { ListeTourbieres } from './ecrans/tourbieres/liste-tourbieres';
+import { EditionPlante } from './collection/edition-plante/edition-plante';
+import { FichePlante } from './collection/fiche-plante/fiche-plante';
+import { ListeCollection } from './collection/liste-collection/liste-collection';
+import { EditionPollinisation } from './semis/edition-pollinisation/edition-pollinisation';
+import { FichePollinisation } from './semis/fiche-pollinisation/fiche-pollinisation';
+import { ListePollinisations } from './semis/liste-pollinisations/liste-pollinisations';
+import { EnVente } from './registre/en-vente/en-vente';
+import { Especes } from './registre/especes/especes';
+import { FicheCultivar } from './registre/fiche-cultivar/fiche-cultivar';
+import { ListeRegistre } from './registre/liste-registre/liste-registre';
+import { Sauvegarde } from './sauvegarde/sauvegarde/sauvegarde';
+import { EditionSemis } from './semis/edition-semis/edition-semis';
+import { FicheSemis } from './semis/fiche-semis/fiche-semis';
+import { ListeSemis } from './semis/liste-semis/liste-semis';
+import { EditionTourbiere } from './tourbieres/edition-tourbiere/edition-tourbiere';
+import { FicheTourbiere } from './tourbieres/fiche-tourbiere/fiche-tourbiere';
+import { ListeTourbieres } from './tourbieres/liste-tourbieres/liste-tourbieres';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', component: ListeCollection },

@@ -2,10 +2,10 @@
 import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter, withComponentInputBinding, withHashLocation } from '@angular/router';
 import { routes } from './app.routes';
-import { DonneesService } from './services/donnees.service';
-import { NavigationService } from './services/navigation.service';
-import { PhotosService } from './services/photos.service';
-import { RegistreService } from './services/registre.service';
+import { DonneesService } from './core/donnees.service';
+import { NavigationService } from './core/navigation.service';
+import { PhotosService } from './core/photos.service';
+import { RegistreService } from './core/registre.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [

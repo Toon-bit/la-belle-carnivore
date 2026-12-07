@@ -47,24 +47,37 @@ L'ordre de priorité en cas de conflit est : **comportement correct > lisibilit�
 
 ## Architecture
 
-Sépare strictement trois couches :
+Arborescence du guide de style Angular : un dossier par fonctionnalité, pas de dossier par type de fichier (`components/`, `services/`, `modeles/`). Repères : l'arborescence du [guide v17](https://v17.angular.io/guide/styleguide#file-tree) pour les dossiers `core/` et `shared/`, et le [guide actuel](https://angular.dev/style-guide) pour les noms de fichiers (Angular 22 : composants autonomes, aucun `NgModule`).
 
 ```
 src/
-  domain/   Logique métier : fonctions et types purs. Aucun accès au DOM,
-            au réseau, au stockage ni à l'horloge. 100 % testable unitairement.
-  infra/    Accès externes : API (fetch), localStorage, etc. Implémente des
-            interfaces définies par le domaine.
-  ui/       Lecture et écriture du DOM, gestion des événements. Appelle le
-            domaine, ne contient aucune règle métier.
-  main.ts   Point d'entrée : assemble les couches (injection des dépendances).
+  main.ts                 Point d'entrée : démarre l'app (app.config.ts).
+  index.html
+  styles/                 Styles globaux, une feuille par onglet.
+  app/
+    app.ts|html|spec.ts   Composant racine.
+    app.config.ts         Fournisseurs de l'app.
+    app.routes.ts         Routes.
+    core/                 Services uniques de l'app, utilisés par plusieurs
+                          fonctionnalités (données, navigation, toast…), et
+                          types des fiches.
+    shared/               Composants, filtres et fonctions pures utilisés par
+                          plusieurs fonctionnalités.
+    <fonctionnalite>/     Un dossier par onglet : collection, semis (avec les
+                          pollinisations), tourbieres, registre, sauvegarde.
+      <ecran>/            Un dossier par écran : <ecran>.ts|html|spec.ts.
+      shared/             Services, types et fonctions pures propres à cette
+                          fonctionnalité, utilisés par plusieurs de ses écrans.
 ```
 
-- Les dépendances vont toujours vers `domain/`, jamais l'inverse.
-- Un gestionnaire d'événement fait au plus : lire l'entrée, appeler le domaine, afficher le résultat.
-- Pas d'état global mutable partagé entre modules.
-
-<!-- Si la structure actuelle diffère, la migrer progressivement, sans tout réécrire d'un coup. -->
+- Fichiers : mots séparés par des tirets, sans suffixe de type (`fiche-plante.ts`, pas `fiche-plante.component.ts`). Le `.ts`, le `.html` et le `.spec.ts` d'un composant sont côte à côte et portent le même nom.
+- Un fichier, un concept (un composant, un service ou un ensemble de fonctions sur un même sujet). Pas de nom fourre-tout (`utils.ts`, `helpers.ts`).
+- Un fichier va dans le dossier le plus proche de ceux qui l'utilisent : l'écran, puis le `shared/` de la fonctionnalité, puis `shared/` ou `core/`. On le remonte quand une deuxième fonctionnalité en a besoin.
+- Un écran n'importe jamais un fichier d'un autre écran ni d'une autre fonctionnalité : ce qui est partagé passe par un `shared/` ou par `core/`.
+- Logique métier en fonctions pures, dans des fichiers sans Angular (ex. `shared/possession.ts`) : aucun accès au DOM, au réseau, au stockage ni à l'horloge ; 100 % testables unitairement.
+- Les services Angular (`<nom>.service.ts`, comme `donnees.service.ts`) font les accès externes (fetch, localStorage, IndexedDB) et appellent ces fonctions pures.
+- Un composant ne contient aucune règle métier : un gestionnaire d'événement fait au plus lire l'entrée, appeler une fonction pure ou un service, afficher le résultat.
+- Pas d'état global mutable hors des services de `core/`.
 
 ## TypeScript
 
@@ -89,7 +102,7 @@ src/
 ## Tests
 
 - Framework : Vitest, lancé par le builder `@angular/build:unit-test` (cible `test` de `angular.json`, environnement jsdom) pour l'app ; `node --test`, sans dépendance, pour les scripts Node de `scripts/`. Les tests de l'app sont rangés à côté du fichier testé (`csv.ts` → `csv.spec.ts`) et importent `describe`, `it`, `expect` depuis `vitest`.
-- Tout nouveau code du `domain/` arrive avec ses tests.
+- Toute nouvelle fonction pure de logique métier arrive avec ses tests.
 - Toute correction de bug commence par un test qui reproduit le bug.
 - Les tests décrivent un comportement, pas une implémentation : un refactoring ne doit pas les casser.
 - Nom des tests : `<ce qui est testé> <dans quelle situation> <résultat attendu>`.

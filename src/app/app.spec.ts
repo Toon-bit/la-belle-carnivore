@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { afterEach, describe, expect, it } from 'vitest';
 import { App } from './app';
-import { DonneesService } from './services/donnees.service';
+import { DonneesService } from './core/donnees.service';
 
 async function afficher(erreurDemarrage: string | null): Promise<HTMLElement> {
   TestBed.configureTestingModule({ providers: [provideRouter([])] });

@@ -1,7 +1,7 @@
 /* Réglages de TypeScript et du compilateur Angular.
    Typage strict partout, y compris dans les fichiers HTML des écrans
    (strictTemplates) : la compilation échoue si le code ne respecte pas les
-   modèles de src/app/modeles/. */
+   modèles de src/app/core/modeles/. */
 {
   "compileOnSave": false,
   "compilerOptions": {
