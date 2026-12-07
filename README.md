@@ -14,18 +14,16 @@ L'app est écrite avec **Angular** (version 22), en TypeScript strict.
 |---|---|
 | `src/app/app.ts`, `app.html` | Le cadre de l'app (écran en cours, barre d'onglets, messages, visionneuse). Le plan détaillé est en tête de `app.ts`. |
 | `src/app/app.routes.ts` | Quelle adresse (`#/plante/P012`…) affiche quel écran. |
-| `src/app/ecrans/` | Un dossier par onglet (`collection`, `semis`, `tourbieres`, `registre`, `sauvegarde`, plus `pollinisations` pour le sous-menu Semis → Pollinisation), un composant par écran : un fichier `.ts` (ce que fait l'écran) et un fichier `.html` (ce qu'il affiche). |
-| `src/app/partage/` | Morceaux réutilisés : barre du haut, bandeau de photos, visionneuse, miniatures, icônes… |
-| `src/app/services/` | Données partagées par tous les écrans : fiches (`donnees`), photos, registre ICPS, navigation, messages, export / import (`sauvegarde`). |
-| `src/app/modeles/` | Forme des données (`Plante`, `Semis`, `Tourbiere`, `Cultivar`, réglages…) : la compilation refuse tout code, y compris dans les `.html`, qui ne les respecte pas. |
-| `src/app/outils/` | Réglages fixes (champs, colonnes CSV) et petites fonctions (textes, dates, CSV, zip). |
+| `src/app/core/` | Services uniques de l'app : fiches (`donnees`), photos, registre ICPS, navigation, messages. Aussi la forme des données (`modeles/` : `Plante`, `Semis`, `Tourbiere`, `Cultivar`, réglages… ; la compilation refuse tout code, y compris dans les `.html`, qui ne les respecte pas) et les réglages fixes (`constantes.ts` : champs, colonnes CSV). |
+| `src/app/shared/` | Morceaux réutilisés par plusieurs onglets : barre du haut, bandeau de photos, visionneuse, miniatures, icônes… et petites fonctions (textes, dates, fiches, règle « je l'ai »). |
+| `src/app/collection/`, `semis/`, `tourbieres/`, `registre/`, `sauvegarde/` | Un dossier par onglet (les pollinisations sont dans `semis/`), avec un sous-dossier par écran : un fichier `.ts` (ce que fait l'écran) et un fichier `.html` (ce qu'il affiche). Le `shared/` de chaque onglet contient ce que ses écrans partagent (ex. `sauvegarde/shared/` : export / import, CSV, zip). Organisation suivant le guide de style Angular (voir `CLAUDE.md`). |
 | `src/styles/` | Styles en SCSS : `style.scss` pour le commun, puis un fichier par onglet ; polices dans `fonts/`. |
 | `public/` | Fichiers copiés tels quels : `sw.js` (hors connexion), `manifest.webmanifest`, `data/`, `icons/`. |
 | `scripts/apres-compilation.mjs` | Après la compilation Angular : version, date du relevé des offres et liste des fichiers hors connexion dans `dist/sw.js`. |
 | `scripts/releve-en-vente.mjs` | Relevé mensuel des offres « En vente » (voir plus bas) ; `scripts/releve/sites.mjs` lit chaque site, `scripts/releve/rapprochement.mjs` applique les règles de rapprochement avec l'ICPS. |
 | `public/data/especes.json` | Espèces, sous-espèces, variétés et formes de Sarracenia (Registre → Espèces), d'après http://www.sarracenia.fr/. |
 | `public/data/en-vente.json` | Cultivars de Sarracenia en vente sur les sites des pépinières (Registre → En vente) : nom ICPS, nom sur le site, site, taille, prix, disponibilité, lien. Relevé automatique chaque mois (voir plus bas). |
-| Journal des plantes | Observations datées de chaque plante (fleurs, urnes ou pièges, notes), sur sa fiche. Rangées à part (localStorage `lbc.journal.v1`) et exportées dans `journal.csv` du zip ; chaque ligne porte l'identifiant de sa plante (`plante` = P012…). Champs selon le genre : `src/app/outils/journal.ts`. |
+| Journal des plantes | Observations datées de chaque plante (fleurs, urnes ou pièges, notes), sur sa fiche. Rangées à part (localStorage `lbc.journal.v1`) et exportées dans `journal.csv` du zip ; chaque ligne porte l'identifiant de sa plante (`plante` = P012…). Champs selon le genre : `src/app/collection/shared/journal.ts`. |
 | `docs/format-nouvelles-plantes.md` | Format du CSV « Nouvelles plantes » (onglet Sauvegarde). |
 | `.github/workflows/publier.yml` | Compilation et mise en ligne automatiques à chaque envoi. |
 | `.github/workflows/releve-en-vente.yml` | Relevé des offres en vente le 1er de chaque mois, puis publication. |
