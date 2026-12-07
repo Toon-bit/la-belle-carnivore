@@ -13,7 +13,7 @@ import { NavigationService } from '../../services/navigation.service';
 import { ToastService } from '../../services/toast.service';
 
 /** Champs du formulaire */
-const CHAMPS_POLLIN = ['mere', 'pere', 'statut', 'date', 'date_recolte', 'notes'];
+const CHAMPS_POLLINISATION = ['mere', 'pere', 'statut', 'date', 'date_recolte', 'notes'];
 
 /** Plantes proposées comme parents, regroupées par genre */
 interface GroupeParents { genre: string; plantes: { id: string; nom: string }[] }
@@ -46,7 +46,7 @@ export class EditionPollinisation implements OnInit {
     this.existante = id ? liste.find(x => x.id === id) || null : null;
     if (id && !this.existante) { this.introuvable = true; return; }
     const p: Partial<Pollinisation> = this.existante ? { ...this.existante } : { statut: 'réalisée', date: dateDuJour() };
-    for (const k of CHAMPS_POLLIN) this.valeurs[k] = String(p[k] ?? '');
+    for (const k of CHAMPS_POLLINISATION) this.valeurs[k] = String(p[k] ?? '');
     this.statut.set(p.statut || 'réalisée');
     // Les carnivores de la collection, rangées par genre puis par nom
     const parGenre = new Map<string, { id: string; nom: string }[]>();
@@ -95,7 +95,7 @@ export class EditionPollinisation implements OnInit {
     const ex = this.existante, plantes = this.donnees.plantes();
     // (la mère et le père viennent d'être vérifiés, l'identifiant est ajouté plus bas)
     const donnees = { ...(ex || {}) } as Pollinisation;
-    for (const k of CHAMPS_POLLIN) { if (val(k)) donnees[k] = val(k); else delete donnees[k]; }
+    for (const k of CHAMPS_POLLINISATION) { if (val(k)) donnees[k] = val(k); else delete donnees[k]; }
     // Le nom des parents est gardé avec la fiche : il reste lisible si une plante disparaît.
     const nomDe = (id: string): string => { const pl: Plante | undefined = plantes.find(x => x.id === id); return pl ? nomComplet(pl) : String((ex && (ex.mere === id ? ex.mere_nom : ex.pere === id ? ex.pere_nom : '')) || id); };
     donnees.mere_nom = nomDe(val('mere'));

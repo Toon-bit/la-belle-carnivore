@@ -1,6 +1,6 @@
 /* outils/csv.ts — conversion fiches ⇄ tableau CSV (lisible dans Excel ou Numbers) */
 import { FicheBase, Observation, Plante, Pollinisation, ResultatCSV, Semis, Tourbiere } from '../modeles';
-import { COLONNES_CSV, COLONNES_JOURNAL, COLONNES_POLLIN, COLONNES_SEMIS, COLONNES_TOURB } from './constantes';
+import { COLONNES_CSV, COLONNES_JOURNAL, COLONNES_POLLINISATIONS, COLONNES_SEMIS, COLONNES_TOURBIERES } from './constantes';
 import { dateDePhoto, datesDe, photosDe } from './fiches';
 import { comparateurFrancais } from './texte';
 
@@ -20,9 +20,9 @@ function fichesVersCSV<T extends FicheBase>(fiches: T[], colonnes: string[], val
 // Une fonction par fichier : collection.csv, semis.csv, tourbieres.csv, journal.csv, pollinisations.csv.
 export const versCSV = (plantes: Plante[]): string => fichesVersCSV(plantes, COLONNES_CSV, (plante, colonne) => colonne === 'photos' ? colonnePhotos(plante) : plante[colonne]);
 export const versCSVSemis = (semis: Semis[]): string => fichesVersCSV(semis, COLONNES_SEMIS, (unSemis, colonne) => colonne === 'photos' ? colonnePhotos(unSemis) : colonne === 'dates' ? datesDe(unSemis).join('|') : unSemis[colonne]);
-export const versCSVTourb = (tourbieres: Tourbiere[]): string => fichesVersCSV(tourbieres, COLONNES_TOURB, (tourbiere, colonne) => colonne === 'photos' ? colonnePhotos(tourbiere) : tourbiere[colonne]);
+export const versCSVTourbieres = (tourbieres: Tourbiere[]): string => fichesVersCSV(tourbieres, COLONNES_TOURBIERES, (tourbiere, colonne) => colonne === 'photos' ? colonnePhotos(tourbiere) : tourbiere[colonne]);
 export const versCSVJournal = (journal: Observation[]): string => fichesVersCSV(journal, COLONNES_JOURNAL, (observation, colonne) => observation[colonne]);
-export const versCSVPollin = (pollinisations: Pollinisation[]): string => fichesVersCSV(pollinisations, COLONNES_POLLIN, (pollinisation, colonne) => pollinisation[colonne]);
+export const versCSVPollinisations = (pollinisations: Pollinisation[]): string => fichesVersCSV(pollinisations, COLONNES_POLLINISATIONS, (pollinisation, colonne) => pollinisation[colonne]);
 
 // Découpe le texte d'un CSV en lignes et colonnes (séparateur virgule ou point-virgule).
 export function lireCSV(texte: string): string[][] {

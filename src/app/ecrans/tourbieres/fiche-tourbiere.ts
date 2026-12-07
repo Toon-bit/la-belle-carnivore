@@ -86,7 +86,7 @@ export class FicheTourbiere {
     this.toast.afficher(fichiers.length > 1 ? `Ajout de ${fichiers.length} photos…` : 'Ajout de la photo…');
     const n = await this.photos.ajouter(t, fichiers, true, m => this.toast.afficher(m));
     if (!n) return;
-    this.donnees.sauverTourb();
+    this.donnees.sauverTourbieres();
     this.toast.afficher(n > 1 ? `${n} photos ajoutées` : 'Photo ajoutée');
   }
 

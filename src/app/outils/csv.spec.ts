@@ -2,7 +2,7 @@
    d'export (collection.csv, semis.csv…) et la lecture des CSV importés. */
 import { describe, expect, it } from 'vitest';
 import { Plante, Pollinisation, Semis } from '../modeles';
-import { COLONNES_CSV, COLONNES_POLLIN } from './constantes';
+import { COLONNES_CSV, COLONNES_POLLINISATIONS } from './constantes';
 import { csvVersFiches, lireCSV, versCSV, versCSVSemis } from './csv';
 
 const BOM = '﻿';
@@ -103,7 +103,7 @@ describe('csvVersFiches', () => {
   });
 
   it('accepte une autre colonne obligatoire (« mere » pour les pollinisations)', () => {
-    const r = csvVersFiches<Pollinisation>([['id', 'mere', 'pere'], ['X001', 'P001', 'P002'], ['X002', '', 'P003']], COLONNES_POLLIN, 'X', 'mere');
+    const r = csvVersFiches<Pollinisation>([['id', 'mere', 'pere'], ['X001', 'P001', 'P002'], ['X002', '', 'P003']], COLONNES_POLLINISATIONS, 'X', 'mere');
     expect(r.plantes).toEqual([{ id: 'X001', mere: 'P001', pere: 'P002' }]);
     expect(r.ignorees).toBe(1);
   });

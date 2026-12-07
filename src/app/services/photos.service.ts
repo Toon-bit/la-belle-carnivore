@@ -7,7 +7,7 @@
    miniature de 160 px (identifiant + « -m »). Même base qu'avant Angular. */
 import { Injectable, inject } from '@angular/core';
 import { Fiche, IdPhoto } from '../modeles';
-import { CLE_AVANT_IMPORT, CLE_SEMIS_AVANT_IMPORT, CLE_TOURB_AVANT_IMPORT } from '../outils/constantes';
+import { CLE_AVANT_IMPORT, CLE_SEMIS_AVANT_IMPORT, CLE_TOURBIERES_AVANT_IMPORT } from '../outils/constantes';
 import { datePrise } from '../outils/dates';
 import { nouvelIdPhoto, photosDe } from '../outils/fiches';
 import { DonneesService } from './donnees.service';
@@ -115,7 +115,7 @@ export class PhotosService {
   async nettoyer(): Promise<void> {
     const donnees = this.donnees;
     const utiles = new Set<IdPhoto>([...donnees.plantes(), ...donnees.semis(), ...donnees.tourbieres()].flatMap(photosDe));
-    for (const cle of [CLE_AVANT_IMPORT, CLE_SEMIS_AVANT_IMPORT, CLE_TOURB_AVANT_IMPORT]) {
+    for (const cle of [CLE_AVANT_IMPORT, CLE_SEMIS_AVANT_IMPORT, CLE_TOURBIERES_AVANT_IMPORT]) {
       try { JSON.parse(localStorage.getItem(cle) || '[]').forEach((fiche: Fiche) => photosDe(fiche).forEach(id => utiles.add(id))); } catch (erreur) { /* copie illisible */ }
     }
     for (const id of await this.cles()) if (!utiles.has(id.replace(/-m$/, ''))) await this.effacer(id);

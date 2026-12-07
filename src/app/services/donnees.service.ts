@@ -13,7 +13,7 @@
    (ou enregistrer(sorte)). */
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { ConseilGenre, Meta, Observation, Plante, Pollinisation, Semis, SorteFiche, Tourbiere } from '../modeles';
-import { CLE_JOURNAL, CLE_META, CLE_PLANTES, CLE_POLLIN, CLE_SEMIS, CLE_TOURB, GENRES_PRINCIPAUX } from '../outils/constantes';
+import { CLE_JOURNAL, CLE_META, CLE_PLANTES, CLE_POLLINISATIONS, CLE_SEMIS, CLE_TOURBIERES, GENRES_PRINCIPAUX } from '../outils/constantes';
 import { integrerGraines } from '../outils/fiches';
 import { dateDuJour, comparateurFrancais } from '../outils/texte';
 import { ToastService } from './toast.service';
@@ -61,13 +61,13 @@ export class DonneesService {
   // liste prévient les écrans, même quand une fiche a été modifiée sur place.
   sauver(): void { this.plantes.set(this.plantes().slice()); this.ecrire(CLE_PLANTES, this.plantes()); }
   sauverSemis(): void { this.semis.set(this.semis().slice()); this.ecrire(CLE_SEMIS, this.semis()); }
-  sauverTourb(): void { this.tourbieres.set(this.tourbieres().slice()); this.ecrire(CLE_TOURB, this.tourbieres()); }
-  sauverPollinisations(): void { this.pollinisations.set(this.pollinisations().slice()); this.ecrire(CLE_POLLIN, this.pollinisations()); }
+  sauverTourbieres(): void { this.tourbieres.set(this.tourbieres().slice()); this.ecrire(CLE_TOURBIERES, this.tourbieres()); }
+  sauverPollinisations(): void { this.pollinisations.set(this.pollinisations().slice()); this.ecrire(CLE_POLLINISATIONS, this.pollinisations()); }
   sauverJournal(): void { this.journal.set(this.journal().slice()); this.ecrire(CLE_JOURNAL, this.journal()); }
   // Enregistre la liste d'une sorte de fiche (utilisé par les photos).
   enregistrer(sorte: SorteFiche): void {
     if (sorte === 'semis') this.sauverSemis();
-    else if (sorte === 'tourbiere') this.sauverTourb();
+    else if (sorte === 'tourbiere') this.sauverTourbieres();
     else this.sauver();
   }
   // Enregistre seulement les informations de suivi (ex. date du dernier export).
@@ -96,9 +96,9 @@ export class DonneesService {
     this.meta.set(meta);
     this.plantes.set(plantes);
     this.semis.set(JSON.parse(localStorage.getItem(CLE_SEMIS) || '[]'));
-    this.tourbieres.set(JSON.parse(localStorage.getItem(CLE_TOURB) || '[]'));
+    this.tourbieres.set(JSON.parse(localStorage.getItem(CLE_TOURBIERES) || '[]'));
     this.journal.set(JSON.parse(localStorage.getItem(CLE_JOURNAL) || '[]'));
-    this.pollinisations.set(JSON.parse(localStorage.getItem(CLE_POLLIN) || '[]'));
+    this.pollinisations.set(JSON.parse(localStorage.getItem(CLE_POLLINISATIONS) || '[]'));
     // Les plantes « graines » partent dans l'onglet Semis
     const migration = integrerGraines(this.plantes(), this.semis());
     if (migration.nombreGraines) {
