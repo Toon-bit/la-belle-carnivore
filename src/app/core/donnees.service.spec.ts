@@ -59,3 +59,31 @@ describe('DonneesService.retirer', () => {
     expect(enregistres()).toEqual(['S001', 'S002', 'S003']);
   });
 });
+
+describe('DonneesService.remplacer', () => {
+  const ENREGISTREES = {
+    [CLE_PLANTES]: [{ id: 'P001', nom: 'a' }, { id: 'P002', nom: 'b' }],
+    [CLE_SEMIS]: [{ id: 'S001', nom: 'a' }, { id: 'S002', nom: 'b' }],
+    [CLE_TOURBIERES]: [{ id: 'T001', nom: 'a' }, { id: 'T002', nom: 'b' }],
+  };
+  const enregistres = (cle: string): unknown => JSON.parse(localStorage.getItem(cle) || 'null');
+
+  for (const [sorte, cle, id] of [['plantes', CLE_PLANTES, 'P002'], ['semis', CLE_SEMIS, 'S002'], ['tourbieres', CLE_TOURBIERES, 'T002']] as const) {
+    it(`remplacer dans les ${sorte} met la nouvelle fiche à la place de celle de même identifiant, enregistre, et ne touche pas aux autres listes`, async () => {
+      const donnees = await charger(ENREGISTREES);
+      const autres = Object.keys(ENREGISTREES).filter(autreCle => autreCle !== cle);
+      const autresAvant = autres.map(enregistres);
+      donnees.remplacer(sorte, { id, nom: 'b modifié' });
+      const attendue = [ENREGISTREES[cle][0], { id, nom: 'b modifié' }];
+      expect(donnees.liste(sorte)()).toEqual(attendue);
+      expect(enregistres(cle)).toEqual(attendue);
+      expect(autres.map(enregistres)).toEqual(autresAvant);
+    });
+  }
+
+  it('remplacer une fiche absente laisse la liste telle quelle', async () => {
+    const donnees = await charger(ENREGISTREES);
+    donnees.remplacer('semis', { id: 'S009', nom: 'z' });
+    expect(donnees.semis()).toEqual(ENREGISTREES[CLE_SEMIS]);
+  });
+});
