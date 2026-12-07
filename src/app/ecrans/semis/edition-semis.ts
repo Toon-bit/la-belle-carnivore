@@ -25,7 +25,7 @@ const CHAMPS_SEMIS = ['genre', 'nom', 'code', 'fournisseur', 'canal', 'date_acqu
 })
 export class EditionSemis implements OnInit {
   private readonly donnees = inject(DonneesService);
-  private readonly nav = inject(NavigationService);
+  private readonly navigation = inject(NavigationService);
   private readonly toast = inject(ToastService);
 
   /** Identifiant du semis à modifier (rien pour un nouveau semis) */
@@ -46,7 +46,7 @@ export class EditionSemis implements OnInit {
   protected readonly dates = signal<{ numero: number; valeur: string }[]>([]);
   private prochaine = 0;
   protected readonly erreurNom = signal(false);
-  protected readonly confirmeSup = signal(false);
+  protected readonly confirmeSuppression = signal(false);
   private valeurs: Record<string, string> = {};
 
   ngOnInit(): void {
@@ -72,7 +72,7 @@ export class EditionSemis implements OnInit {
     this.canaux = this.donnees.valeursConnues('canal');
     for (const champ of CHAMPS_SEMIS) this.valeurs[champ] = String(this.brouillon[champ] ?? '');
     this.dates.set((datesDe(this.brouillon).length ? datesDe(this.brouillon) : ['']).map(valeur => ({ numero: this.prochaine++, valeur })));
-    this.nav.formModifie = false;
+    this.navigation.formModifie = false;
   }
 
   protected valeur(champ: string): string { return this.valeurs[champ] || ''; }
@@ -80,10 +80,10 @@ export class EditionSemis implements OnInit {
   saisie(evenement: Event): void {
     const element = evenement.target as HTMLInputElement;
     if (element.name && element.name !== 'date') this.valeurs[element.name] = element.value;
-    this.nav.formModifie = true;
+    this.navigation.formModifie = true;
   }
   // Une date modifiée dans sa ligne
-  majDate(numero: number, evenement: Event): void {
+  modifierDate(numero: number, evenement: Event): void {
     const valeur = (evenement.target as HTMLInputElement).value;
     this.dates.update(dates => dates.map(date => date.numero === numero ? { numero: numero, valeur } : date));
   }
@@ -91,19 +91,19 @@ export class EditionSemis implements OnInit {
   plusDate(): void {
     const numero = this.prochaine++;
     this.dates.update(dates => [...dates, { numero: numero, valeur: dateDuJour() }]);
-    this.nav.formModifie = true;
+    this.navigation.formModifie = true;
     setTimeout(() => document.querySelector<HTMLInputElement>('#dates .ligne-date:last-child input')?.focus());
   }
   retirerDate(numero: number): void {
     this.dates.update(dates => dates.filter(date => date.numero !== numero));
-    this.nav.formModifie = true;
+    this.navigation.formModifie = true;
   }
 
   annuler(): void {
     const existant = this.existant;
-    if (this.nav.formModifie && !confirm(existant ? 'Abandonner les modifications de ce semis ?' : 'Abandonner ce nouveau semis ?')) return;
-    this.nav.formModifie = false;
-    this.nav.retour(existant ? `/semis/${existant.id}` : '/semis');
+    if (this.navigation.formModifie && !confirm(existant ? 'Abandonner les modifications de ce semis ?' : 'Abandonner ce nouveau semis ?')) return;
+    this.navigation.formModifie = false;
+    this.navigation.retour(existant ? `/semis/${existant.id}` : '/semis');
   }
 
   enregistrer(evenement: Event): void {
@@ -117,7 +117,7 @@ export class EditionSemis implements OnInit {
     const semis = this.donnees.semis().slice(), existant = this.existant;
     if (existant) semis[semis.indexOf(existant)] = donnees;
     else { donnees.id = nouvelId(semis, 'S'); semis.push(donnees); }
-    this.nav.formModifie = false;
+    this.navigation.formModifie = false;
     this.donnees.semis.set(semis);
     this.donnees.sauverSemis();
     // Graines semées : la pollinisation d'origine passe à « graines récoltées » si ce n'était pas fait
@@ -129,28 +129,28 @@ export class EditionSemis implements OnInit {
     }
     this.toast.afficher(existant ? 'Semis enregistré' : 'Semis ajouté');
     // (un semis fait depuis une pollinisation ramène à la fiche de celle-ci)
-    this.nav.revenirA(!existant && this.origine ? `/semis/pollinisations/${this.origine.pollinisation.id}` : '/semis');
+    this.navigation.revenirA(!existant && this.origine ? `/semis/pollinisations/${this.origine.pollinisation.id}` : '/semis');
   }
 
   supprimer(): void {
     const existant = this.existant;
     if (!existant) return;
-    if (!this.confirmeSup()) {
-      this.confirmeSup.set(true);
-      setTimeout(() => this.confirmeSup.set(false), 4000);
+    if (!this.confirmeSuppression()) {
+      this.confirmeSuppression.set(true);
+      setTimeout(() => this.confirmeSuppression.set(false), 4000);
       return;
     }
     const position = this.donnees.semis().indexOf(existant);
     this.donnees.semis.set(this.donnees.semis().filter(semis => semis !== existant));
-    this.nav.formModifie = false;
+    this.navigation.formModifie = false;
     this.donnees.sauverSemis();
     this.toast.afficher(`${nomComplet(existant)} supprimé`, { label: 'Annuler', executer: () => {
       const listeSemis = this.donnees.semis().slice(); listeSemis.splice(position, 0, existant);
       this.donnees.semis.set(listeSemis);
       this.donnees.sauverSemis();
       this.toast.afficher('Semis restauré');
-      this.nav.aller(`/semis/${existant.id}`);
+      this.navigation.aller(`/semis/${existant.id}`);
     } });
-    this.nav.revenirA('/semis');
+    this.navigation.revenirA('/semis');
   }
 }

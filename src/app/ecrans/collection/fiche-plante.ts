@@ -68,13 +68,13 @@ export class FichePlante {
   protected readonly vue = computed(() => {
     const plante = this.plante();
     if (!plante) return null;
-    const fourn = champsFournisseur(plante);
+    const champsDuFournisseur = champsFournisseur(plante);
     let aMarque = false, marqueFiche = false;
     // genre, catégorie, espèce ou groupe, type et forme sont déjà dans le titre et le sous-titre
     const redit = (champDefini: Champ): boolean => champDefini.colonne === 'genre' || champDefini.colonne === 'categorie' || champDefini.colonne === 'forme' || champDefini.colonne === 'groupe' || champDefini.colonne === 'type';
     // Une ligne de la fiche, avec la mention « ❦ fournisseur » si la valeur vient du site du fournisseur
     const ligne = (label: string, colonne: string, repere = ''): LigneFiche => {
-      const marque = fourn.has(colonne);
+      const marque = champsDuFournisseur.has(colonne);
       if (marque) aMarque = true;
       const valeur = String(plante[colonne]);
       return { label, texte: formatValeur(colonne, valeur), lien: lienDe(colonne, valeur), marque, repere };
@@ -123,7 +123,7 @@ export class FichePlante {
       ligneGenre,
       marqueFiche,
       marqueCulture: aMarque,
-      infos: plante.infos_completees && !fourn.size ? plante.infos_completees : '',
+      infos: plante.infos_completees && !champsDuFournisseur.size ? plante.infos_completees : '',
     };
   });
 }

@@ -25,46 +25,46 @@ import { NavigationService } from '../../services/navigation.service';
 export class Especes {
   protected readonly especes = inject(EspecesService);
   private readonly donnees = inject(DonneesService);
-  private readonly nav = inject(NavigationService);
+  private readonly navigation = inject(NavigationService);
   // Recherche et espèce choisie (gardées quand on change d'écran)
-  private readonly ui = inject(AffichageService).preferences;
-  protected readonly q = signal(this.ui.especes.recherche);
-  protected readonly choix = signal(this.ui.especes.espece);
+  private readonly preferences = inject(AffichageService).preferences;
+  protected readonly recherche = signal(this.preferences.especes.recherche);
+  protected readonly choix = signal(this.preferences.especes.espece);
   /** Message si le fichier n'a pas pu être lu */
   protected readonly erreur = signal('');
 
   constructor() {
     const dejaLa = !!this.especes.donnees();
     this.especes.charger()
-      .then(() => { if (!dejaLa) this.nav.restaurerDefilement(); })
-      .catch(err => this.erreur.set(err instanceof Error && err.message || 'erreur inconnue'));
+      .then(() => { if (!dejaLa) this.navigation.restaurerDefilement(); })
+      .catch(erreur => this.erreur.set(erreur instanceof Error && erreur.message || 'erreur inconnue'));
   }
 
   protected readonly source = computed(() => this.especes.donnees()?.source || '');
   // Puces : « Toutes » puis une par espèce
-  protected readonly filtres = computed(() => ['Toutes', ...(this.especes.donnees()?.especes || []).map(e => e.espece)]);
+  protected readonly filtres = computed(() => ['Toutes', ...(this.especes.donnees()?.especes || []).map(espece => espece.espece)]);
 
   // Espèces affichées : filtre de la puce, puis recherche dans les noms et descriptions
   protected readonly liste = computed(() => {
-    const q = texteSimplifie(this.q()).trim(), choix = this.choix();
-    const plantes = this.donnees.plantes().filter(p => p.genre === 'Sarracenia');
+    const rechercheSimplifiee = texteSimplifie(this.recherche()).trim(), choix = this.choix();
+    const plantes = this.donnees.plantes().filter(plante => plante.genre === 'Sarracenia');
     return (this.especes.donnees()?.especes || [])
-      .filter(e => choix === 'Toutes' || e.espece === choix)
-      .map(e => {
-        const titre = texteSimplifie(`sarracenia ${e.espece}`);
-        const taxons = e.taxons.filter(t => !q || titre.includes(q) || texteSimplifie(`${t.nom} ${t.description}`).includes(q));
+      .filter(espece => choix === 'Toutes' || espece.espece === choix)
+      .map(espece => {
+        const titre = texteSimplifie(`sarracenia ${espece.espece}`);
+        const taxons = espece.taxons.filter(taxon => !rechercheSimplifiee || titre.includes(rechercheSimplifiee) || texteSimplifie(`${taxon.nom} ${taxon.description}`).includes(rechercheSimplifiee));
         return {
-          e,
-          lignes: taxons.map((t): LigneFiche => ({ label: t.nom, texte: t.description })),
+          espece,
+          lignes: taxons.map((taxon): LigneFiche => ({ label: taxon.nom, texte: taxon.description })),
           // mes plantes de cette espèce (champ « Espèce ou groupe », ou nom qui commence par l'espèce)
-          miennes: plantes.filter(p => texteSimplifie(p.groupe) === e.espece || texteSimplifie(p.nom).split(/[\s,]/)[0] === e.espece)
-            .sort((a, b) => comparateurFrancais.compare(a.nom, b.nom)),
-          trouve: !q || taxons.length > 0 || texteSimplifie(e.note).includes(q),
+          miennes: plantes.filter(plante => texteSimplifie(plante.groupe) === espece.espece || texteSimplifie(plante.nom).split(/[\s,]/)[0] === espece.espece)
+            .sort((planteA, planteB) => comparateurFrancais.compare(planteA.nom, planteB.nom)),
+          trouve: !rechercheSimplifiee || taxons.length > 0 || texteSimplifie(espece.note).includes(rechercheSimplifiee),
         };
       })
-      .filter(x => x.trouve);
+      .filter(section => section.trouve);
   });
 
-  chercher(ev: Event): void { const v = (ev.target as HTMLInputElement).value; this.q.set(v); this.ui.especes.recherche = v; }
-  filtrer(f: string): void { this.choix.set(f); this.ui.especes.espece = f; }
+  chercher(evenement: Event): void { const texte = (evenement.target as HTMLInputElement).value; this.recherche.set(texte); this.preferences.especes.recherche = texte; }
+  filtrer(filtre: string): void { this.choix.set(filtre); this.preferences.especes.espece = filtre; }
 }

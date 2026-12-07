@@ -41,7 +41,7 @@ import { ToastService } from './services/toast.service';
 })
 export class App {
   protected readonly donnees = inject(DonneesService);
-  protected readonly nav = inject(NavigationService);
+  protected readonly navigation = inject(NavigationService);
   protected readonly toast = inject(ToastService);
 
   /** Message affiché à la place de l'app si les données n'ont pas pu être chargées */

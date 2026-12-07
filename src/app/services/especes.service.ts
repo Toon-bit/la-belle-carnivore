@@ -12,11 +12,11 @@ export class EspecesService {
   // Charge le fichier seulement quand on en a besoin (une seule fois).
   charger(): Promise<FichierEspeces> {
     if (!this.chargement) {
-      this.chargement = fetch('data/especes.json').then(async r => {
-        if (!r.ok) throw new Error(`fichier introuvable (${r.status})`);
-        const d: FichierEspeces = await r.json();
-        this.donnees.set(d);
-        return d;
+      this.chargement = fetch('data/especes.json').then(async reponse => {
+        if (!reponse.ok) throw new Error(`fichier introuvable (${reponse.status})`);
+        const fichier: FichierEspeces = await reponse.json();
+        this.donnees.set(fichier);
+        return fichier;
       });
       this.chargement.catch(() => { this.chargement = null; });
     }

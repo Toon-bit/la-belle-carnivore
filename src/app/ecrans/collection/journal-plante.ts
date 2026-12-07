@@ -16,8 +16,8 @@ import { NavigationService } from '../../services/navigation.service';
 import { ToastService } from '../../services/toast.service';
 
 /** Champs du formulaire (la date est obligatoire) */
-const CHAMPS_OBS = ['date', 'nb_fleurs', 'couleur_fleurs', 'nb_pieges', 'taille_pieges', 'couleur_pieges', 'nervures', 'opercule', 'notes'] as const;
-type ChampObs = typeof CHAMPS_OBS[number];
+const CHAMPS_OBSERVATION = ['date', 'nb_fleurs', 'couleur_fleurs', 'nb_pieges', 'taille_pieges', 'couleur_pieges', 'nervures', 'opercule', 'notes'] as const;
+type ChampObs = typeof CHAMPS_OBSERVATION[number];
 // Champs proposant les valeurs déjà saisies dans le journal
 const SUGGESTIONS: ChampObs[] = ['couleur_fleurs', 'couleur_pieges', 'nervures', 'opercule'];
 
@@ -29,7 +29,7 @@ const SUGGESTIONS: ChampObs[] = ['couleur_fleurs', 'couleur_pieges', 'nervures',
 })
 export class JournalPlante {
   private readonly donnees = inject(DonneesService);
-  private readonly nav = inject(NavigationService);
+  private readonly navigation = inject(NavigationService);
   private readonly toast = inject(ToastService);
   readonly plante = input.required<Plante>();
 
@@ -54,26 +54,26 @@ export class JournalPlante {
   /** Formulaire ouvert : '' pour une nouvelle observation, l'identifiant pour une modification, null fermé */
   protected readonly ouvert = signal<string | null>(null);
   protected readonly erreurDate = signal(false);
-  protected readonly confirmeSup = signal(false);
+  protected readonly confirmeSuppression = signal(false);
   private valeurs: Partial<Record<ChampObs, string>> = {};
 
   protected valeur(champ: ChampObs): string { return this.valeurs[champ] || ''; }
 
   ouvrir(observation?: Observation): void {
     this.valeurs = {};
-    for (const champ of CHAMPS_OBS) this.valeurs[champ] = observation ? String(observation[champ] ?? '') : '';
+    for (const champ of CHAMPS_OBSERVATION) this.valeurs[champ] = observation ? String(observation[champ] ?? '') : '';
     if (!observation) this.valeurs.date = dateDuJour();
-    this.erreurDate.set(false); this.confirmeSup.set(false);
+    this.erreurDate.set(false); this.confirmeSuppression.set(false);
     this.ouvert.set(observation ? observation.id : '');
     setTimeout(() => document.getElementById('journal-form')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
   }
-  fermer(): void { this.ouvert.set(null); this.nav.formModifie = false; }
+  fermer(): void { this.ouvert.set(null); this.navigation.formModifie = false; }
 
   saisie(evenement: Event): void {
     const element = evenement.target as HTMLInputElement;
     if (element.name) this.valeurs[element.name as ChampObs] = element.value;
     if (element.name === 'date' && element.value) this.erreurDate.set(false);
-    this.nav.formModifie = true;
+    this.navigation.formModifie = true;
   }
 
   enregistrer(evenement: Event): void {
@@ -85,7 +85,7 @@ export class JournalPlante {
     const journal = this.donnees.journal().slice();
     const existante = id ? journal.find(observation => observation.id === id) : undefined;
     const observation: Observation = { ...(existante || {}), id: existante ? existante.id : nouvelId(journal, 'O'), plante: plante.id, nom: nomComplet(plante), date: valeurSaisie('date') };
-    for (const champ of CHAMPS_OBS) { if (champ !== 'date') { if (valeurSaisie(champ)) observation[champ] = valeurSaisie(champ); else delete observation[champ]; } }
+    for (const champ of CHAMPS_OBSERVATION) { if (champ !== 'date') { if (valeurSaisie(champ)) observation[champ] = valeurSaisie(champ); else delete observation[champ]; } }
     if (existante) journal[journal.indexOf(existante)] = observation; else journal.push(observation);
     this.donnees.journal.set(journal);
     this.donnees.sauverJournal();
@@ -97,9 +97,9 @@ export class JournalPlante {
     const id = this.ouvert();
     const existante = id ? this.donnees.journal().find(observation => observation.id === id) : undefined;
     if (!existante) return;
-    if (!this.confirmeSup()) {
-      this.confirmeSup.set(true);
-      setTimeout(() => this.confirmeSup.set(false), 4000);
+    if (!this.confirmeSuppression()) {
+      this.confirmeSuppression.set(true);
+      setTimeout(() => this.confirmeSuppression.set(false), 4000);
       return;
     }
     const position = this.donnees.journal().indexOf(existante);

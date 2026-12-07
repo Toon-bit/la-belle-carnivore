@@ -71,7 +71,7 @@ export class DonneesService {
     else this.sauver();
   }
   // Enregistre seulement les informations de suivi (ex. date du dernier export).
-  majMeta(changement: Partial<Meta>): void {
+  mettreAJourMeta(changement: Partial<Meta>): void {
     this.meta.update(ancienne => ({ ...ancienne, ...changement }));
     localStorage.setItem(CLE_META, JSON.stringify(this.meta()));
   }

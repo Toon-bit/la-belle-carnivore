@@ -23,7 +23,7 @@ export class SauvegardeService {
   private readonly donnees = inject(DonneesService);
   private readonly photos = inject(PhotosService);
   private readonly toast = inject(ToastService);
-  private readonly nav = inject(NavigationService);
+  private readonly navigation = inject(NavigationService);
 
   /** Vrai si une copie des données d'avant le dernier import est gardée */
   aCopieAvantImport(): boolean { return !!localStorage.getItem(CLE_AVANT_IMPORT); }
@@ -66,7 +66,7 @@ export class SauvegardeService {
       document.body.appendChild(lien); lien.click(); lien.remove();
       setTimeout(() => URL.revokeObjectURL(url), 5000);
     }
-    donnees.majMeta({ export: Date.now() });
+    donnees.mettreAJourMeta({ export: Date.now() });
     this.toast.afficher('Export prêt');
   }
 
@@ -198,7 +198,7 @@ export class SauvegardeService {
     donnees.meta.update(ancienne => ({ ...ancienne, importe: dateDuJour() }));
     donnees.sauver(); donnees.sauverSemis(); donnees.sauverTourbieres(); donnees.sauverJournal(); donnees.sauverPollinisations();
     this.toast.afficher(bilan, { label: 'Annuler', executer: () => this.annulerImport(plantesAvant, importeAvant, semisAvant, tourbieresAvant, journalAvant, pollinisationsAvant) });
-    this.nav.aller('/');
+    this.navigation.aller('/');
   }
 
   /* ---------- Import de nouvelles plantes (CSV) ----------
@@ -249,6 +249,6 @@ export class SauvegardeService {
     localStorage.removeItem(CLE_JOURNAL_AVANT_IMPORT);
     localStorage.removeItem(CLE_POLLINISATIONS_AVANT_IMPORT);
     this.toast.afficher(`Données d’avant l’import restaurées (${donnees.plantes().length} plantes, ${donnees.semis().length} semis)`);
-    this.nav.aller('/');
+    this.navigation.aller('/');
   }
 }

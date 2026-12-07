@@ -13,15 +13,15 @@
       <fieldset class="plantes-tourbiere"><legend>Plantes</legend>
         <p class="aide">Cochez les plantes de votre collection qui sont dans cette tourbière.@if (choisies().size) { <strong>{{ choisies().size }} cochée{{ choisies().size > 1 ? 's' : '' }}.</strong>}</p>
         @if (donnees.plantes().length) {
-        <div class="recherche"><svg lbc-loupe></svg><input type="search" placeholder="Rechercher une plante" [value]="q()" (input)="chercher($event)" (keydown.enter)="$event.preventDefault()" autocomplete="off" enterkeyhint="search"></div>
-        @for (g of groupesPlantes(); track g.genre) {<h3 class="groupe-titre">{{ g.genre }}</h3>
-          @for (p of g.plantes; track p.id) {<label class="case"><input type="checkbox" [checked]="choisies().has(p.id)" (change)="cocher(p.id, $event)"><span><lbc-nom [genre]="p.genre" [nom]="p.nom" />@if (p.ailleurs) { <span class="petit">· dans {{ p.ailleurs }}</span>}</span></label>}
+        <div class="recherche"><svg lbc-loupe></svg><input type="search" placeholder="Rechercher une plante" [value]="recherche()" (input)="chercher($event)" (keydown.enter)="$event.preventDefault()" autocomplete="off" enterkeyhint="search"></div>
+        @for (groupe of groupesPlantes(); track groupe.genre) {<h3 class="groupe-titre">{{ groupe.genre }}</h3>
+          @for (plante of groupe.plantes; track plante.id) {<label class="case"><input type="checkbox" [checked]="choisies().has(plante.id)" (change)="cocher(plante.id, $event)"><span><lbc-nom [genre]="plante.genre" [nom]="plante.nom" />@if (plante.ailleurs) { <span class="petit">· dans {{ plante.ailleurs }}</span>}</span></label>}
         }@empty {<p class="vide">Aucune plante ne correspond.</p>}
         }@else {<p class="vide">La collection est vide.</p>}
       </fieldset>
       <div class="actions">
         <button class="bouton" type="submit">Enregistrer</button>
-        @if (existante) {<button class="bouton" [class.danger]="!confirmeSup()" type="button" id="supprimer" (click)="supprimer()">{{ confirmeSup() ? 'Toucher encore pour confirmer la suppression' : 'Supprimer cette tourbière' }}</button>}
+        @if (existante) {<button class="bouton" [class.danger]="!confirmeSuppression()" type="button" id="supprimer" (click)="supprimer()">{{ confirmeSuppression() ? 'Toucher encore pour confirmer la suppression' : 'Supprimer cette tourbière' }}</button>}
       </div>
     </form>
 }

@@ -21,43 +21,43 @@ import { RegistreService } from '../../services/registre.service';
 })
 export class ListeRegistre {
   protected readonly registre = inject(RegistreService);
-  private readonly nav = inject(NavigationService);
+  private readonly navigation = inject(NavigationService);
   // Recherche et filtres (gardés quand on change d'écran)
-  private readonly r = inject(AffichageService).preferences.registre;
-  protected readonly q = signal(this.r.recherche);
-  protected readonly genre = signal(this.r.genre);
-  protected readonly possede = signal(this.r.possede);
+  private readonly preferences = inject(AffichageService).preferences.registre;
+  protected readonly recherche = signal(this.preferences.recherche);
+  protected readonly genre = signal(this.preferences.genre);
+  protected readonly possede = signal(this.preferences.possede);
   /** Message si le fichier du registre n'a pas pu être lu */
   protected readonly erreur = signal('');
 
   constructor() {
     const dejaLa = !!this.registre.registre();
     this.registre.charger()
-      .then(() => { if (!dejaLa) this.nav.restaurerDefilement(); })
-      .catch(err => this.erreur.set(err instanceof Error && err.message || 'erreur inconnue'));
+      .then(() => { if (!dejaLa) this.navigation.restaurerDefilement(); })
+      .catch(erreur => this.erreur.set(erreur instanceof Error && erreur.message || 'erreur inconnue'));
   }
 
-  protected readonly reg = computed(() => this.registre.registre() || []);
+  protected readonly cultivars = computed(() => this.registre.registre() || []);
   protected readonly filtres = computed(() => {
-    const comptes: Record<string, number> = { Tous: this.reg().length };
-    this.reg().forEach(e => { comptes[e.genre] = (comptes[e.genre] || 0) + 1; });
-    return ['Tous', ...GENRES_PRINCIPAUX].map(f => ({ nom: f, compte: comptes[f] || 0 }));
+    const comptes: Record<string, number> = { Tous: this.cultivars().length };
+    this.cultivars().forEach(cultivar => { comptes[cultivar.genre] = (comptes[cultivar.genre] || 0) + 1; });
+    return ['Tous', ...GENRES_PRINCIPAUX].map(filtre => ({ nom: filtre, compte: comptes[filtre] || 0 }));
   });
-  protected readonly nbPossedes = computed(() => this.reg().filter(e => this.registre.plantesDuCultivar(e).length).length);
+  protected readonly nombrePossedes = computed(() => this.cultivars().filter(cultivar => this.registre.plantesDuCultivar(cultivar).length).length);
 
   protected readonly liste = computed(() => {
-    const q = texteSimplifie(this.q()).trim(), genre = this.genre(), possede = this.possede();
-    let l = this.reg().filter(e =>
-      (genre === 'Tous' || e.genre === genre) &&
-      (!q || e.recherche.includes(q)));
-    const a = (e: Cultivar): boolean => this.registre.plantesDuCultivar(e).length > 0;
-    if (possede !== 'tous') l = l.filter(e => a(e) === (possede === 'oui'));
+    const rechercheSimplifiee = texteSimplifie(this.recherche()).trim(), genre = this.genre(), possede = this.possede();
+    let liste = this.cultivars().filter(cultivar =>
+      (genre === 'Tous' || cultivar.genre === genre) &&
+      (!rechercheSimplifiee || cultivar.recherche.includes(rechercheSimplifiee)));
+    const estPossede = (cultivar: Cultivar): boolean => this.registre.plantesDuCultivar(cultivar).length > 0;
+    if (possede !== 'tous') liste = liste.filter(cultivar => estPossede(cultivar) === (possede === 'oui'));
     // Par nom de cultivar (sans l'apostrophe du début), puis par genre
-    l.sort((x, y) => comparateurFrancais.compare(x.cultivar.replace(/^'/, ''), y.cultivar.replace(/^'/, '')) || comparateurFrancais.compare(x.genre, y.genre));
-    return l.map(e => ({ e, sous: [e.auteur, e.annee].filter(Boolean).join(' · '), possede: a(e) }));
+    liste.sort((cultivarA, cultivarB) => comparateurFrancais.compare(cultivarA.cultivar.replace(/^'/, ''), cultivarB.cultivar.replace(/^'/, '')) || comparateurFrancais.compare(cultivarA.genre, cultivarB.genre));
+    return liste.map(cultivar => ({ cultivar, sous: [cultivar.auteur, cultivar.annee].filter(Boolean).join(' · '), possede: estPossede(cultivar) }));
   });
 
-  chercher(ev: Event): void { const v = (ev.target as HTMLInputElement).value; this.q.set(v); this.r.recherche = v; }
-  filtrer(g: string): void { this.genre.set(g); this.r.genre = g; }
-  basculerPossede(ev: Event): void { const v = (ev.target as HTMLInputElement).checked ? 'oui' : 'tous'; this.possede.set(v); this.r.possede = v; }
+  chercher(evenement: Event): void { const texte = (evenement.target as HTMLInputElement).value; this.recherche.set(texte); this.preferences.recherche = texte; }
+  filtrer(genre: string): void { this.genre.set(genre); this.preferences.genre = genre; }
+  basculerPossede(evenement: Event): void { const choix = (evenement.target as HTMLInputElement).checked ? 'oui' : 'tous'; this.possede.set(choix); this.preferences.possede = choix; }
 }

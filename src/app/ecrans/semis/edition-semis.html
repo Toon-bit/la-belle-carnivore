@@ -14,7 +14,7 @@
           <div class="aide">Votre repère : étiquette du pot, numéro de lot…</div></label>
       </fieldset>
       <fieldset><legend>Dates de semis</legend>
-        <div id="dates">@for (date of dates(); track date.numero) {<div class="ligne-date"><input type="date" name="date" [value]="date.valeur" (input)="majDate(date.numero, $event)" (change)="majDate(date.numero, $event)" aria-label="Date de semis">
+        <div id="dates">@for (date of dates(); track date.numero) {<div class="ligne-date"><input type="date" name="date" [value]="date.valeur" (input)="modifierDate(date.numero, $event)" (change)="modifierDate(date.numero, $event)" aria-label="Date de semis">
     <button type="button" class="retirer" aria-label="Retirer cette date" (click)="retirerDate(date.numero)"><svg lbc-croix></svg></button></div>}</div>
         <button type="button" class="lien-btn" id="plus-date" (click)="plusDate()">+ Ajouter une date</button>
       </fieldset>
@@ -28,7 +28,7 @@
       </fieldset>
       <div class="actions">
         <button class="bouton" type="submit">Enregistrer</button>
-        @if (existant) {<button class="bouton" [class.danger]="!confirmeSup()" type="button" id="supprimer" (click)="supprimer()">{{ confirmeSup() ? 'Toucher encore pour confirmer la suppression' : 'Supprimer ce semis' }}</button>}
+        @if (existant) {<button class="bouton" [class.danger]="!confirmeSuppression()" type="button" id="supprimer" (click)="supprimer()">{{ confirmeSuppression() ? 'Toucher encore pour confirmer la suppression' : 'Supprimer ce semis' }}</button>}
       </div>
     </form>
 }

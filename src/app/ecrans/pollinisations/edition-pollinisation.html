@@ -25,7 +25,7 @@
       </fieldset>
       <div class="actions">
         <button class="bouton" type="submit">Enregistrer</button>
-        @if (existante) {<button class="bouton" [class.danger]="!confirmeSup()" type="button" id="supprimer" (click)="supprimer()">{{ confirmeSup() ? 'Toucher encore pour confirmer la suppression' : 'Supprimer cette pollinisation' }}</button>}
+        @if (existante) {<button class="bouton" [class.danger]="!confirmeSuppression()" type="button" id="supprimer" (click)="supprimer()">{{ confirmeSuppression() ? 'Toucher encore pour confirmer la suppression' : 'Supprimer cette pollinisation' }}</button>}
       </div>
     </form>
 }

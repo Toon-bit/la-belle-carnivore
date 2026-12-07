@@ -28,7 +28,7 @@ interface Rangee { champs: ChampFormulaire[] }
 export class EditionPlante implements OnInit {
   private readonly donnees = inject(DonneesService);
   private readonly registre = inject(RegistreService);
-  private readonly nav = inject(NavigationService);
+  private readonly navigation = inject(NavigationService);
   private readonly toast = inject(ToastService);
 
   /** Identifiant de la plante à modifier (rien pour une nouvelle plante) */
@@ -41,7 +41,7 @@ export class EditionPlante implements OnInit {
   protected readonly pret = signal(false);
   protected sections: { titre: string; rangees: Rangee[] }[] = [];
   protected readonly erreurNom = signal(false);
-  protected readonly confirmeSup = signal(false);
+  protected readonly confirmeSuppression = signal(false);
   /** Genre choisi dans la liste : un des GENRES_FORMULAIRE, « Autre » ou rien */
   protected readonly genreChoix = signal('');
   /** Genre saisi à la main quand « Autre » est choisi */
@@ -89,7 +89,7 @@ export class EditionPlante implements OnInit {
       }
       return { titre: section.titre, rangees };
     });
-    this.nav.formModifie = false;
+    this.navigation.formModifie = false;
     this.pret.set(true);
   }
 
@@ -105,14 +105,14 @@ export class EditionPlante implements OnInit {
       this.valeurs['genre'] = element.value;
     } else this.valeurs[element.name] = element.value;
     this.genre.set(this.valeurs['genre'].trim());
-    this.nav.formModifie = true;
+    this.navigation.formModifie = true;
   }
 
   annuler(): void {
     const existante = this.existante;
-    if (this.nav.formModifie && !confirm(existante ? 'Abandonner les modifications de cette fiche ?' : 'Abandonner cette nouvelle plante ?')) return;
-    this.nav.formModifie = false;
-    this.nav.retour(existante ? `/plante/${existante.id}` : '/');
+    if (this.navigation.formModifie && !confirm(existante ? 'Abandonner les modifications de cette fiche ?' : 'Abandonner cette nouvelle plante ?')) return;
+    this.navigation.formModifie = false;
+    this.navigation.retour(existante ? `/plante/${existante.id}` : '/');
   }
 
   enregistrer(evenement: Event): void {
@@ -133,12 +133,12 @@ export class EditionPlante implements OnInit {
     const plantes = this.donnees.plantes().slice();
     if (existante) {
       // Un champ repris de la fiche fournisseur et modifié par vous n'est plus marqué « fournisseur »
-      const fourn = champsFournisseur(existante);
+      const champsDuFournisseur = champsFournisseur(existante);
       let infos = existante.infos_completees || '';
-      if (fourn.size) {
-        for (const colonne of [...fourn]) if ((existante[colonne] || '') !== (donnees[colonne] || '')) fourn.delete(colonne);
+      if (champsDuFournisseur.size) {
+        for (const colonne of [...champsDuFournisseur]) if ((existante[colonne] || '') !== (donnees[colonne] || '')) champsDuFournisseur.delete(colonne);
         const prefixe = (/^(.*?fiche fournisseur[^:]*:)/.exec(infos) || [])[1];
-        infos = fourn.size ? `${prefixe} ${[...fourn].join(', ')}` : '';
+        infos = champsDuFournisseur.size ? `${prefixe} ${[...champsDuFournisseur].join(', ')}` : '';
       }
       if (infos) donnees.infos_completees = infos;
       if (photosDe(existante).length) { donnees.photos = photosDe(existante); if (existante.datesPhotos) donnees.datesPhotos = existante.datesPhotos; }
@@ -149,33 +149,33 @@ export class EditionPlante implements OnInit {
       donnees.id = nouvelId(plantes, 'P');
       plantes.push(donnees);
     }
-    this.nav.formModifie = false;
+    this.navigation.formModifie = false;
     this.donnees.plantes.set(plantes);
     this.donnees.sauver();
     this.toast.afficher(existante ? 'Fiche enregistrée' : 'Plante ajoutée');
-    this.nav.revenirA(existante ? `/plante/${donnees.id}` : '/');
+    this.navigation.revenirA(existante ? `/plante/${donnees.id}` : '/');
   }
 
   // Supprimer : il faut toucher deux fois (le deuxième toucher dans les 4 secondes).
   supprimer(): void {
     const existante = this.existante;
     if (!existante) return;
-    if (!this.confirmeSup()) {
-      this.confirmeSup.set(true);
-      setTimeout(() => this.confirmeSup.set(false), 4000);
+    if (!this.confirmeSuppression()) {
+      this.confirmeSuppression.set(true);
+      setTimeout(() => this.confirmeSuppression.set(false), 4000);
       return;
     }
     const position = this.donnees.plantes().indexOf(existante);
     this.donnees.plantes.set(this.donnees.plantes().filter(plante => plante !== existante));
-    this.nav.formModifie = false;
+    this.navigation.formModifie = false;
     this.donnees.sauver();
     this.toast.afficher(`${nomComplet(existante)} supprimée`, { label: 'Annuler', executer: () => {
       const plantes = this.donnees.plantes().slice(); plantes.splice(position, 0, existante);
       this.donnees.plantes.set(plantes);
       this.donnees.sauver();
       this.toast.afficher('Plante restaurée');
-      this.nav.aller(`/plante/${existante.id}`);
+      this.navigation.aller(`/plante/${existante.id}`);
     } });
-    this.nav.revenirA('/');
+    this.navigation.revenirA('/');
   }
 }

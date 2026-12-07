@@ -7,11 +7,11 @@
 } @else if (!vente.donneesVente()) {
     <p class="vide">Chargement des offres…</p>
 } @else {
-    <p class="compteur capitales">{{ lignes().length }} offre{{ lignes().length > 1 ? 's' : '' }} · {{ nbCultivars() }} cultivar{{ nbCultivars() > 1 ? 's' : '' }} · {{ nbPossedes() }} dans ma collection</p>
+    <p class="compteur capitales">{{ lignes().length }} offre{{ lignes().length > 1 ? 's' : '' }} · {{ nombreCultivars() }} cultivar{{ nombreCultivars() > 1 ? 's' : '' }} · {{ nombrePossedes() }} dans ma collection</p>
     <div class="outils">
-      <div class="recherche"><svg lbc-loupe></svg><input type="search" id="q" placeholder="Rechercher un cultivar ou un site" [value]="q()" (input)="chercher($event)" autocomplete="off" enterkeyhint="search"></div>
+      <div class="recherche"><svg lbc-loupe></svg><input type="search" id="q" placeholder="Rechercher un cultivar ou un site" [value]="recherche()" (input)="chercher($event)" autocomplete="off" enterkeyhint="search"></div>
       <div class="puces" role="group" aria-label="Filtrer par site" lbcPuces>
-        @for (f of filtres(); track f.nom) {<button class="puce" [attr.aria-pressed]="site() === f.nom" (click)="filtrer(f.nom)">{{ f.nom }}<small>{{ f.compte }}</small></button>}
+        @for (filtre of filtres(); track filtre.nom) {<button class="puce" [attr.aria-pressed]="site() === filtre.nom" (click)="filtrer(filtre.nom)">{{ filtre.nom }}<small>{{ filtre.compte }}</small></button>}
       </div>
     </div>
     <div class="filtres">
@@ -19,18 +19,18 @@
         <option value="cultivar" [selected]="tri() === 'cultivar'">Cultivar</option>
         <option value="site" [selected]="tri() === 'site'">Site</option>
         <option value="prix" [selected]="tri() === 'prix'">Prix croissant</option></select></label>
-      <label><span class="capitales">Disponibilité</span><select (change)="dispo($event)">
+      <label><span class="capitales">Disponibilité</span><select (change)="filtrerDisponibilite($event)">
         <option value="toutes" [selected]="stock() === 'toutes'">Toutes</option>
         <option value="stock" [selected]="stock() === 'stock'">En stock</option></select></label>
     </div>
-    <div id="liste" class="en-vente">@for (g of groupes(); track g.cle) {
-      @if (g.titre) {<h3 class="groupe-titre">@if (g.genre) {<span><i>{{ g.genre }}</i> <span class="cv">{{ g.titre }}</span></span>} @else {{{ g.titre }}}
-        <span class="compte" [attr.aria-label]="g.lignes.length + ' offre' + (g.lignes.length > 1 ? 's' : '')">{{ g.lignes.length }}</span>
-        @if (g.miennes.length) {<a class="pastille oui" [routerLink]="['/plante', g.miennes[0].id]">je l’ai</a>}</h3>}
-      <ul class="liste">@for (l of g.lignes; track $index) {<li [class.rupture]="!l.o.stock"><a class="ligne" [href]="l.o.url" target="_blank" rel="noopener"><div class="corps">
-        <div class="nom">@if (tri() === 'cultivar') {{{ l.o.site }}} @else {<i>{{ l.genre }}</i> {{ l.cultivar }}}@if (l.moinsChere) { <span class="etiquette moins-chere">moins chère</span>}@if (tri() !== 'cultivar' && l.miennes.length) { <span class="etiquette je-l-ai">je l’ai</span>}</div>
-        <div class="sous">{{ sous(l) }}</div></div>
-        <div class="prix"><b>{{ l.prix }}</b><span>{{ l.o.stock ? 'en stock' : 'rupture' }}</span></div></a></li>}</ul>
+    <div id="liste" class="en-vente">@for (groupe of groupes(); track groupe.cle) {
+      @if (groupe.titre) {<h3 class="groupe-titre">@if (groupe.genre) {<span><i>{{ groupe.genre }}</i> <span class="cv">{{ groupe.titre }}</span></span>} @else {{{ groupe.titre }}}
+        <span class="compte" [attr.aria-label]="groupe.lignes.length + ' offre' + (groupe.lignes.length > 1 ? 's' : '')">{{ groupe.lignes.length }}</span>
+        @if (groupe.miennes.length) {<a class="pastille oui" [routerLink]="['/plante', groupe.miennes[0].id]">je l’ai</a>}</h3>}
+      <ul class="liste">@for (ligne of groupe.lignes; track $index) {<li [class.rupture]="!ligne.offre.stock"><a class="ligne" [href]="ligne.offre.url" target="_blank" rel="noopener"><div class="corps">
+        <div class="nom">@if (tri() === 'cultivar') {{{ ligne.offre.site }}} @else {<i>{{ ligne.genre }}</i> {{ ligne.cultivar }}}@if (ligne.moinsChere) { <span class="etiquette moins-chere">moins chère</span>}@if (tri() !== 'cultivar' && ligne.miennes.length) { <span class="etiquette je-l-ai">je l’ai</span>}</div>
+        <div class="sous">{{ sous(ligne) }}</div></div>
+        <div class="prix"><b>{{ ligne.prix }}</b><span>{{ ligne.offre.stock ? 'en stock' : 'rupture' }}</span></div></a></li>}</ul>
     }@empty {<p class="vide">Aucune offre ne correspond.</p>}</div>
     <p class="note-legende">Prix et disponibilités relevés le {{ releve() }} sur les sites des pépinières : vérifiez sur le site avant de commander. « Moins chère » : l’offre en stock la moins chère du cultivar, tous sites et toutes tailles confondus.</p>
 }

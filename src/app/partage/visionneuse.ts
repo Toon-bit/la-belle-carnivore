@@ -27,8 +27,8 @@ export class Visionneuse {
   /** Position de la photo affichée */
   protected readonly courant = signal(0);
   /** Vrai après un premier toucher sur « Supprimer » (il faut confirmer) */
-  protected readonly confirmeSup = signal(false);
-  private minuteurSup: ReturnType<typeof setTimeout> | undefined;
+  protected readonly confirmeSuppression = signal(false);
+  private minuteurSuppression: ReturnType<typeof setTimeout> | undefined;
 
   protected readonly etat = this.service.etat;
   protected readonly ids = computed(() => { const etat = this.etat(); return etat ? photosDe(etat.fiche) : []; });
@@ -46,7 +46,7 @@ export class Visionneuse {
     effect(() => {
       const etat = this.etat();
       if (!etat) return;
-      untracked(() => { this.courant.set(etat.depart); this.confirmeSup.set(false); });
+      untracked(() => { this.courant.set(etat.depart); this.confirmeSuppression.set(false); });
       afterNextRender(() => { const defilement = this.defile()?.nativeElement; if (defilement) defilement.scrollLeft = etat.depart * defilement.clientWidth; }, { injector: this.injector });
     });
   }
@@ -76,10 +76,10 @@ export class Visionneuse {
   supprimer(): void {
     const etat = this.etat();
     if (!etat) return;
-    if (!this.confirmeSup()) {
-      this.confirmeSup.set(true);
-      clearTimeout(this.minuteurSup);
-      this.minuteurSup = setTimeout(() => this.confirmeSup.set(false), 4000);
+    if (!this.confirmeSuppression()) {
+      this.confirmeSuppression.set(true);
+      clearTimeout(this.minuteurSuppression);
+      this.minuteurSuppression = setTimeout(() => this.confirmeSuppression.set(false), 4000);
       return;
     }
     const ids = this.ids(), i = this.courant(), retiree = ids[i];

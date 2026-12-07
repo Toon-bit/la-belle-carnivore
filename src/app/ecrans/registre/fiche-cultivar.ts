@@ -25,23 +25,23 @@ const CHAMPS: [keyof CultivarBrut, string][] = [
 export class FicheCultivar {
   private readonly registre = inject(RegistreService);
   /** Numéro du cultivar dans le registre, pris dans l'adresse */
-  readonly i = input.required<string>();
+  readonly position = input.required<string>();
   protected readonly erreur = signal('');
 
   constructor() {
-    this.registre.charger().catch(err => this.erreur.set(err instanceof Error && err.message || 'erreur inconnue'));
+    this.registre.charger().catch(erreur => this.erreur.set(erreur instanceof Error && erreur.message || 'erreur inconnue'));
   }
 
   protected readonly charge = computed(() => !!this.registre.registre());
   protected readonly vue = computed(() => {
-    const reg = this.registre.registre();
-    const e = reg ? reg[+this.i()] : undefined;
-    if (!e) return null;
+    const registre = this.registre.registre();
+    const cultivar = registre ? registre[+this.position()] : undefined;
+    if (!cultivar) return null;
     return {
-      e,
-      miennes: this.registre.plantesDuCultivar(e).map(p => ({ p, sous: [p.fournisseur, p.id].filter(Boolean).join(' · ') })),
-      champs: CHAMPS.filter(([k]) => e[k]).map(([k, label]): LigneFiche => ({ label, texte: String(e[k]) })),
-      lienEnLigne: `https://cpnames.carnivorousplants.org/Cultivars.php?name=${encodeURIComponent(e.genre)}`,
+      cultivar,
+      miennes: this.registre.plantesDuCultivar(cultivar).map(plante => ({ plante, sous: [plante.fournisseur, plante.id].filter(Boolean).join(' · ') })),
+      champs: CHAMPS.filter(([colonne]) => cultivar[colonne]).map(([colonne, label]): LigneFiche => ({ label, texte: String(cultivar[colonne]) })),
+      lienEnLigne: `https://cpnames.carnivorousplants.org/Cultivars.php?name=${encodeURIComponent(cultivar.genre)}`,
     };
   });
 }

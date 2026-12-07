@@ -8,15 +8,15 @@
     <p class="vide">Chargement des espèces…</p>
 } @else {
     <div class="outils">
-      <div class="recherche"><svg lbc-loupe></svg><input type="search" id="q" placeholder="Rechercher une variété ou une couleur" [value]="q()" (input)="chercher($event)" autocomplete="off" enterkeyhint="search"></div>
+      <div class="recherche"><svg lbc-loupe></svg><input type="search" id="q" placeholder="Rechercher une variété ou une couleur" [value]="recherche()" (input)="chercher($event)" autocomplete="off" enterkeyhint="search"></div>
       <div class="puces" role="group" aria-label="Filtrer par espèce" lbcPuces>
-        @for (f of filtres(); track f) {<button class="puce" [attr.aria-pressed]="choix() === f" (click)="filtrer(f)">@if (f === 'Toutes') {Toutes}@else{<i>{{ f }}</i>}</button>}
+        @for (filtre of filtres(); track filtre) {<button class="puce" [attr.aria-pressed]="choix() === filtre" (click)="filtrer(filtre)">@if (filtre === 'Toutes') {Toutes}@else{<i>{{ filtre }}</i>}</button>}
       </div>
     </div>
-    @for (x of liste(); track x.e.espece) {<section class="espece"><h3 class="groupe-titre"><i>Sarracenia {{ x.e.espece }}</i> <span class="compte" [attr.aria-label]="x.e.taxons.length + ' taxons'">{{ x.e.taxons.length }}</span></h3>
-      @if (x.e.note) {<p class="note-espece">{{ x.e.note }}@if (x.e.lien; as lien) { <a [href]="lien" target="_blank" rel="noopener">Voir la page</a>}</p>}
-      <dl class="champs">@for (l of x.lignes; track l.label) {<div lbc-champ [ligne]="l"></div>}</dl>
-      @if (x.miennes.length) {<h4 class="capitales titre-possede">Dans ma collection</h4><p class="petit possede-espece">@for (p of x.miennes; track p.id; let dernier = $last) {<a [routerLink]="['/plante', p.id]"><lbc-nom [nom]="p.nom" /></a>@if (!dernier) { · }}</p>}
+    @for (section of liste(); track section.espece.espece) {<section class="espece"><h3 class="groupe-titre"><i>Sarracenia {{ section.espece.espece }}</i> <span class="compte" [attr.aria-label]="section.espece.taxons.length + ' taxons'">{{ section.espece.taxons.length }}</span></h3>
+      @if (section.espece.note) {<p class="note-espece">{{ section.espece.note }}@if (section.espece.lien; as lien) { <a [href]="lien" target="_blank" rel="noopener">Voir la page</a>}</p>}
+      <dl class="champs">@for (ligne of section.lignes; track ligne.label) {<div lbc-champ [ligne]="ligne"></div>}</dl>
+      @if (section.miennes.length) {<h4 class="capitales titre-possede">Dans ma collection</h4><p class="petit possede-espece">@for (plante of section.miennes; track plante.id; let dernier = $last) {<a [routerLink]="['/plante', plante.id]"><lbc-nom [nom]="plante.nom" /></a>@if (!dernier) { · }}</p>}
     </section>}@empty {<p class="vide">Aucune espèce ne correspond.</p>}
     <p class="note-legende">Descriptions d’après <a [href]="source()" target="_blank" rel="noopener">sarracenia.fr</a>.</p>
 }
