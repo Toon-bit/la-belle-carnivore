@@ -213,6 +213,27 @@ describe('Export puis import d’une sauvegarde', () => {
     expect(contenuDesDonnees(donnees)).toEqual(DONNEES_COMPLETES);
   });
 
+  it('une photo illisible à l’export est signalée dans le message de fin, et le reste est exporté', async () => {
+    const { donnees, sauvegarde, photosStockees, fichierExporte } = preparerTelephone();
+    photosStockees.delete('phB');
+    vi.spyOn(TestBed.inject(PhotosService), 'lire').mockImplementation(async id => {
+      if (id === 'phC') throw new Error('lecture impossible');
+      return photosStockees.get(id);
+    });
+    await sauvegarde.exporter();
+    expect(TestBed.inject(ToastService).message()).toBe('Export prêt, mais il manque 2 photos illisibles');
+    photosStockees.clear();
+    await sauvegarde.appliquer(await sauvegarde.lireFichier(fichierExporte()), true);
+    expect(photosDe(donnees.plantes()[0])).toHaveLength(1);
+    expect(photosDe(donnees.tourbieres()[0])).toHaveLength(1);
+  });
+
+  it('un export complet se termine par « Export prêt »', async () => {
+    const { sauvegarde } = preparerTelephone();
+    await sauvegarde.exporter();
+    expect(TestBed.inject(ToastService).message()).toBe('Export prêt');
+  });
+
   it('une collection seule sans photo, exportée en simple CSV, se réimporte à l’identique', async () => {
     const { donnees, sauvegarde, fichierExporte } = preparerTelephone();
     for (const sorte of SORTES) donnees.liste(sorte).set([]);
