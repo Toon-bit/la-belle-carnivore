@@ -142,6 +142,8 @@ form.edition legend::after{content:"";flex:1;height:1px;background:var(--filet)}
 .deux{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
 .erreur{color:var(--bordeaux);font-size:15px;margin-top:4px}
 .petit{font-size:15px;color:var(--texte-2)}
+/* Identifiant en bas d'une fiche (« Fiche P001 ») */
+.identifiant-fiche{text-align:center;margin-top:18px}
 
 /* Barre d'onglets */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;background:var(--creme);border-top:1px solid var(--sapin);
