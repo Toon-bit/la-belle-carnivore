@@ -36,7 +36,7 @@ const mots = texte => simplifier(texte).replace(/'/g, '').split(/[^a-z0-9]+/).fi
 // Distance d'édition (lettres ajoutées, retirées ou changées), arrêtée au-delà de 2.
 function distance(texteA, texteB) {
   if (Math.abs(texteA.length - texteB.length) > 2) return 99;
-  let lignePrecedente = Array.from({ length: texteB.length + 1 }, (valeurIgnoree, j) => j);
+  let lignePrecedente = Array.from({ length: texteB.length + 1 }, (valeurIgnoree, colonne) => colonne);
   for (let i = 1; i <= texteA.length; i++) {
     const ligneCourante = [i];
     for (let j = 1; j <= texteB.length; j++) ligneCourante[j] = Math.min(lignePrecedente[j] + 1, ligneCourante[j - 1] + 1, lignePrecedente[j - 1] + (texteA[i - 1] === texteB[j - 1] ? 0 : 1));

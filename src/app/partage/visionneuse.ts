@@ -82,12 +82,12 @@ export class Visionneuse {
       this.minuteurSuppression = setTimeout(() => this.confirmeSuppression.set(false), 4000);
       return;
     }
-    const ids = this.ids(), i = this.courant(), retiree = ids[i];
-    etat.fiche.photos = ids.filter((photo, j) => j !== i);
+    const ids = this.ids(), rangCourant = this.courant(), retiree = ids[rangCourant];
+    etat.fiche.photos = ids.filter((photo, rang) => rang !== rangCourant);
     if (!etat.fiche.photos.length) delete etat.fiche.photos;
     this.terminer(etat);
     this.toast.afficher('Photo supprimée', { label: 'Annuler', executer: () => {
-      const photos = photosDe(etat.fiche); photos.splice(i, 0, retiree); etat.fiche.photos = photos;
+      const photos = photosDe(etat.fiche); photos.splice(rangCourant, 0, retiree); etat.fiche.photos = photos;
       this.donnees.enregistrer(etat.sorte);
       etat.apres();
     } });

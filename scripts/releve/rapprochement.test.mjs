@@ -45,7 +45,7 @@ describe('rapprocher : produits retenus', () => {
 });
 
 describe('rapprocher : produits écartés', () => {
-  const cas = [
+  const exemples = [
     ["Dionaea 'B52'", 'pas une Sarracenia'],
     ["Sarracenia flava x 'Leah Wilkerson'", 'croisement'],
     ['Sarracenia purpurea OP', 'OP'],
@@ -56,7 +56,7 @@ describe('rapprocher : produits écartés', () => {
     ['Sarracenia oreophila var. ornata sand mountain – O7 MK', 'localité'],
     ["Sarracenia leucophylla 'Burgundy'", "homonyme d'une autre espèce"],
   ];
-  for (const [nom, raison] of cas) {
+  for (const [nom, raison] of exemples) {
     it(`« ${nom} » est écarté (${raison})`, () => {
       assert.deepEqual(trouver(nom), { ecarte: raison });
     });

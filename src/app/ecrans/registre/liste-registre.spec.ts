@@ -23,10 +23,10 @@ async function afficher(plantes: Plante[] = []): Promise<HTMLElement> {
   return fixture.nativeElement as HTMLElement;
 }
 const lignes = (racine: HTMLElement): string[] =>
-  [...racine.querySelectorAll('#liste li .nom')].map(n => (n.textContent ?? '').replace(/\s+/g, ' ').trim());
+  [...racine.querySelectorAll('#liste li .nom')].map(element => (element.textContent ?? '').replace(/\s+/g, ' ').trim());
 const sousTitres = (racine: HTMLElement): string[] =>
-  [...racine.querySelectorAll('#liste li .sous')].map(n => (n.textContent ?? '').trim());
-async function stable(): Promise<void> { await new Promise(r => setTimeout(r)); }
+  [...racine.querySelectorAll('#liste li .sous')].map(element => (element.textContent ?? '').trim());
+async function stable(): Promise<void> { await new Promise(resultat => setTimeout(resultat)); }
 
 beforeEach(() => {
   vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(structuredClone(REGISTRE)))));
@@ -63,7 +63,7 @@ describe('Registre → Cultivars ICPS', () => {
 
   it('avec la puce d’un genre, ne garde que les cultivars de ce genre', async () => {
     const racine = await afficher();
-    const puce = [...racine.querySelectorAll<HTMLButtonElement>('.puce')].find(b => b.textContent?.startsWith('Sarracenia'));
+    const puce = [...racine.querySelectorAll<HTMLButtonElement>('.puce')].find(bouton => bouton.textContent?.startsWith('Sarracenia'));
     puce?.click();
     await stable();
     expect(lignes(racine)).toEqual(["Sarracenia 'Adrian Slack'", "Sarracenia 'Bella'"]);

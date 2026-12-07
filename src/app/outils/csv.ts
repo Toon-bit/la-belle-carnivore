@@ -58,7 +58,7 @@ export function csvVersFiches<T extends FicheBase>(lignes: string[][], colonnes:
   for (const ligne of lignes.slice(1)) {
     // (l'identifiant manquant est ajouté plus bas, le nom est vérifié juste après)
     const fiche = {} as FicheBase;
-    entetes.forEach((entete, i) => { if (connues.has(entete) && ligne[i] && ligne[i].trim()) fiche[entete] = ligne[i].trim(); });
+    entetes.forEach((entete, rang) => { if (connues.has(entete) && ligne[rang] && ligne[rang].trim()) fiche[entete] = ligne[rang].trim(); });
     if (!fiche[requis]) { ignorees++; continue; }
     fiches.push(fiche as T);
   }

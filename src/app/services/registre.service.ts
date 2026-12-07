@@ -19,8 +19,8 @@ export class RegistreService {
         const reponse = await fetch('data/registre.json');
         if (!reponse.ok) throw new Error(`fichier introuvable (${reponse.status})`);
         const bruts: CultivarBrut[] = await reponse.json();
-        const registre = bruts.map((brut, i): Cultivar => Object.assign(brut, {
-          position: i,
+        const registre = bruts.map((brut, rang): Cultivar => Object.assign(brut, {
+          position: rang,
           anneeEnNombre: parseInt(brut.annee || '', 10) || null,
           cle: cleSimplifiee(brut.genre + brut.cultivar),
           recherche: texteSimplifie([brut.genre, brut.cultivar, brut.commentaire, brut.auteur].join(' ')),

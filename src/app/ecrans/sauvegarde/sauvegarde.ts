@@ -31,7 +31,7 @@ export class Sauvegarde {
   protected readonly tourbieres = computed(() => pluriel(this.donnees.tourbieres().length, 'tourbière', 'tourbières'));
   protected readonly observations = computed(() => pluriel(this.donnees.journal().length, 'observation', 'observations'));
   protected readonly dateExport = computed(() => { const horodatage = this.donnees.meta().export; return horodatage ? new Date(horodatage).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : ''; });
-  protected readonly importe = computed(() => { const i = this.donnees.meta().importe; return i ? i.split('-').reverse().join('/') : '—'; });
+  protected readonly importe = computed(() => { const dateImport = this.donnees.meta().importe; return dateImport ? dateImport.split('-').reverse().join('/') : '—'; });
   // (relu à chaque changement des données : la copie est faite ou effacée en même temps)
   protected readonly avantImport = computed(() => { this.donnees.plantes(); return this.sauvegarde.aCopieAvantImport(); });
 

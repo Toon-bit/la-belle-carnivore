@@ -81,8 +81,8 @@ export class NavigationService {
   // Revient à « cible » en remontant l'historique si elle y est, sinon remplace la page courante.
   revenirA(cible: string): void {
     const pile = this.pile;
-    const i = pile.lastIndexOf(cible);
-    if (i >= 0 && i < pile.length - 1) { const pas = i - (pile.length - 1); pile.length = i + 1; this.saut = true; history.go(pas); }
+    const position = pile.lastIndexOf(cible);
+    if (position >= 0 && position < pile.length - 1) { const pas = position - (pile.length - 1); pile.length = position + 1; this.saut = true; history.go(pas); }
     else this.remplacer(cible);
   }
   // Affiche « cible » à la place de l'écran courant (sans l'empiler dans l'historique).

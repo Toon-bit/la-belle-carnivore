@@ -3,7 +3,7 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import { App } from './app/app';
 import { appConfig } from './app/app.config';
 
-bootstrapApplication(App, appConfig).catch(err => console.error(err));
+bootstrapApplication(App, appConfig).catch(erreur => console.error(erreur));
 
 // Service worker (sw.js) : permet d'ouvrir l'app sans connexion et de recevoir les mises à jour.
 if ('serviceWorker' in navigator) {
@@ -13,5 +13,5 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (avaitControleur && !recharge) { recharge = true; location.reload(); }
   });
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(r => r.update()).catch(() => {}));
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(enregistrement => enregistrement.update()).catch(() => {}));
 }

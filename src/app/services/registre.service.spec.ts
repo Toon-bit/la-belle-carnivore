@@ -29,8 +29,8 @@ function service(plantes: Plante[] = []): RegistreService {
 
 describe('RegistreService.charger', () => {
   it('numérote les cultivars, lit l’année en nombre et prépare la recherche sans accents ni majuscules', async () => {
-    const reg = await service().charger();
-    expect(reg.map(e => [e.position, e.anneeEnNombre, e.cle, e.recherche])).toEqual([
+    const registre = await service().charger();
+    expect(registre.map(cultivar => [cultivar.position, cultivar.anneeEnNombre, cultivar.cle, cultivar.recherche])).toEqual([
       [0, 2006, 'sarraceniabella', "sarracenia 'bella' hybride celebre b.rice"],
       [1, null, 'dionaeab52', "dionaea 'b52'  "],
     ]);
@@ -42,18 +42,18 @@ describe('RegistreService.charger', () => {
   });
 
   it('ne télécharge le fichier qu’une seule fois', async () => {
-    const s = service();
-    await s.charger();
-    await s.charger();
+    const registreService = service();
+    await registreService.charger();
+    await registreService.charger();
     expect(fetchFactice).toHaveBeenCalledTimes(1);
   });
 
   it('signale un fichier introuvable, puis permet de réessayer', async () => {
     fetchFactice.mockResolvedValueOnce(new Response('', { status: 404 }));
-    const s = service();
-    await expect(s.charger()).rejects.toThrow('fichier introuvable (404)');
-    expect(s.registre()).toBeNull();
-    await expect(s.charger()).resolves.toHaveLength(2);
+    const registreService = service();
+    await expect(registreService.charger()).rejects.toThrow('fichier introuvable (404)');
+    expect(registreService.registre()).toBeNull();
+    await expect(registreService.charger()).resolves.toHaveLength(2);
   });
 });
 
@@ -63,17 +63,17 @@ describe('RegistreService : cultivars de ma collection', () => {
   const sansNomIcps: Plante = { id: 'P003', genre: 'Sarracenia', nom: "'Bella'" };
 
   it('rattache une plante à un cultivar par son nom ICPS, avec ou sans le genre, sans tenir compte des majuscules ni de la ponctuation', async () => {
-    const s = service([bella, sansGenre, sansNomIcps]);
-    const [cultivarBella, b52] = await s.charger();
-    expect(s.plantesDuCultivar(cultivarBella).map(p => p.id)).toEqual(['P001', 'P002']);
-    expect(s.plantesDuCultivar(b52)).toEqual([]);
+    const registreService = service([bella, sansGenre, sansNomIcps]);
+    const [cultivarBella, cultivarB52] = await registreService.charger();
+    expect(registreService.plantesDuCultivar(cultivarBella).map(plante => plante.id)).toEqual(['P001', 'P002']);
+    expect(registreService.plantesDuCultivar(cultivarB52)).toEqual([]);
   });
 
   it('retrouve le cultivar d’une plante, ou rien si la plante n’a pas de nom ICPS', async () => {
-    const s = service();
-    await s.charger();
-    expect(s.cultivarDePlante(bella)?.cultivar).toBe("'Bella'");
-    expect(s.cultivarDePlante(sansNomIcps)).toBeNull();
+    const registreService = service();
+    await registreService.charger();
+    expect(registreService.cultivarDePlante(bella)?.cultivar).toBe("'Bella'");
+    expect(registreService.cultivarDePlante(sansNomIcps)).toBeNull();
   });
 
   it('ne retrouve aucun cultivar tant que le registre n’est pas chargé', () => {

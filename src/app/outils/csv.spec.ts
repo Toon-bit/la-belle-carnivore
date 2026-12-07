@@ -5,7 +5,7 @@ import { Plante, Pollinisation, Semis } from '../modeles';
 import { COLONNES_CSV, COLONNES_POLLINISATIONS } from './constantes';
 import { csvVersFiches, lireCSV, versCSV, versCSVSemis } from './csv';
 
-const BOM = '﻿';
+const MARQUE_UTF8 = '﻿';
 
 describe('lireCSV', () => {
   it('découpe un CSV à virgules en lignes et colonnes', () => {
@@ -22,7 +22,7 @@ describe('lireCSV', () => {
   });
 
   it('ignore la marque BOM du début et les lignes vides', () => {
-    expect(lireCSV(`${BOM}id,nom\n\nP001,capensis\n,\n`)).toEqual([['id', 'nom'], ['P001', 'capensis']]);
+    expect(lireCSV(`${MARQUE_UTF8}id,nom\n\nP001,capensis\n,\n`)).toEqual([['id', 'nom'], ['P001', 'capensis']]);
   });
 
   it('lit une dernière ligne sans retour à la ligne final', () => {
@@ -38,12 +38,12 @@ describe('versCSV (collection.csv)', () => {
   const texte = versCSV(plantes);
 
   it('commence par la marque BOM et la ligne des colonnes, et termine chaque ligne par CRLF', () => {
-    expect(texte.startsWith(`${BOM}${COLONNES_CSV.join(',')}\r\n`)).toBe(true);
+    expect(texte.startsWith(`${MARQUE_UTF8}${COLONNES_CSV.join(',')}\r\n`)).toBe(true);
     expect(texte.endsWith('\r\n')).toBe(true);
   });
 
   it('range les fiches par identifiant', () => {
-    const ids = lireCSV(texte).slice(1).map(l => l[0]);
+    const ids = lireCSV(texte).slice(1).map(ligne => ligne[0]);
     expect(ids).toEqual(['P001', 'P002']);
   });
 
@@ -54,9 +54,9 @@ describe('versCSV (collection.csv)', () => {
   });
 
   it('se relit à l’identique, y compris les valeurs avec virgules, guillemets et retours à la ligne', () => {
-    const r = csvVersFiches<Plante>(lireCSV(texte), COLONNES_CSV, 'P');
-    expect(r.erreur).toBeUndefined();
-    const p002 = r.plantes?.find(p => p.id === 'P002');
+    const resultat = csvVersFiches<Plante>(lireCSV(texte), COLONNES_CSV, 'P');
+    expect(resultat.erreur).toBeUndefined();
+    const p002 = resultat.plantes?.find(plante => plante.id === 'P002');
     expect(p002).toEqual({ id: 'P002', genre: 'Drosera', nom: 'capensis', notes: 'a, "b"\nc' });
   });
 });
@@ -75,36 +75,36 @@ describe('csvVersFiches', () => {
   });
 
   it('signale l’absence de la colonne obligatoire', () => {
-    const r = csvVersFiches<Plante>([['id', 'genre'], ['P001', 'Drosera']], COLONNES_CSV, 'P');
-    expect(r.erreur).toBe('Colonne « nom » introuvable : ce fichier ne vient pas de l’app.');
+    const resultat = csvVersFiches<Plante>([['id', 'genre'], ['P001', 'Drosera']], COLONNES_CSV, 'P');
+    expect(resultat.erreur).toBe('Colonne « nom » introuvable : ce fichier ne vient pas de l’app.');
   });
 
   it('lit les titres sans tenir compte des majuscules ni des espaces, et laisse de côté les colonnes inconnues et les cases vides', () => {
-    const r = csvVersFiches<Plante>([[' ID ', 'Nom', 'Couleur', 'genre'], ['P001', ' capensis ', 'rouge', '']], COLONNES_CSV, 'P');
-    expect(r.plantes).toEqual([{ id: 'P001', nom: 'capensis' }]);
+    const resultat = csvVersFiches<Plante>([[' ID ', 'Nom', 'Couleur', 'genre'], ['P001', ' capensis ', 'rouge', '']], COLONNES_CSV, 'P');
+    expect(resultat.plantes).toEqual([{ id: 'P001', nom: 'capensis' }]);
   });
 
   it('compte et laisse de côté les lignes sans nom', () => {
-    const r = csvVersFiches<Plante>([['id', 'nom'], ['P001', 'capensis'], ['P002', ''], ['P003', '  ']], COLONNES_CSV, 'P');
-    expect(r.plantes?.map(p => p.id)).toEqual(['P001']);
-    expect(r.ignorees).toBe(2);
+    const resultat = csvVersFiches<Plante>([['id', 'nom'], ['P001', 'capensis'], ['P002', ''], ['P003', '  ']], COLONNES_CSV, 'P');
+    expect(resultat.plantes?.map(plante => plante.id)).toEqual(['P001']);
+    expect(resultat.ignorees).toBe(2);
   });
 
   it('signale un fichier dont aucune ligne n’a de nom', () => {
-    const r = csvVersFiches<Plante>([['id', 'nom'], ['P001', '']], COLONNES_CSV, 'P');
-    expect(r.erreur).toBe('Aucune fiche avec un nom dans ce fichier.');
+    const resultat = csvVersFiches<Plante>([['id', 'nom'], ['P001', '']], COLONNES_CSV, 'P');
+    expect(resultat.erreur).toBe('Aucune fiche avec un nom dans ce fichier.');
   });
 
   it('invente un identifiant, à la suite du plus grand, pour une ligne sans identifiant ou en double, et le marque', () => {
-    const r = csvVersFiches<Plante>([['id', 'nom'], ['P007', 'a'], ['', 'b'], ['P007', 'c']], COLONNES_CSV, 'P');
-    expect(r.plantes?.map(p => [p.id, p.nom, p._idGenere ?? false])).toEqual([
+    const resultat = csvVersFiches<Plante>([['id', 'nom'], ['P007', 'a'], ['', 'b'], ['P007', 'c']], COLONNES_CSV, 'P');
+    expect(resultat.plantes?.map(plante => [plante.id, plante.nom, plante._idGenere ?? false])).toEqual([
       ['P007', 'a', false], ['P008', 'b', true], ['P009', 'c', true],
     ]);
   });
 
   it('accepte une autre colonne obligatoire (« mere » pour les pollinisations)', () => {
-    const r = csvVersFiches<Pollinisation>([['id', 'mere', 'pere'], ['X001', 'P001', 'P002'], ['X002', '', 'P003']], COLONNES_POLLINISATIONS, 'X', 'mere');
-    expect(r.plantes).toEqual([{ id: 'X001', mere: 'P001', pere: 'P002' }]);
-    expect(r.ignorees).toBe(1);
+    const resultat = csvVersFiches<Pollinisation>([['id', 'mere', 'pere'], ['X001', 'P001', 'P002'], ['X002', '', 'P003']], COLONNES_POLLINISATIONS, 'X', 'mere');
+    expect(resultat.plantes).toEqual([{ id: 'X001', mere: 'P001', pere: 'P002' }]);
+    expect(resultat.ignorees).toBe(1);
   });
 });

@@ -51,9 +51,9 @@ const enStock = dispo => /InStock|LimitedAvailability|PreOrder/i.test(String(dis
 // Exécute fn sur chaque élément, quelques-uns à la fois, en gardant l'ordre.
 async function parLots(liste, enParallele, traiter) {
   const resultats = new Array(liste.length);
-  let i = 0;
+  let prochain = 0;
   await Promise.all(Array.from({ length: Math.min(enParallele, liste.length) }, async () => {
-    while (i < liste.length) { const rang = i++; resultats[rang] = await traiter(liste[rang], rang); }
+    while (prochain < liste.length) { const rang = prochain++; resultats[rang] = await traiter(liste[rang], rang); }
   }));
   return resultats;
 }
@@ -143,10 +143,10 @@ function prestashop(site, racine, categorie) {
     const entetes = { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
     const produits = [];
     for (let page = 1; page <= 50; page++) {
-      const j = await http.json(`${racine}/fr/${categorie}?resultsPerPage=100&page=${page}`, { headers: entetes });
-      if (!Array.isArray(j.products)) throw new Error('réponse inattendue (pas de liste de produits)');
-      produits.push(...j.products);
-      if (page >= (j.pagination?.pages_count || 1)) break;
+      const reponse = await http.json(`${racine}/fr/${categorie}?resultsPerPage=100&page=${page}`, { headers: entetes });
+      if (!Array.isArray(reponse.products)) throw new Error('réponse inattendue (pas de liste de produits)');
+      produits.push(...reponse.products);
+      if (page >= (reponse.pagination?.pages_count || 1)) break;
     }
     // Seulement les produits dont le nom correspond à un cultivar ICPS
     const retenus = produits.filter(produit => rapprocher(decoder(produit.name)).icps);

@@ -51,56 +51,56 @@ describe('integrerGraines', () => {
   const plant: Plante = { id: 'P001', genre: 'Sarracenia', nom: "'Bella'", forme: 'plant' };
 
   it('déplace une plante « graines » vers les semis en gardant ses autres champs', () => {
-    const r = integrerGraines([plant, graines], []);
-    expect(r.nombreGraines).toBe(1);
-    expect(r.plantes).toEqual([plant]);
-    expect(r.semis).toEqual([{ id: 'S001', genre: 'Drosera', nom: 'capensis', fournisseur: 'X', code: '', dates: ['2026-02-01'], id_plante: 'P005', photos: ['a', 'b'] }]);
+    const resultat = integrerGraines([plant, graines], []);
+    expect(resultat.nombreGraines).toBe(1);
+    expect(resultat.plantes).toEqual([plant]);
+    expect(resultat.semis).toEqual([{ id: 'S001', genre: 'Drosera', nom: 'capensis', fournisseur: 'X', code: '', dates: ['2026-02-01'], id_plante: 'P005', photos: ['a', 'b'] }]);
   });
 
   it('met à jour le semis déjà créé pour la même plante au lieu d’en créer un deuxième', () => {
     const deja: Semis = { id: 'S001', nom: 'capensis', dates: ['2026-01-15'], id_plante: 'P005', photos: ['z'] };
-    const r = integrerGraines([graines], [deja]);
-    expect(r.semis).toHaveLength(1);
-    expect(r.semis[0].dates).toEqual(['2026-01-15', '2026-02-01']);
-    expect(r.semis[0].photos).toEqual(['z']);
+    const resultat = integrerGraines([graines], [deja]);
+    expect(resultat.semis).toHaveLength(1);
+    expect(resultat.semis[0].dates).toEqual(['2026-01-15', '2026-02-01']);
+    expect(resultat.semis[0].photos).toEqual(['z']);
   });
 
   it('ne note pas d’identifiant d’origine quand celui de la plante a été inventé à l’import', () => {
-    const r = integrerGraines([{ ...graines, _idGenere: true }], []);
-    expect(r.semis[0].id_plante).toBeUndefined();
+    const resultat = integrerGraines([{ ...graines, _idGenere: true }], []);
+    expect(resultat.semis[0].id_plante).toBeUndefined();
   });
 
   it('ne change rien quand il n’y a pas de graines', () => {
-    const r = integrerGraines([plant], []);
-    expect(r).toEqual({ plantes: [plant], semis: [], nombreGraines: 0 });
+    const resultat = integrerGraines([plant], []);
+    expect(resultat).toEqual({ plantes: [plant], semis: [], nombreGraines: 0 });
   });
 });
 
 describe('fusionner (import « Ajouter à mes données »)', () => {
   it('met à jour une fiche de même identifiant et ajoute les autres', () => {
     const actuelle: Plante[] = [{ id: 'P001', nom: 'ancien' }];
-    const r = fusionner(actuelle, [{ id: 'P001', nom: 'nouveau' }, { id: 'P002', nom: 'autre' }], 'P');
-    expect(r.liste.map(p => [p.id, p.nom])).toEqual([['P001', 'nouveau'], ['P002', 'autre']]);
-    expect([r.ajout, r.misesAJour]).toEqual([1, 1]);
+    const resultat = fusionner(actuelle, [{ id: 'P001', nom: 'nouveau' }, { id: 'P002', nom: 'autre' }], 'P');
+    expect(resultat.liste.map(plante => [plante.id, plante.nom])).toEqual([['P001', 'nouveau'], ['P002', 'autre']]);
+    expect([resultat.ajout, resultat.misesAJour]).toEqual([1, 1]);
   });
 
   it('garde les photos existantes quand la fiche importée n’en a pas', () => {
     const actuelle: Plante[] = [{ id: 'P001', nom: 'a', photos: ['ph1'], datesPhotos: { ph1: '2026-05-14' } }];
-    const r = fusionner(actuelle, [{ id: 'P001', nom: 'a' }], 'P');
-    expect(r.liste[0].photos).toEqual(['ph1']);
-    expect(r.liste[0].datesPhotos).toEqual({ ph1: '2026-05-14' });
+    const resultat = fusionner(actuelle, [{ id: 'P001', nom: 'a' }], 'P');
+    expect(resultat.liste[0].photos).toEqual(['ph1']);
+    expect(resultat.liste[0].datesPhotos).toEqual({ ph1: '2026-05-14' });
   });
 
   it('donne un nouvel identifiant à une fiche dont l’identifiant a été inventé à l’import', () => {
-    const r = fusionner<Plante>([{ id: 'P001', nom: 'a' }], [{ id: 'P001', nom: 'b', _idGenere: true }], 'P');
-    expect(r.liste.map(p => p.id)).toEqual(['P001', 'P002']);
-    expect(r.ajout).toBe(1);
+    const resultat = fusionner<Plante>([{ id: 'P001', nom: 'a' }], [{ id: 'P001', nom: 'b', _idGenere: true }], 'P');
+    expect(resultat.liste.map(plante => plante.id)).toEqual(['P001', 'P002']);
+    expect(resultat.ajout).toBe(1);
   });
 
   it('ne compte pas comme ajout une plante « graines », qui ira dans Semis', () => {
-    const r = fusionner<Plante>([], [{ id: 'P001', nom: 'a', forme: 'graines' }], 'P');
-    expect(r.liste).toHaveLength(1);
-    expect(r.ajout).toBe(0);
+    const resultat = fusionner<Plante>([], [{ id: 'P001', nom: 'a', forme: 'graines' }], 'P');
+    expect(resultat.liste).toHaveLength(1);
+    expect(resultat.ajout).toBe(0);
   });
 
   it('ne modifie pas la liste actuelle', () => {

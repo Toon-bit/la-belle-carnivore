@@ -41,7 +41,7 @@ export class FicheSemis {
     return {
       semis,
       pollinisation: pollinisation ? { id: pollinisation.id, ...parentsDe(pollinisation, this.donnees.plantes()), sous: resumeStatut(pollinisation) } : null,
-      dates: dates.map((date, i) => ({ date: formatValeur('date_semis', date), rang: dates.length > 1 ? i + 1 : 0, suffixe: i ? 'e' : 'er' })),
+      dates: dates.map((date, rang) => ({ date: formatValeur('date_semis', date), rang: dates.length > 1 ? rang + 1 : 0, suffixe: rang ? 'e' : 'er' })),
       autres: AUTRES.filter(([colonne]) => semis[colonne] && String(semis[colonne]).trim())
         .map(([colonne, intitule]): LigneFiche => ({ label: intitule, texte: formatValeur(colonne, String(semis[colonne])), lien: lienDe(colonne, String(semis[colonne])) })),
     };

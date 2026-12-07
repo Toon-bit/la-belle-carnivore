@@ -90,8 +90,8 @@ export class FicheTourbiere {
     this.toast.afficher(nombreAjoutees > 1 ? `${nombreAjoutees} photos ajoutées` : 'Photo ajoutée');
   }
 
-  ouvrir(i: number): void {
+  ouvrir(rang: number): void {
     const tourbiere = this.tourbiere();
-    if (tourbiere) this.visionneuse.ouvrir({ fiche: tourbiere, sorte: 'tourbiere', depart: i, urls: this.urls, dates: true, apres: () => this.chargerSuivi() });
+    if (tourbiere) this.visionneuse.ouvrir({ fiche: tourbiere, sorte: 'tourbiere', depart: rang, urls: this.urls, dates: true, apres: () => this.chargerSuivi() });
   }
 }

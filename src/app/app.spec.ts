@@ -31,6 +31,6 @@ describe('Cadre de l’app', () => {
 
   it('garde la barre d’onglets dans les deux cas', async () => {
     const racine = await afficher('stockage illisible');
-    expect([...racine.querySelectorAll('.tabbar a span:not(.point)')].map(s => s.textContent)).toEqual(['Collection', 'Semis', 'Tourbières', 'Registre', 'Sauvegarde']);
+    expect([...racine.querySelectorAll('.tabbar a span:not(.point)')].map(libelle => libelle.textContent)).toEqual(['Collection', 'Semis', 'Tourbières', 'Registre', 'Sauvegarde']);
   });
 });
