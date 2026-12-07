@@ -12,7 +12,7 @@
    place : on met dans la liste une nouvelle fiche (voir remplacerFiche), puis on
    appelle sauver(sorte) (ou simplement remplacer(sorte, fiche)). */
 import { Injectable, WritableSignal, computed, inject, signal } from '@angular/core';
-import { ConseilGenre, Fiche, FichesParSorte, Meta, Observation, Plante, Pollinisation, Semis, Sorte, SorteFiche, Tourbiere } from './modeles';
+import { ConseilGenre, FichesParSorte, Meta, Observation, Plante, Pollinisation, Semis, Sorte, Tourbiere } from './modeles';
 import { CLE_META, CLE_PLANTES, GENRES_PRINCIPAUX, SORTES, TIROIRS } from './constantes';
 import { integrerGraines, normaliser, normaliserPhotos, remplacerFiche } from '../shared/fiches';
 import { comparateurFrancais, pluriel } from '../shared/texte';
@@ -65,11 +65,10 @@ export class DonneesService {
   }
   // Enregistre la liste d'une sorte de données (appelée après chaque changement de la liste).
   sauver(sorte: Sorte): void { this.ecrire(TIROIRS[sorte].courant, this.liste(sorte)()); }
-  // Remplace une fiche (même identifiant) dans la liste de sa sorte, puis enregistre cette liste (utilisé par les photos).
-  remplacer(sorte: SorteFiche, fiche: Fiche): void {
-    if (sorte === 'semis') this.semis.set(remplacerFiche(this.semis(), fiche));
-    else if (sorte === 'tourbieres') this.tourbieres.set(remplacerFiche(this.tourbieres(), fiche));
-    else this.plantes.set(remplacerFiche(this.plantes(), fiche));
+  // Remplace une fiche (même identifiant) dans la liste de sa sorte, puis enregistre cette liste.
+  remplacer<S extends Sorte>(sorte: S, fiche: FichesParSorte[S]): void {
+    const liste = this.liste(sorte);
+    liste.set(remplacerFiche(liste(), fiche));
     this.sauver(sorte);
   }
   /** Retire une fiche de sa liste et enregistre ; la fonction rendue la remet à sa place et enregistre (« Annuler »). */

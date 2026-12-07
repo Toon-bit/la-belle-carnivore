@@ -124,6 +124,37 @@ describe('fusionner (import « Ajouter à mes données »)', () => {
     fusionner(actuelle, [{ id: 'P002', nom: 'b' }], 'P');
     expect(actuelle).toEqual([{ id: 'P001', nom: 'a' }]);
   });
+
+  it('garde les photos de la fiche importée quand elle en a', () => {
+    const actuelle: Plante[] = [{ id: 'P001', nom: 'a', photos: ['ph1'], datesPhotos: { ph1: '2026-05-14' } }];
+    const resultat = fusionner(actuelle, [{ id: 'P001', nom: 'a', photos: ['ph2'] }], 'P');
+    expect(resultat.liste).toEqual([{ id: 'P001', nom: 'a', photos: ['ph2'] }]);
+  });
+
+  it('ajoute en plus une plante « graines » de même identifiant, avec les photos de la fiche existante', () => {
+    const actuelle: Plante[] = [{ id: 'P001', nom: 'a', photos: ['ph1'], datesPhotos: { ph1: '2026-05-14' } }];
+    const resultat = fusionner<Plante>(actuelle, [{ id: 'P001', nom: 'a', forme: 'graines' }], 'P');
+    expect(resultat.liste).toEqual([actuelle[0], { id: 'P001', nom: 'a', forme: 'graines', photos: ['ph1'], datesPhotos: { ph1: '2026-05-14' } }]);
+    expect([resultat.ajout, resultat.misesAJour]).toEqual([0, 0]);
+  });
+
+  it('compte comme mise à jour une deuxième fiche importée de même identifiant que la première', () => {
+    const resultat = fusionner<Plante>([], [{ id: 'P001', nom: 'a' }, { id: 'P001', nom: 'b' }], 'P');
+    expect(resultat.liste).toEqual([{ id: 'P001', nom: 'b' }]);
+    expect([resultat.ajout, resultat.misesAJour]).toEqual([1, 1]);
+  });
+
+  it('ne modifie pas les fiches importées', () => {
+    const actuelle: Plante[] = [{ id: 'P001', nom: 'a', photos: ['ph1'], datesPhotos: { ph1: '2026-05-14' } }];
+    const importees: Plante[] = [{ id: 'P001', nom: 'a' }, { id: 'P001', nom: 'b', _idGenere: true }];
+    fusionner(actuelle, importees, 'P');
+    expect(importees).toEqual([{ id: 'P001', nom: 'a' }, { id: 'P001', nom: 'b', _idGenere: true }]);
+  });
+
+  it('donne le numéro suivant à chaque fiche dont l’identifiant a été inventé', () => {
+    const resultat = fusionner<Plante>([{ id: 'P004', nom: 'a' }], [{ id: 'P001', nom: 'b', _idGenere: true }, { id: 'P002', nom: 'c', _idGenere: true }], 'P');
+    expect(resultat.liste.map(plante => plante.id)).toEqual(['P004', 'P005', 'P006']);
+  });
 });
 
 describe('sansMarque', () => {

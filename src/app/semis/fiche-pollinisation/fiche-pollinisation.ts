@@ -9,7 +9,7 @@ import { Entete } from '../../shared/entete/entete';
 import { NomBotanique } from '../../shared/nom-botanique/nom-botanique';
 import { Separateur } from '../../shared/separateur/separateur';
 import { dateCourte, dateDuJour } from '../../shared/dates';
-import { datesDe, remplacerFiche } from '../../shared/fiches';
+import { datesDe } from '../../shared/fiches';
 import { parentDe, parentsDe, statutSuivant } from '../shared/pollinisations';
 import { DonneesService } from '../../core/donnees.service';
 import { ToastService } from '../../core/toast.service';
@@ -53,8 +53,7 @@ export class FichePollinisation {
     const pollinisation = { ...vue.pollinisation, statut: vue.suivant };
     if (vue.suivant === 'réalisée') pollinisation.date = dateDuJour();
     if (vue.suivant === 'graines récoltées' && !pollinisation.date_recolte) pollinisation.date_recolte = dateDuJour();
-    this.donnees.pollinisations.set(remplacerFiche(this.donnees.pollinisations(), pollinisation));
-    this.donnees.sauver('pollinisations');
+    this.donnees.remplacer('pollinisations', pollinisation);
     this.toast.afficher(vue.suivant === 'réalisée' ? 'Pollinisation notée comme réalisée' : 'Graines récoltées');
   }
 }

@@ -234,6 +234,15 @@ describe('Export puis import d’une sauvegarde', () => {
     expect(TestBed.inject(ToastService).message()).toBe('Export prêt');
   });
 
+  it('appliquer ne modifie pas les fiches lues dans le fichier', async () => {
+    const { sauvegarde, fichierExporte } = preparerTelephone();
+    await sauvegarde.exporter();
+    const lecture = await sauvegarde.lireFichier(fichierExporte());
+    const lectureAvant = structuredClone({ ...lecture, entrees: null });
+    await sauvegarde.appliquer(lecture, false);
+    expect({ ...lecture, entrees: null }).toEqual(lectureAvant);
+  });
+
   it('une collection seule sans photo, exportée en simple CSV, se réimporte à l’identique', async () => {
     const { donnees, sauvegarde, fichierExporte } = preparerTelephone();
     for (const sorte of SORTES) donnees.liste(sorte).set([]);
@@ -244,5 +253,43 @@ describe('Export puis import d’une sauvegarde', () => {
     donnees.plantes.set([]);
     await sauvegarde.appliquer(await sauvegarde.lireFichier(fichierExporte()), true);
     expect(donnees.plantes()).toEqual(plantes);
+  });
+});
+
+/* ---------- Import de nouvelles plantes (CSV à ajouter à la collection) ---------- */
+describe('Import de nouvelles plantes', () => {
+  const NOUVELLES = 'id,genre,nom,fournisseur,url,photos\r\n' +
+    'P001,Drosera,capensis,Pépinière A,,photos/ph1.jpg\r\n' +
+    'P002,Sarracenia,flava,Pépinière B,,\r\n' +
+    ',Sarracenia,flava,Pépinière B,,\r\n' +
+    'P003,Nepenthes,alata,Autre,https://exemple.fr/alata,\r\n' +
+    ',,,Sans nom,,\r\n';
+
+  async function lireNouvelles(): Promise<{ donnees: DonneesService; sauvegarde: SauvegardeService; resultat: Awaited<ReturnType<SauvegardeService['lireNouvellesPlantes']>> }> {
+    TestBed.configureTestingModule({ providers: [provideRouter([{ path: '**', component: EcranSuivant }])] });
+    const donnees = TestBed.inject(DonneesService);
+    donnees.plantes.set([{ id: 'P001', nom: 'alata', genre: 'Nepenthes', fournisseur: 'Ailleurs', url: 'https://exemple.fr/alata' }, { id: 'P007', nom: 'purpurea', genre: 'Sarracenia' }]);
+    const sauvegarde = TestBed.inject(SauvegardeService);
+    return { donnees, sauvegarde, resultat: await sauvegarde.lireNouvellesPlantes(new File([NOUVELLES], 'nouvelles.csv')) };
+  }
+
+  it('lireNouvellesPlantes enlève les photos, marque chaque plante comme nouvelle et laisse de côté doublons et lignes sans nom', async () => {
+    const { resultat } = await lireNouvelles();
+    if ('erreur' in resultat) throw new Error(resultat.erreur);
+    expect(resultat.plantes.map(plante => [plante.genre, plante.nom, plante.photos, plante._idGenere])).toEqual([
+      ['Drosera', 'capensis', undefined, true], ['Sarracenia', 'flava', undefined, true],
+    ]);
+    expect(resultat.doublons).toEqual(['Sarracenia flava', 'Nepenthes alata']);
+    expect(resultat.ignorees).toBe(1);
+  });
+
+  it('ajouterNouvellesPlantes les ajoute à la suite, avec les identifiants suivants, sans toucher aux plantes existantes', async () => {
+    const { donnees, sauvegarde, resultat } = await lireNouvelles();
+    if ('erreur' in resultat) throw new Error(resultat.erreur);
+    const existantes = donnees.plantes();
+    await sauvegarde.ajouterNouvellesPlantes(resultat.plantes);
+    expect(donnees.plantes()).toEqual([...existantes,
+      { id: 'P008', genre: 'Drosera', nom: 'capensis', fournisseur: 'Pépinière A' },
+      { id: 'P009', genre: 'Sarracenia', nom: 'flava', fournisseur: 'Pépinière B' }]);
   });
 });
