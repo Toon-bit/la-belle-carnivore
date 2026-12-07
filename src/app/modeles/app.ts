@@ -83,7 +83,7 @@ export interface LigneFiche {
 /** Ce que reçoit la visionneuse plein écran (voir services/visionneuse.service.ts) */
 export interface OuvertureVisionneuse {
   fiche: Fiche;
-  /** Liste à enregistrer après une modification */
+  /** Liste où remplacer la fiche après une modification */
   sorte: SorteFiche;
   /** Photo affichée en premier (position dans fiche.photos) */
   depart: number;
@@ -91,8 +91,6 @@ export interface OuvertureVisionneuse {
   urls: (string | null)[];
   /** Photos datées (semis, tourbières) */
   dates: boolean;
-  /** À rappeler après une modification, pour redessiner les photos */
-  apres: () => void;
 }
 
 /** Fichier à mettre dans le zip d'export */

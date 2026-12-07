@@ -65,25 +65,26 @@ export class PhotosService {
     await this.ecrire(id + '-m', await this.reduire(source, 160, 0.75));
   }
 
-  /* Ajoute des photos choisies sur le téléphone à une fiche. Chaque photo reçoit sa date
-     de prise de vue (EXIF, sinon date du fichier). Renvoie le nombre de photos ajoutées.
+  /* Enregistre des photos choisies sur le téléphone pour une fiche. Chaque photo reçoit sa date
+     de prise de vue (EXIF, sinon date du fichier). Renvoie une copie de la fiche avec ses
+     nouvelles photos (la fiche reçue n'est pas modifiée) et le nombre de photos ajoutées.
      triParDate : photos datées (semis, tourbières), rangées de la plus ancienne à la plus récente. */
-  async ajouter(fiche: Fiche, fichiers: File[], triParDate: boolean, erreur: (message: string) => void): Promise<number> {
+  async ajouter<T extends Fiche>(fiche: T, fichiers: File[], triParDate: boolean, erreur: (message: string) => void): Promise<{ fiche: T; nombreAjoutees: number }> {
     const nouveaux: IdPhoto[] = [];
+    let datesPhotos = fiche.datesPhotos;
     for (const fichier of fichiers) {
       try {
         const id = nouvelIdPhoto();
         await this.enregistrer(id, fichier);
         nouveaux.push(id);
-        fiche.datesPhotos = { ...(fiche.datesPhotos || {}), [id]: await datePrise(fichier) };
+        datesPhotos = { ...(datesPhotos || {}), [id]: await datePrise(fichier) };
       } catch (erreurPhoto) { erreur(`Photo non ajoutée : ${(erreurPhoto as Error).message}`); }
     }
-    if (!nouveaux.length) return 0;
-    const dateDe = (id: IdPhoto): string => (fiche.datesPhotos || {})[id] || '';
+    if (!nouveaux.length) return { fiche, nombreAjoutees: 0 };
+    const dateDe = (id: IdPhoto): string => (datesPhotos || {})[id] || '';
     const liste = [...photosDe(fiche), ...nouveaux];
     if (triParDate) liste.sort((photoA, photoB) => dateDe(photoA).localeCompare(dateDe(photoB)));
-    fiche.photos = liste;
-    return nouveaux.length;
+    return { fiche: { ...fiche, photos: liste, datesPhotos }, nombreAjoutees: nouveaux.length };
   }
 
   /* Adresses affichables des photos en grand (une par photo, null si introuvable).

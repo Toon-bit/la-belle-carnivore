@@ -30,8 +30,7 @@ export class FicheTourbiere {
   /** Identifiant de la tourbière, pris dans l'adresse */
   readonly id = input.required<string>();
 
-  // (recalculée à chaque enregistrement, même si c'est la même fiche modifiée sur place)
-  protected readonly tourbiere = computed(() => this.donnees.tourbieres().find(candidate => candidate.id === this.id()) || null, { equal: () => false });
+  protected readonly tourbiere = computed(() => this.donnees.tourbieres().find(candidate => candidate.id === this.id()) || null);
   protected readonly sousTitre = computed(() => {
     const tourbiere = this.tourbiere();
     if (!tourbiere) return '';
@@ -61,7 +60,7 @@ export class FicheTourbiere {
   }
 
   /* Photos de la plus récente à la plus ancienne, chacune avec sa date */
-  async chargerSuivi(): Promise<void> {
+  private async chargerSuivi(): Promise<void> {
     const tourbiere = this.tourbiere();
     if (!tourbiere) return;
     const ids = photosDe(tourbiere);
@@ -84,14 +83,14 @@ export class FicheTourbiere {
     champ.value = '';
     if (!tourbiere || !fichiers.length) return;
     this.toast.afficher(fichiers.length > 1 ? `Ajout de ${fichiers.length} photos…` : 'Ajout de la photo…');
-    const nombreAjoutees = await this.photos.ajouter(tourbiere, fichiers, true, message => this.toast.afficher(message));
+    const { fiche, nombreAjoutees } = await this.photos.ajouter(tourbiere, fichiers, true, message => this.toast.afficher(message));
     if (!nombreAjoutees) return;
-    this.donnees.sauverTourbieres();
+    this.donnees.remplacer('tourbiere', fiche);
     this.toast.afficher(nombreAjoutees > 1 ? `${nombreAjoutees} photos ajoutées` : 'Photo ajoutée');
   }
 
   ouvrir(rang: number): void {
     const tourbiere = this.tourbiere();
-    if (tourbiere) this.visionneuse.ouvrir({ fiche: tourbiere, sorte: 'tourbiere', depart: rang, urls: this.urls, dates: true, apres: () => this.chargerSuivi() });
+    if (tourbiere) this.visionneuse.ouvrir({ fiche: tourbiere, sorte: 'tourbiere', depart: rang, urls: this.urls, dates: true });
   }
 }

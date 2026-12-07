@@ -1,10 +1,14 @@
 /* Tests de la fiche d'une plante (#/plante/ID) : ce qu'affichent les onglets Fiche et
-   Culture selon les champs remplis, les champs repris du fournisseur et les conseils du genre. */
+   Culture selon les champs remplis, les champs repris du fournisseur et les conseils du genre ;
+   choix de la photo principale dans la visionneuse (images simulées). */
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConseilGenre, Plante } from '../../modeles';
+import { CLE_PLANTES } from '../../outils/constantes';
+import { Visionneuse } from '../../partage/visionneuse';
 import { DonneesService } from '../../services/donnees.service';
+import { PhotosService } from '../../services/photos.service';
 import { FichePlante } from './fiche-plante';
 
 const CONSEIL_SARRACENIA: ConseilGenre = {
@@ -45,6 +49,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   TestBed.resetTestingModule();
 });
 
@@ -121,5 +126,35 @@ describe('Fiche plante, onglet Culture', () => {
     const { racine, ouvrirCulture } = await afficher({ id: 'P001', genre: 'Drosera', nom: 'capensis' });
     await ouvrirCulture();
     expect(texteDe(racine.querySelector('.vide'))).toBe('Pas d’indication de culture pour cette plante. Touchez Modifier pour en saisir.');
+  });
+});
+
+describe('Fiche plante, photos', () => {
+  it('photo définie comme principale passe en tête, est enregistrée et le bandeau se redessine', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    localStorage.clear();
+    const donnees = TestBed.inject(DonneesService);
+    const photos = TestBed.inject(PhotosService);
+    vi.spyOn(photos, 'urls').mockImplementation(async ids => ids.map(id => `blob:${id}`));
+    vi.spyOn(photos, 'liberer').mockImplementation(() => undefined);
+    donnees.plantes.set([{ id: 'P001', genre: 'Drosera', nom: 'capensis', photos: ['phA', 'phB', 'phC'] }]);
+    const fixture = TestBed.createComponent(FichePlante);
+    fixture.componentRef.setInput('id', 'P001');
+    const fixtureVisionneuse = TestBed.createComponent(Visionneuse);
+    const stabiliser = async (): Promise<void> => { await fixture.whenStable(); await fixtureVisionneuse.whenStable(); };
+    const racine = fixture.nativeElement as HTMLElement, visionneuse = fixtureVisionneuse.nativeElement as HTMLElement;
+    const bandeau = (): string[] => [...racine.querySelectorAll('.bande-photos button.vignette')].map(vignette => vignette.getAttribute('aria-label') + ' ' + vignette.querySelector('img')?.getAttribute('src'));
+    await vi.waitFor(async () => { await stabiliser(); expect(bandeau()).toHaveLength(3); });
+
+    racine.querySelectorAll<HTMLButtonElement>('.bande-photos button.vignette')[2].click();
+    await stabiliser();
+    visionneuse.querySelector<HTMLButtonElement>('#v-principale')?.click();
+    await vi.waitFor(async () => {
+      await stabiliser();
+      expect(bandeau()).toEqual(['Voir la photo 1, photo principale blob:phC', 'Voir la photo 2 blob:phA', 'Voir la photo 3 blob:phB']);
+    });
+    expect(donnees.plantes()[0].photos).toEqual(['phC', 'phA', 'phB']);
+    expect(JSON.parse(localStorage.getItem(CLE_PLANTES) || '[]')).toEqual(donnees.plantes());
+    expect(visionneuse.querySelector('.visionneuse')).toBeNull();
   });
 });

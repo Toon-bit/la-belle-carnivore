@@ -15,6 +15,10 @@ export const dateDePhoto = (fiche: Pick<FicheBase, 'datesPhotos'>, id: IdPhoto):
 export const datesDe = (semis: Pick<Semis, 'dates'>): string[] => [...new Set((Array.isArray(semis.dates) ? semis.dates : String(semis.dates || '').split('|')).map(date => String(date).trim()).filter(Boolean))].sort();
 export const derniereDate = (semis: Semis): string => datesDe(semis).slice(-1)[0] || '';
 
+// Nouvelle liste où la fiche de même identifiant est remplacée (les fiches ne sont jamais
+// modifiées sur place : les écrans qui les lisent voient ainsi chaque changement).
+export const remplacerFiche = <T extends FicheBase>(liste: T[], fiche: T): T[] => liste.map(existante => existante.id === fiche.id ? fiche : existante);
+
 // Prochain identifiant libre d'une liste : P001, P002… (prefixe P, S ou T).
 export function nouvelId(liste: FicheBase[], prefixe: string): string {
   let max = 0;

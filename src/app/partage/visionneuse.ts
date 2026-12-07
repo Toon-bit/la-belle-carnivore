@@ -2,7 +2,7 @@
    à la suivante, boutons « Supprimer » et « Définir comme principale » (la miniature
    de la liste). Ouverte par VisionneuseService, dessinée dans app.html. */
 import { Component, ElementRef, afterNextRender, computed, effect, inject, signal, untracked, viewChild, Injector } from '@angular/core';
-import { OuvertureVisionneuse } from '../modeles';
+import { Fiche, OuvertureVisionneuse } from '../modeles';
 import { dateCourte } from '../outils/dates';
 import { dateDePhoto, photosDe } from '../outils/fiches';
 import { nomComplet } from '../outils/texte';
@@ -57,19 +57,18 @@ export class Visionneuse {
     if (defilement) this.courant.set(Math.round(defilement.scrollLeft / defilement.clientWidth));
   }
 
-  // Ferme la visionneuse, enregistre la fiche et redessine les photos de l'écran.
-  private terminer(etat: OuvertureVisionneuse): void {
-    this.donnees.enregistrer(etat.sorte);
+  // Ferme la visionneuse et met la fiche modifiée à la place de l'ancienne
+  // (l'écran qui montre les photos se redessine de lui-même).
+  private terminer(etat: OuvertureVisionneuse, fiche: Fiche): void {
+    this.donnees.remplacer(etat.sorte, fiche);
     this.service.fermer();
-    etat.apres();
   }
 
   definirPrincipale(): void {
     const etat = this.etat(), rangCourant = this.courant();
     if (!etat || rangCourant === 0) return;
     const ordre = this.ids().slice(); const [photo] = ordre.splice(rangCourant, 1); ordre.unshift(photo);
-    etat.fiche.photos = ordre;
-    this.terminer(etat);
+    this.terminer(etat, { ...etat.fiche, photos: ordre });
     this.toast.afficher('Photo principale choisie : elle apparaît dans la liste');
   }
 
@@ -83,13 +82,12 @@ export class Visionneuse {
       return;
     }
     const ids = this.ids(), rangCourant = this.courant(), retiree = ids[rangCourant];
-    etat.fiche.photos = ids.filter((photo, rang) => rang !== rangCourant);
-    if (!etat.fiche.photos.length) delete etat.fiche.photos;
-    this.terminer(etat);
+    const sansLaPhoto: Fiche = { ...etat.fiche, photos: ids.filter((photo, rang) => rang !== rangCourant) };
+    if (!photosDe(sansLaPhoto).length) delete sansLaPhoto.photos;
+    this.terminer(etat, sansLaPhoto);
     this.toast.afficher('Photo supprimée', { label: 'Annuler', executer: () => {
-      const photos = photosDe(etat.fiche); photos.splice(rangCourant, 0, retiree); etat.fiche.photos = photos;
-      this.donnees.enregistrer(etat.sorte);
-      etat.apres();
+      const photos = [...photosDe(sansLaPhoto)]; photos.splice(rangCourant, 0, retiree);
+      this.donnees.remplacer(etat.sorte, { ...sansLaPhoto, photos });
     } });
   }
 }

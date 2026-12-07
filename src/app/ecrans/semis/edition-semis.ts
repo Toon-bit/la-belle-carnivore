@@ -8,7 +8,7 @@ import { Pollinisation, Semis } from '../../modeles';
 import { Entete } from '../../partage/entete';
 import { IcoCroix } from '../../partage/icones';
 import { GENRES_PRINCIPAUX } from '../../outils/constantes';
-import { datesDe, nouvelId } from '../../outils/fiches';
+import { datesDe, nouvelId, remplacerFiche } from '../../outils/fiches';
 import { nomCroisement, parentDe } from '../../outils/pollinisations';
 import { dateDuJour, comparateurFrancais, nomComplet } from '../../outils/texte';
 import { DonneesService } from '../../services/donnees.service';
@@ -123,8 +123,8 @@ export class EditionSemis implements OnInit {
     // Graines semées : la pollinisation d'origine passe à « graines récoltées » si ce n'était pas fait
     const pollinisationOrigine = !existant && this.origine ? this.origine.pollinisation : null;
     if (pollinisationOrigine && (pollinisationOrigine.statut === 'prévue' || pollinisationOrigine.statut === 'réalisée' || !pollinisationOrigine.statut)) {
-      pollinisationOrigine.statut = 'graines récoltées';
-      if (!pollinisationOrigine.date_recolte) pollinisationOrigine.date_recolte = dateDuJour();
+      const recoltee: Pollinisation = { ...pollinisationOrigine, statut: 'graines récoltées', date_recolte: pollinisationOrigine.date_recolte || dateDuJour() };
+      this.donnees.pollinisations.set(remplacerFiche(this.donnees.pollinisations(), recoltee));
       this.donnees.sauverPollinisations();
     }
     this.toast.afficher(existant ? 'Semis enregistré' : 'Semis ajouté');

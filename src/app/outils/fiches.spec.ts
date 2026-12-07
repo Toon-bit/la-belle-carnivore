@@ -2,7 +2,7 @@
    des fiches, déplacement des graines vers les semis, fusion d'un import. */
 import { describe, expect, it } from 'vitest';
 import { Plante, Semis } from '../modeles';
-import { datesDe, fusionner, integrerGraines, nouvelId, photosDe, plantesDe, sansMarque } from './fiches';
+import { datesDe, fusionner, integrerGraines, nouvelId, photosDe, plantesDe, remplacerFiche, sansMarque } from './fiches';
 
 describe('photosDe', () => {
   it('renvoie la liste telle quelle quand les photos sont déjà une liste', () => {
@@ -113,5 +113,20 @@ describe('fusionner (import « Ajouter à mes données »)', () => {
 describe('sansMarque', () => {
   it('retire la marque « identifiant inventé »', () => {
     expect(sansMarque<Plante>({ id: 'P001', nom: 'a', _idGenere: true })).toEqual({ id: 'P001', nom: 'a' });
+  });
+});
+
+describe('remplacerFiche', () => {
+  it('remplacerFiche d’une fiche présente renvoie une nouvelle liste avec la fiche à sa place, sans toucher à l’ancienne', () => {
+    const liste: Semis[] = [{ id: 'S001', nom: 'a' }, { id: 'S002', nom: 'b' }, { id: 'S003', nom: 'c' }];
+    const resultat = remplacerFiche(liste, { id: 'S002', nom: 'b modifié' });
+    expect(resultat).toEqual([{ id: 'S001', nom: 'a' }, { id: 'S002', nom: 'b modifié' }, { id: 'S003', nom: 'c' }]);
+    expect(resultat).not.toBe(liste);
+    expect(liste[1]).toEqual({ id: 'S002', nom: 'b' });
+    expect(resultat[0]).toBe(liste[0]);
+  });
+  it('remplacerFiche d’une fiche absente renvoie une liste identique', () => {
+    const liste: Semis[] = [{ id: 'S001', nom: 'a' }];
+    expect(remplacerFiche(liste, { id: 'S009', nom: 'z' })).toEqual(liste);
   });
 });
