@@ -12,17 +12,12 @@ import { ChampFiche } from '../../shared/champ';
 import { Entete } from '../../shared/entete';
 import { NomBotanique } from '../../shared/nom-botanique';
 import { Separateur } from '../../shared/separateur';
+import { champsFournisseur } from '../shared/fournisseur';
 import { JournalPlante } from './journal-plante';
 import { SECTIONS } from '../../core/constantes';
 import { formatValeur, lienDe, cleSimplifiee } from '../../shared/texte';
 import { DonneesService } from '../../core/donnees.service';
 import { RegistreService } from '../../core/registre.service';
-
-// Champs repris de la fiche du fournisseur (« … depuis la fiche fournisseur … : a, b »).
-export function champsFournisseur(plante: Plante): Set<string> {
-  const correspondance = /fiche fournisseur[^:]*:\s*(.+)$/.exec(plante.infos_completees || '');
-  return new Set(correspondance ? correspondance[1].split(',').map(colonne => colonne.trim()) : []);
-}
 
 /* Culture : une seule section en bas. Une valeur saisie sur la fiche remplace le conseil général du genre. */
 const LIGNES_CULTURE: { label: string; colonne?: string; champConseil: keyof ConseilGenre | 'rusticite' }[] = [

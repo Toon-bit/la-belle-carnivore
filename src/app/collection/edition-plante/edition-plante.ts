@@ -13,7 +13,7 @@ import { DonneesService } from '../../core/donnees.service';
 import { NavigationService } from '../../core/navigation.service';
 import { RegistreService } from '../../core/registre.service';
 import { ToastService } from '../../core/toast.service';
-import { champsFournisseur } from '../fiche-plante/fiche-plante';
+import { champsFournisseur } from '../shared/fournisseur';
 import { ConfirmationSuppression } from '../../shared/confirmation-suppression';
 
 /** Un champ prêt à afficher dans le formulaire */
